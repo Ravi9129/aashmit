@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  margin: -4px -4px 14px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.filters button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 22px;
+  background: transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.filters button:hover {
+  border-color: var(--color-brand);
+}
+
+.filters button[aria-pressed='true'] {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: #fff;
+}
+
+.button {
+  display: flex;
+  width: fit-content;
+  margin: 24px auto 4px;
+}

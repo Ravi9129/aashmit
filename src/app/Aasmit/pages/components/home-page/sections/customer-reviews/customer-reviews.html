@@ -1,0 +1,18 @@
+@if (reviews().length) {
+  <section class="panel" aria-labelledby="reviews">
+    <app-section-heading heading="Worn and reviewed" headingId="reviews" />
+    <ul>
+      @for (review of reviews(); track $index) {
+        <li>
+          <h3>{{ review.product }}</h3>
+          <p class="stars">
+            <span aria-hidden="true">{{ stars(review.rating) }}</span>
+            <span class="visually-hidden">{{ review.rating }} out of 5 stars</span>
+          </p>
+          <blockquote>{{ review.text }}</blockquote>
+          <p class="author">{{ review.author }}</p>
+        </li>
+      }
+    </ul>
+  </section>
+}

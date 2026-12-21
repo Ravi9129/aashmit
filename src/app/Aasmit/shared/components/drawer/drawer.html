@@ -1,0 +1,17 @@
+<dialog
+  #dialog
+  [class.left]="side() === 'left'"
+  [attr.aria-label]="heading()"
+  (close)="closed.emit()"
+  (click)="closeOnBackdrop($event)"
+>
+  <div class="panel">
+    <header>
+      <h2>{{ heading() }}</h2>
+      <button type="button" class="icon-button" aria-label="Close" (click)="closed.emit()">
+        <app-icon name="close" />
+      </button>
+    </header>
+    <ng-content />
+  </div>
+</dialog>

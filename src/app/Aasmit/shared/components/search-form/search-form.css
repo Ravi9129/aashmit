@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+form {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+form:focus-within {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 2px var(--color-accent);
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+
+input::placeholder {
+  color: var(--color-text-muted);
+}
+
+button {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: var(--color-brand);
+  color: #fff;
+}
+
+button:hover {
+  background: var(--color-brand-deep);
+}
+
+button:focus-visible {
+  outline-offset: -5px;
+}

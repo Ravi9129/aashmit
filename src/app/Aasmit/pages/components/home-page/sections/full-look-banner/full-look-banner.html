@@ -1,0 +1,24 @@
+<section class="panel" aria-labelledby="full-look">
+  <div class="banner">
+    <div class="pictures">
+      @for (product of products(); track product.id) {
+        <app-product-artwork [artwork]="product.artwork" />
+      }
+    </div>
+    <div class="copy">
+      <h2 id="full-look">{{ look().heading }}</h2>
+      <p>{{ look().text }}</p>
+      <ul>
+        @for (product of products(); track product.id) {
+          <li>
+            <span>{{ product.name }}</span>
+            <span>₹{{ product.price | number: '1.0-2' }}</span>
+          </li>
+        }
+      </ul>
+      <button type="button" class="button" (click)="addAll()">
+        Add all to bag, ₹{{ total() | number: '1.0-2' }}
+      </button>
+    </div>
+  </div>
+</section>

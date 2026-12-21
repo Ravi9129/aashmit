@@ -1,0 +1,19 @@
+<app-drawer heading="Menu" side="left" [open]="open()" (closed)="closed.emit()">
+  <div class="content">
+    <app-search-form inputId="menu-search" (searched)="closed.emit()" />
+    <nav aria-label="Menu">
+      @for (group of groups; track group.heading) {
+        <h3>{{ group.heading }}</h3>
+        <ul>
+          @for (link of group.links; track link.label) {
+            <li>
+              <a [routerLink]="link.path" [fragment]="link.fragment" (click)="closed.emit()">{{
+                link.label
+              }}</a>
+            </li>
+          }
+        </ul>
+      }
+    </nav>
+  </div>
+</app-drawer>

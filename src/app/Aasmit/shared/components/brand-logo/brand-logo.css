@@ -1,0 +1,15 @@
+/* Height comes from the parent through --logo-height. */
+:host {
+  display: inline-flex;
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+img {
+  width: auto;
+  height: var(--logo-height, 32px);
+}

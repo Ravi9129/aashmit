@@ -1,0 +1,8 @@
+<section id="saved" aria-labelledby="saved-heading">
+  <app-section-heading heading="Saved products" headingId="saved-heading" />
+  @if (products().length) {
+    <app-product-grid [products]="products()" />
+  } @else {
+    <p>Nothing saved yet. Tap the heart on a product to keep it here.</p>
+  }
+</section>

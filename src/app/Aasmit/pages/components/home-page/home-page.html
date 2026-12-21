@@ -1,0 +1,21 @@
+<div class="layout">
+  <h1 class="visually-hidden">Aasmit clothing and artificial jewellery</h1>
+  <app-category-strip [categories]="catalog.categories()" />
+  <div class="top">
+    <app-hero-banner [slides]="content.heroSlides()" />
+    <app-offer-cards [offers]="content.offers()" />
+  </div>
+  <app-shop-panels [panels]="content.shopPanels()" />
+  <app-product-carousel heading="Biggest savings" headingId="deals" [products]="deals()" />
+  <app-product-carousel heading="Most bought" headingId="most-bought" [products]="bestsellers()" />
+  <app-mood-collections [moods]="content.moods()" />
+  <app-product-carousel
+    heading="New arrivals"
+    headingId="new-arrivals"
+    [products]="newArrivals()"
+  />
+  <app-trust-strip />
+  <app-full-look-banner [look]="content.fullLook()" [products]="fullLookProducts()" />
+  <app-explore-products [products]="catalog.products()" />
+  <app-customer-reviews [reviews]="content.reviews()" />
+</div>

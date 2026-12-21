@@ -1,0 +1,14 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { BrandLogo } from './brand-logo';
+
+describe('BrandLogo', () => {
+  it('links to the home page', async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(BrandLogo);
+    await fixture.whenStable();
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
+    expect(link.getAttribute('href')).toBe('/');
+    expect(link.getAttribute('aria-label')).toBe('Aasmit home');
+  });
+});

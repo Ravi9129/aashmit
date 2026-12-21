@@ -1,0 +1,43 @@
+<section aria-label="Featured collections">
+  <div class="slides">
+    @for (slide of slides(); track slide.id; let index = $index) {
+      <div
+        class="slide"
+        [class.active]="index === activeIndex()"
+        [attr.inert]="index === activeIndex() ? null : ''"
+        [style.background-color]="slide.background"
+        [style.color]="slide.textColor"
+      >
+        <div class="copy">
+          <h2>{{ slide.heading }}</h2>
+          <p>{{ slide.text }}</p>
+          <a [routerLink]="slide.path">{{ slide.actionLabel }}</a>
+        </div>
+        <div class="stage" aria-hidden="true">
+          @for (artwork of slide.artworks; track $index) {
+            <app-product-artwork [artwork]="artwork" />
+          }
+        </div>
+      </div>
+    }
+  </div>
+  <div class="controls">
+    @for (slide of slides(); track slide.id; let index = $index) {
+      <button
+        type="button"
+        class="tab"
+        [attr.aria-current]="index === activeIndex() ? 'true' : null"
+        [attr.aria-label]="'Show: ' + slide.heading"
+        (click)="show(index)"
+      ></button>
+    }
+    <button
+      type="button"
+      class="icon-button"
+      [attr.aria-label]="isPaused() ? 'Play slides' : 'Pause slides'"
+      (click)="isPaused.set(!isPaused())"
+    >
+      <app-icon [name]="isPaused() ? 'play' : 'pause'" />
+    </button>
+  </div>
+</section>

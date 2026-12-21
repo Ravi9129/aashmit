@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+ul {
+  display: grid;
+  gap: 12px;
+}
+
+li {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.stars {
+  color: #a86f10;
+  letter-spacing: 2px;
+}
+
+.author {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 900px) {
+  ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+}

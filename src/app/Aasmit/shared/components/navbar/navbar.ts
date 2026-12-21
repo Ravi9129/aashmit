@@ -1,0 +1,58 @@
+import { Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NAV_MENUS, PRIMARY_LINKS } from '@shared/data/navigation.data';
+import { BrandLogo } from '../brand-logo/brand-logo';
+import { Icon } from '../icon/icon';
+import { MegaMenu } from '../mega-menu/mega-menu';
+import { MobileMenu } from '../mobile-menu/mobile-menu';
+import { SearchForm } from '../search-form/search-form';
+
+@Component({
+  selector: 'app-navbar',
+  imports: [BrandLogo, Icon, MegaMenu, MobileMenu, RouterLink, RouterLinkActive, SearchForm],
+  templateUrl: './navbar.html',
+  styleUrl: './navbar.css',
+  host: {
+    '(mouseleave)': 'closeMenu()',
+    '(keydown.escape)': 'closeMenu()',
+    '(document:click)': 'closeWhenOutside($event.target)',
+    '(focusout)': 'closeWhenOutside($event.relatedTarget)',
+  },
+})
+export class Navbar {
+  private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+  readonly bagCount = input.required<number>();
+  readonly savedCount = input.required<number>();
+  readonly bagOpened = output<void>();
+
+  protected readonly menus = NAV_MENUS;
+  protected readonly links = PRIMARY_LINKS;
+  protected readonly isMobileMenuOpen = signal(false);
+  protected readonly openLabel = signal<string | null>(null);
+  protected readonly openMenu = computed(
+    () => this.menus.find((menu) => menu.label === this.openLabel()) ?? null,
+  );
+  private openedByHover = false;
+
+  protected openOnHover(label: string, event: PointerEvent): void {
+    if (event.pointerType !== 'mouse') return;
+    this.openedByHover = true;
+    this.openLabel.set(label);
+  }
+
+  /** Hovering already opened the menu, so a mouse click must not close it again. */
+  protected toggleMenu(label: string): void {
+    if (this.openedByHover) return;
+    this.openLabel.update((current) => (current === label ? null : label));
+  }
+
+  protected closeMenu(): void {
+    this.openedByHover = false;
+    this.openLabel.set(null);
+  }
+
+  protected closeWhenOutside(target: EventTarget | null): void {
+    if (target instanceof Node && !this.element.contains(target)) this.closeMenu();
+  }
+}

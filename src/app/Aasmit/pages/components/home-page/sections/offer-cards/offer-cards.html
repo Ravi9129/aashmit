@@ -1,0 +1,14 @@
+<section aria-labelledby="offers">
+  <h2 class="visually-hidden" id="offers">Offers for you</h2>
+  <ul>
+    @for (offer of offers(); track offer.title) {
+      <li>
+        <a [routerLink]="offer.path">
+          <strong>{{ offer.title }}</strong>
+          <span>{{ offer.text }}</span>
+          <app-icon name="chevron-right" />
+        </a>
+      </li>
+    }
+  </ul>
+</section>

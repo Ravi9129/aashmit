@@ -1,0 +1,55 @@
+:host {
+  display: block;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 6px;
+  text-align: center;
+}
+
+li + li {
+  border-left: 1px solid var(--color-line);
+}
+
+app-icon {
+  width: 26px;
+  height: 26px;
+  color: #a86f10;
+}
+
+strong,
+span {
+  display: block;
+}
+
+strong {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+span {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 768px) {
+  li {
+    flex-direction: row;
+    justify-content: center;
+    gap: 14px;
+    text-align: left;
+  }
+
+  strong {
+    font-size: 1rem;
+  }
+}

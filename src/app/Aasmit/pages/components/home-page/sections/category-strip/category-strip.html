@@ -1,0 +1,14 @@
+<nav class="panel" aria-label="Shop by category">
+  <ul>
+    @for (category of categories(); track category.slug) {
+      <li>
+        <a [routerLink]="['/', category.department, category.slug]">
+          <span class="product-stage" [style.--stage-tint]="category.artwork.backdrop">
+            <app-product-artwork [artwork]="category.artwork" />
+          </span>
+          {{ category.label }}
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

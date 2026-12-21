@@ -1,24 +1,29 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { stubDialog } from '@shared/testing/stub-dialog';
+import { CartService } from '@modules/dashboard/services/cart.service';
 import { App } from './app';
 
 describe('App', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [App],
-    })
-      .compileComponents();
+  beforeEach(() => {
+    localStorage.clear();
+    stubDialog();
+    TestBed.configureTestingModule({ imports: [App], providers: [provideRouter([])] });
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
+  it('wraps every page in the navbar and footer', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, aasmit');
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('app-navbar')).not.toBeNull();
+    expect(element.querySelector('main router-outlet')).not.toBeNull();
+    expect(element.querySelector('app-footer')).not.toBeNull();
+  });
+
+  it('restores the saved bag', async () => {
+    localStorage.setItem('aasmit.cart', '[{"productId":"blue-stone-ring","quantity":2}]');
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect(TestBed.inject(CartService).count()).toBe(2);
   });
 });

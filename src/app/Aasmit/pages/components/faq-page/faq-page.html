@@ -1,0 +1,43 @@
+<app-page-header
+  heading="How can we help?"
+  description="Answers about orders, shipping, returns and care."
+>
+  <div class="search">
+    <label for="faq-search">Search the answers</label>
+    <input
+      #field
+      id="faq-search"
+      type="search"
+      placeholder="For example, refund"
+      autocomplete="off"
+      (input)="query.set(field.value)"
+    />
+  </div>
+</app-page-header>
+
+<div class="container layout">
+  @for (topic of topics(); track topic.id) {
+    <section [id]="topic.id" [attr.aria-labelledby]="topic.id + '-heading'">
+      <h2 [id]="topic.id + '-heading'">{{ topic.title }}</h2>
+      <div>
+        @for (item of topic.items; track item.question) {
+          <details>
+            <summary>
+              {{ item.question }}
+              <app-icon name="plus" />
+            </summary>
+            <p>{{ item.answer }}</p>
+          </details>
+        }
+      </div>
+    </section>
+  } @empty {
+    <p class="empty" role="status">No answers match “{{ query() }}”. Try another word.</p>
+  }
+
+  <aside>
+    <h2>Still need help?</h2>
+    <p>Write to us with your order number and we will look into it.</p>
+    <a class="button" [href]="'mailto:' + supportEmail">Email {{ supportEmail }}</a>
+  </aside>
+</div>

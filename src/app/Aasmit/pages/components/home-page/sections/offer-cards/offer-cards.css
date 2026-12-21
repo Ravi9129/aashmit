@@ -1,0 +1,78 @@
+:host {
+  display: block;
+}
+
+section,
+ul {
+  height: 100%;
+}
+
+ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(74%, 280px);
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  min-height: 72px;
+  padding: 12px 44px 12px 18px;
+  border: 1px solid #e5c58c;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-decoration: none;
+  transition: background-color 0.15s;
+}
+
+a:hover {
+  background: var(--color-accent-soft);
+}
+
+a:focus-visible {
+  outline-offset: -3px;
+}
+
+li:first-child a {
+  border-color: transparent;
+  background: linear-gradient(110deg, var(--color-brand-deep), #8f1b3d);
+  color: #fff6ee;
+}
+
+strong {
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+span {
+  font-size: 0.875rem;
+}
+
+app-icon {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: 14px;
+  width: 20px;
+  height: 20px;
+  color: var(--color-accent);
+}
+
+@media (min-width: 900px) {
+  ul {
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+  }
+
+  strong {
+    font-size: 1.375rem;
+  }
+}

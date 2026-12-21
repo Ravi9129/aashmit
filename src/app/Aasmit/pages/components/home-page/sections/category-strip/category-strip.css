@@ -1,0 +1,51 @@
+:host {
+  display: block;
+}
+
+.panel {
+  padding: 10px 8px;
+}
+
+ul {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+a {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 80px;
+  padding-block: 2px;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--color-brand);
+}
+
+a:focus-visible {
+  outline-offset: -3px;
+}
+
+.product-stage {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+}
+
+app-product-artwork {
+  width: 66%;
+  transition: transform 0.2s;
+}
+
+a:hover app-product-artwork {
+  transform: scale(1.1);
+}

@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+
+.controls {
+  display: none;
+}
+
+.controls .icon-button {
+  border: 1px solid var(--color-line-strong);
+}
+
+ul {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 148px;
+  gap: 12px;
+  overflow-x: auto;
+  margin: -4px;
+  padding: 4px;
+  scroll-padding-inline: 4px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+li {
+  scroll-snap-align: start;
+}
+
+@media (min-width: 768px) {
+  .controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  ul {
+    /* Short rows stretch to fill the panel; longer rows scroll. */
+    grid-auto-columns: minmax(204px, 1fr);
+    gap: 16px;
+  }
+}

@@ -1,0 +1,33 @@
+:host {
+  display: block;
+  background: var(--color-page);
+}
+
+/* White panels on a tinted page, close together so more fits on the first screen. */
+.layout,
+.top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.layout {
+  max-width: 1520px;
+  margin-inline: auto;
+  padding: 10px 10px 24px;
+}
+
+@media (min-width: 900px) {
+  .layout,
+  .top {
+    gap: 16px;
+  }
+
+  .layout {
+    padding: 14px 24px 40px;
+  }
+
+  .top {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+}

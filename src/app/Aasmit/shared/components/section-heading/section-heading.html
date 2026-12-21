@@ -1,0 +1,7 @@
+<div>
+  <h2 [id]="headingId()">{{ heading() }}</h2>
+  @if (description(); as text) {
+    <p>{{ text }}</p>
+  }
+</div>
+<ng-content />

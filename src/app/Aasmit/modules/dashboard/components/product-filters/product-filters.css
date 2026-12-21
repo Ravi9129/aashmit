@@ -1,0 +1,132 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+ul {
+  display: flex;
+}
+
+a {
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.categories {
+  gap: 14px;
+  overflow-x: auto;
+  margin: -6px;
+  padding: 6px;
+  scrollbar-width: none;
+}
+
+.categories a {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 76px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.categories .product-stage {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  transition: box-shadow 0.2s;
+}
+
+.categories app-product-artwork {
+  width: 56%;
+}
+
+.categories a:hover .product-stage {
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.categories a.active {
+  color: var(--color-brand);
+  font-weight: 650;
+}
+
+.categories a.active .product-stage {
+  box-shadow: 0 0 0 2px var(--color-brand);
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  border-block: 1px solid var(--color-line);
+}
+
+.toolbar > nav {
+  grid-column: 1 / -1;
+}
+
+.departments {
+  gap: 24px;
+}
+
+.departments a {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  border-bottom: 2px solid transparent;
+  font-weight: 500;
+}
+
+.departments a.active {
+  border-color: var(--color-accent);
+}
+
+.toolbar p {
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+select {
+  min-height: 48px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 600;
+}
+
+@media (min-width: 768px) {
+  .categories {
+    gap: 16px;
+  }
+
+  .categories a {
+    width: 88px;
+    font-size: 0.9375rem;
+  }
+
+  .categories .product-stage {
+    width: 72px;
+    height: 72px;
+  }
+
+  .toolbar {
+    grid-template-columns: 1fr auto auto;
+    column-gap: 32px;
+  }
+
+  .toolbar > nav {
+    grid-column: auto;
+  }
+}

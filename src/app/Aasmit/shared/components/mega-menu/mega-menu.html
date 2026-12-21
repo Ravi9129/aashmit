@@ -1,0 +1,17 @@
+<div class="container">
+  <div class="intro">
+    <p class="title">{{ menu().label }}</p>
+    <p>{{ menu().description }}</p>
+    <a class="button" [routerLink]="menu().path" (click)="navigated.emit()">{{
+      menu().allLabel
+    }}</a>
+  </div>
+  <ul>
+    @for (link of menu().links; track link.path) {
+      <li>
+        <a [routerLink]="link.path" (click)="navigated.emit()">{{ link.label }}</a>
+      </li>
+    }
+  </ul>
+  <img src="images/aasmit-emblem.jpg" alt="" width="675" height="485" />
+</div>

@@ -1,0 +1,21 @@
+<ul class="panels">
+  @for (panel of filledPanels(); track panel.title) {
+    <li class="panel">
+      <h2>{{ panel.title }}</h2>
+      <ul class="tiles">
+        @for (product of panel.products; track product.id) {
+          <li>
+            <a [routerLink]="['/', product.department, product.categorySlug]">
+              <span class="product-stage" [style.--stage-tint]="product.artwork.backdrop">
+                <app-product-artwork [artwork]="product.artwork" />
+              </span>
+              <span class="name">{{ product.name }}</span>
+              <strong>₹{{ product.price | number: '1.0-2' }}</strong>
+            </a>
+          </li>
+        }
+      </ul>
+      <a class="more" [routerLink]="panel.path">{{ panel.actionLabel }}</a>
+    </li>
+  }
+</ul>

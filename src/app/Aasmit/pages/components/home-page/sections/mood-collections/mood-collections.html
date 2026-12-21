@@ -1,0 +1,14 @@
+<section class="panel" aria-labelledby="moods">
+  <app-section-heading heading="Match the mood" headingId="moods" />
+  <ul>
+    @for (mood of moods(); track mood.title) {
+      <li>
+        <a [routerLink]="mood.path" [style.background-color]="mood.artwork.backdrop">
+          <app-product-artwork [artwork]="mood.artwork" />
+          <span class="title">{{ mood.title }}</span>
+          <span class="action">Shop the collection</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>

@@ -1,0 +1,14 @@
+<ul>
+  <li>
+    <strong>{{ orderCount() }}</strong> Orders
+    <a [routerLink]="[]" fragment="orders">See orders</a>
+  </li>
+  <li>
+    <strong>{{ bagCount() }}</strong> In your bag
+    <button type="button" (click)="bagOpened.emit()">Open bag</button>
+  </li>
+  <li>
+    <strong>{{ savedCount() }}</strong> Saved
+    <a [routerLink]="[]" fragment="saved">See saved</a>
+  </li>
+</ul>

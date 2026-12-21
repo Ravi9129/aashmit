@@ -1,0 +1,16 @@
+<svg
+  viewBox="0 0 200 220"
+  aria-hidden="true"
+  focusable="false"
+  [style.--artwork-base]="artwork().color"
+  [style.--artwork-trim]="artwork().trim"
+>
+  <g [attr.filter]="filter()">
+    @for (shape of shapes(); track $index) {
+      <path [attr.d]="shape.path" [class]="shape.tone" />
+      @if (shape.mirror) {
+        <path [attr.d]="shape.path" [class]="shape.tone" transform="matrix(-1 0 0 1 200 0)" />
+      }
+    }
+  </g>
+</svg>

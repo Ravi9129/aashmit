@@ -1,0 +1,24 @@
+<section id="orders" aria-labelledby="orders-heading">
+  <app-section-heading
+    heading="Recent orders"
+    headingId="orders-heading"
+    description="Sample orders, shown until sign-in is ready."
+  />
+  @if (orders().length) {
+    <ul>
+      @for (order of orders(); track order.id) {
+        <li>
+          <span class="id">{{ order.id }}</span>
+          <span>{{ order.placedOn | date: 'd MMM y' }}</span>
+          <span>{{ order.itemCount }} {{ order.itemCount === 1 ? 'item' : 'items' }}</span>
+          <span class="total">₹{{ order.total | number: '1.0-2' }}</span>
+          <span class="status" [class.delivered]="order.status === 'Delivered'">{{
+            order.status
+          }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p>You have not ordered anything yet.</p>
+  }
+</section>

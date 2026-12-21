@@ -1,0 +1,37 @@
+<app-page-header [heading]="content().title" [description]="content().intro">
+  <p class="updated">
+    Last updated
+    <time [attr.datetime]="content().updatedOn">{{ content().updatedOn | date: 'd MMMM y' }}</time>
+  </p>
+</app-page-header>
+
+<div class="container layout">
+  <nav aria-label="On this page">
+    <h2>On this page</h2>
+    <ol>
+      @for (section of content().sections; track section.id) {
+        <li>
+          <a [routerLink]="[]" [fragment]="section.id">{{ section.heading }}</a>
+        </li>
+      }
+    </ol>
+  </nav>
+
+  <div class="sections">
+    @for (section of content().sections; track section.id; let index = $index) {
+      <section [id]="section.id">
+        <h2>{{ index + 1 }}. {{ section.heading }}</h2>
+        @for (paragraph of section.paragraphs; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+        @if (section.points; as points) {
+          <ul>
+            @for (point of points; track $index) {
+              <li>{{ point }}</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  </div>
+</div>

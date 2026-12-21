@@ -1,0 +1,9 @@
+<span class="current">₹{{ price() | number: '1.0-2' }}</span>
+@if (percentOff()) {
+  <s
+    ><span class="visually-hidden">Original price </span>₹{{
+      compareAtPrice() | number: '1.0-2'
+    }}</s
+  >
+  <span class="saving">{{ percentOff() }}% off</span>
+}

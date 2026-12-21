@@ -1,0 +1,16 @@
+<section class="panel" aria-labelledby="explore">
+  <app-section-heading heading="Explore the range" headingId="explore" />
+  <div class="filters" role="group" aria-label="Filter by category">
+    @for (filter of filters(); track filter.slug) {
+      <button
+        type="button"
+        [attr.aria-pressed]="filter.slug === selectedSlug()"
+        (click)="selectedSlug.set(filter.slug)"
+      >
+        {{ filter.label }}
+      </button>
+    }
+  </div>
+  <app-product-grid [products]="visibleProducts()" />
+  <a class="button button--outline" routerLink="/products">View all products</a>
+</section>

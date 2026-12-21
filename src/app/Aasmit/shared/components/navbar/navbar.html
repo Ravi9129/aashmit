@@ -1,0 +1,83 @@
+<header>
+  <div class="container bar">
+    <div class="start">
+      <button
+        type="button"
+        class="icon-button menu-button"
+        aria-label="Open menu"
+        (click)="isMobileMenuOpen.set(true)"
+      >
+        <app-icon name="menu" />
+      </button>
+
+      <app-brand-logo />
+
+      <nav aria-label="Main">
+        <ul>
+          @for (menu of menus; track menu.path) {
+            <li>
+              <button
+                type="button"
+                class="nav-item"
+                [attr.aria-expanded]="openLabel() === menu.label"
+                (pointerenter)="openOnHover(menu.label, $event)"
+                (click)="toggleMenu(menu.label)"
+              >
+                {{ menu.label }}
+                <app-icon name="chevron-down" />
+              </button>
+            </li>
+          }
+          @for (link of links; track link.path) {
+            <li>
+              <a
+                class="nav-item"
+                [routerLink]="link.path"
+                routerLinkActive="active"
+                ariaCurrentWhenActive="page"
+                (pointerenter)="closeMenu()"
+                >{{ link.label }}</a
+              >
+            </li>
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <app-search-form inputId="navbar-search" />
+
+    <div class="end">
+      <a class="icon-button" routerLink="/dashboard" aria-label="My account">
+        <app-icon name="user" />
+      </a>
+      <a
+        class="icon-button saved-link"
+        routerLink="/dashboard"
+        fragment="saved"
+        [attr.aria-label]="'Saved products, ' + savedCount()"
+      >
+        <app-icon name="heart" />
+        @if (savedCount()) {
+          <span class="count" aria-hidden="true">{{ savedCount() }}</span>
+        }
+      </a>
+      <button
+        type="button"
+        class="icon-button bag-button"
+        [attr.aria-label]="'Open bag, ' + bagCount() + ' items'"
+        (click)="bagOpened.emit()"
+      >
+        <app-icon name="bag" />
+        @if (bagCount()) {
+          <span class="count" aria-hidden="true">{{ bagCount() }}</span>
+        }
+      </button>
+    </div>
+  </div>
+
+  @if (openMenu(); as menu) {
+    <app-mega-menu [menu]="menu" (navigated)="closeMenu()" />
+  }
+</header>
+
+<app-mobile-menu [open]="isMobileMenuOpen()" (closed)="isMobileMenuOpen.set(false)" />

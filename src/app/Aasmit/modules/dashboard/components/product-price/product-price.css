@@ -1,0 +1,24 @@
+/* Positioned so the hidden "Original price" text stays inside scrolling lists. */
+:host {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.current {
+  font-weight: 700;
+}
+
+s {
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.saving {
+  color: var(--color-saving);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
