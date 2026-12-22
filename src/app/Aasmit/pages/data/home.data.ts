@@ -42,25 +42,25 @@ export const HERO_SLIDES: HeroSlide[] = [
   },
 ];
 
-/** Sample offers: confirm the terms before publishing. */
+/** Sample offers. The codes are set in master/data/coupons.data.ts and must match. */
 export const OFFERS: Offer[] = [
   {
-    title: 'Buy any 2, get 10% off',
-    text: 'Mix clothing and jewellery.',
+    title: '10% off with AASMIT10',
+    text: 'On orders of ₹1,499 or more, up to ₹500.',
     actionLabel: 'Shop all products',
     path: '/products',
   },
   {
-    title: '3 T-shirts for ₹1,499',
-    text: 'Pick any three colours.',
-    actionLabel: 'Shop T-shirts',
-    path: '/clothing/t-shirts',
+    title: '₹150 off with SHINE150',
+    text: 'On jewellery of ₹1,299 or more.',
+    actionLabel: 'Shop jewellery',
+    path: '/jewellery',
   },
   {
-    title: 'Earrings from ₹799',
-    text: 'Small gifts, ready to wrap.',
-    actionLabel: 'Shop earrings',
-    path: '/jewellery/earrings',
+    title: 'Everyday T-shirts, ₹599',
+    text: 'The everyday tee, in five sizes.',
+    actionLabel: 'Shop T-shirts',
+    path: '/clothing/t-shirts',
   },
 ];
 

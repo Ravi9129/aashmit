@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  width: min(100%, 560px);
+}
+
+form {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+app-form-field {
+  width: 100%;
+}

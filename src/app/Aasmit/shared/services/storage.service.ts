@@ -15,6 +15,18 @@ export class StorageService {
     }
   }
 
+  /** Removes every value whose key starts with the prefix. */
+  clear(prefix: string): void {
+    if (!this.isBrowser) return;
+    try {
+      Object.keys(localStorage)
+        .filter((key) => key.startsWith(prefix))
+        .forEach((key) => localStorage.removeItem(key));
+    } catch {
+      // Storage is blocked, so nothing was saved.
+    }
+  }
+
   write(key: string, value: unknown): void {
     if (!this.isBrowser) return;
     try {

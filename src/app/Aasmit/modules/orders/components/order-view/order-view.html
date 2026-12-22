@@ -1,0 +1,25 @@
+<p class="meta">
+  <app-order-status [status]="order().status" />
+  <span class="muted">Placed on {{ placedOn() | date: 'd MMM y, h:mm a' }}</span>
+</p>
+<div class="layout">
+  <div class="stack">
+    <app-order-lines [lines]="order().lines" />
+    <ng-content />
+  </div>
+  <div class="stack">
+    <section>
+      <h2>Tracking</h2>
+      <app-order-timeline [order]="order()" />
+    </section>
+    <section>
+      <h2>Deliver to</h2>
+      <app-address-card [address]="order().address" />
+    </section>
+    <section>
+      <h2>Payment</h2>
+      <app-price-summary [totals]="totals()" [couponCode]="order().couponCode" />
+      <p class="muted">{{ paymentText() }}</p>
+    </section>
+  </div>
+</div>

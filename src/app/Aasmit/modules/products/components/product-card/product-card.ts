@@ -1,0 +1,44 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { BrandService } from '@modules/brands/services/brand.service';
+import { StarRating } from '@modules/reviews/components/star-rating/star-rating';
+import { ReviewService } from '@modules/reviews/services/review.service';
+import { Icon } from '@shared/components/icon/icon';
+import { Product } from '@shared/models/product.model';
+import { totalStock } from '@shared/utils/product-variants';
+import { CartService } from '../../services/cart.service';
+import { WishlistService } from '../../services/wishlist.service';
+import { ProductPicture } from '../product-picture/product-picture';
+import { ProductPrice } from '../product-price/product-price';
+
+@Component({
+  selector: 'app-product-card',
+  imports: [Icon, ProductPicture, ProductPrice, RouterLink, StarRating],
+  templateUrl: './product-card.html',
+  styleUrl: './product-card.css',
+})
+export class ProductCard {
+  private readonly cart = inject(CartService);
+  private readonly wishlist = inject(WishlistService);
+  private readonly brand = inject(BrandService);
+  private readonly review = inject(ReviewService);
+
+  readonly product = input.required<Product>();
+  protected readonly isSaved = computed(() => this.wishlist.has(this.product().id));
+  protected readonly brandName = computed(
+    () => this.brand.brandById(this.product().brandId)?.name ?? '',
+  );
+  protected readonly rating = computed(() => this.review.summary(this.product().id));
+  protected readonly isSoldOut = computed(() => !totalStock(this.product()));
+  /** With several colours or sizes the shopper chooses on the product page. */
+  protected readonly hasOptions = computed(() => this.product().variants.length > 1);
+
+  protected toggleSaved(): void {
+    this.wishlist.toggle(this.product().id);
+  }
+
+  protected addToBag(): void {
+    this.cart.add(this.product());
+    this.cart.isOpen.set(true);
+  }
+}

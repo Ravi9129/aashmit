@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 10px;
+  font-size: var(--text-section);
+}
+
+h2:not(:first-child) {
+  margin-top: 28px;
+}

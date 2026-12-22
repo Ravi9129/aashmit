@@ -1,0 +1,34 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field label="Code" hint="3 to 20 letters or digits" [control]="form.controls.id" />
+    <app-form-field
+      label="Discount in"
+      type="select"
+      [options]="kinds"
+      [control]="form.controls.kind"
+    />
+    <app-form-field label="Discount" type="number" [control]="form.controls.value" />
+    <app-form-field
+      label="Smallest order (₹)"
+      type="number"
+      [control]="form.controls.minimumOrder"
+    />
+    <app-form-field
+      label="Highest discount (₹)"
+      type="number"
+      hint="For percent coupons. 0 means no limit"
+      [control]="form.controls.maximumDiscount"
+    />
+    <app-form-field
+      label="Works for"
+      type="select"
+      [options]="departments"
+      [control]="form.controls.department"
+    />
+    <app-form-field label="Last day (optional)" type="date" [control]="form.controls.expiresOn" />
+  </div>
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
+  <div><button type="submit" class="button">Save coupon</button></div>
+</form>

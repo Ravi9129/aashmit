@@ -1,0 +1,28 @@
+<app-page-header
+  heading="Saved addresses"
+  [parents]="[{ label: 'My account', path: '/dashboard' }]"
+/>
+<div class="container stack">
+  @for (address of addresses(); track address.id) {
+    <div class="item">
+      @if (editing() === address.id) {
+        <app-address-form [address]="address" (saved)="save($event, address.id)" />
+      } @else {
+        <app-address-card [address]="address" />
+        <div class="actions">
+          <button type="button" class="text-button" (click)="editing.set(address.id)">Edit</button>
+          <button type="button" class="text-button" (click)="remove(address.id)">Remove</button>
+        </div>
+      }
+    </div>
+  } @empty {
+    <app-empty-state heading="No saved addresses" text="Add one to check out faster." />
+  }
+  @if (editing() === 'new') {
+    <app-address-form (saved)="save($event)" />
+  } @else {
+    <div>
+      <button type="button" class="button" (click)="editing.set('new')">Add an address</button>
+    </div>
+  }
+</div>

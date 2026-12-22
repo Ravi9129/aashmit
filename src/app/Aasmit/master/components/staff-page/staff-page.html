@@ -1,0 +1,28 @@
+<app-console-page
+  heading="Staff access"
+  description="You open everything. Staff open only what you choose here."
+>
+  @for (member of staff(); track member.id) {
+    <app-toggle-field
+      [label]="member.name + ', ' + member.email"
+      [hint]="sectionNames(member) || 'Only the overview'"
+      [checked]="member.isActive"
+      (changed)="setActive(member.id, $event)"
+    />
+    @if (editingId() === member.id) {
+      <app-staff-sections
+        [sections]="member.sections"
+        actionLabel="Save access"
+        (saved)="saveSections(member.id, $event)"
+      />
+    } @else {
+      <button type="button" class="text-button" (click)="editingId.set(member.id)">
+        Change access
+      </button>
+    }
+  } @empty {
+    <app-empty-state heading="No staff yet" />
+  }
+  <h2>Add a staff member</h2>
+  <app-staff-form [problem]="problem()" (saved)="add($event)" />
+</app-console-page>

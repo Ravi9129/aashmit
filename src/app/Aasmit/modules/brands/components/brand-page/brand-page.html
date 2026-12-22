@@ -1,0 +1,15 @@
+@if (brand(); as item) {
+  <app-product-listing
+    [heading]="item.name"
+    [description]="item.description"
+    [products]="products()"
+    [categories]="[]"
+    [sort]="sort()"
+  />
+} @else {
+  <div class="container">
+    <app-empty-state heading="This brand is not available">
+      <a class="button" routerLink="/products">See all products</a>
+    </app-empty-state>
+  </div>
+}

@@ -1,0 +1,18 @@
+<button
+  type="button"
+  class="icon-button"
+  [attr.aria-label]="'Remove one: ' + name()"
+  (click)="changed.emit(quantity() - 1)"
+>
+  <app-icon name="minus" />
+</button>
+<span>{{ quantity() }}</span>
+<button
+  type="button"
+  class="icon-button"
+  [attr.aria-label]="'Add one more: ' + name()"
+  [disabled]="!canAddMore()"
+  (click)="changed.emit(quantity() + 1)"
+>
+  <app-icon name="plus" />
+</button>

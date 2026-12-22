@@ -1,0 +1,53 @@
+<app-console-page
+  heading="Customer refunds"
+  description="Send the refund first, then save its reference here."
+>
+  <app-amount-row [amounts]="amounts()" />
+  @if (refunds().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Customer</th>
+            <th scope="col">Why</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Refund to</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of refunds(); track item.orderId) {
+            <tr>
+              <td>
+                <a [routerLink]="['/master/orders', item.orderId]">{{ item.orderId }}</a>
+              </td>
+              <td>{{ item.customerName }}</td>
+              <td>{{ item.reason }}</td>
+              <td>₹{{ item.amount | number }}</td>
+              <td>{{ item.destination || 'Shopper has not added a UPI ID' }}</td>
+              <td>
+                <app-status-badge
+                  [label]="labels[item.state].label"
+                  [tone]="labels[item.state].tone"
+                />
+                @if (item.payment; as payment) {
+                  <br /><span class="muted">{{ payment.reference }}</span>
+                }
+                @if (item.state === 'due') {
+                  <app-reference-form
+                    label="Refund reference"
+                    actionLabel="Save as refunded"
+                    (saved)="pay(item.orderId, $event)"
+                  />
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No refunds" />
+  }
+</app-console-page>

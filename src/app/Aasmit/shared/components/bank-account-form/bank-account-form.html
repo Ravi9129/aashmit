@@ -1,0 +1,19 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <p class="notice" role="note">
+    Use only test details for now. They are saved in this browser, not on a secure server.
+  </p>
+  <div class="field-grid">
+    <app-form-field label="Account holder" [control]="form.controls.holderName" />
+    <app-form-field
+      label="Account number"
+      hint="9 to 18 digits"
+      [control]="form.controls.accountNumber"
+    />
+    <app-form-field
+      label="IFSC"
+      hint="11 letters and digits, for example TEST0000001"
+      [control]="form.controls.ifsc"
+    />
+  </div>
+  <div><button type="submit" class="button">Save bank account</button></div>
+</form>

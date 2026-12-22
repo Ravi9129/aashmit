@@ -1,0 +1,22 @@
+<app-product-picture
+  class="main"
+  [artwork]="picture().artwork"
+  [imageUrl]="selected()"
+  [alt]="product().name + ', ' + color()"
+/>
+@if (imageUrls().length > 1) {
+  <ul>
+    @for (url of imageUrls(); track url) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-label]="'Show picture ' + ($index + 1)"
+          [attr.aria-pressed]="url === selected()"
+          (click)="selected.set(url)"
+        >
+          <img [src]="url" alt="" loading="lazy" />
+        </button>
+      </li>
+    }
+  </ul>
+}

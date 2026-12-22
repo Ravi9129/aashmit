@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-block: 30px 12px;
+  font-size: var(--text-section);
+}
+
+li {
+  display: grid;
+  padding-block: 8px;
+}

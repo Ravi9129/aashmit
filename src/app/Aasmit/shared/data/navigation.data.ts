@@ -41,6 +41,7 @@ export const HELP_GROUPS: NavGroup[] = [
     heading: 'Help',
     links: [
       { label: 'My account', path: '/dashboard' },
+      { label: 'Track your orders', path: '/orders' },
       { label: 'Shipping', path: '/faq', fragment: 'shipping' },
       { label: 'Returns and exchanges', path: '/faq', fragment: 'returns' },
       { label: 'FAQs', path: '/faq' },
@@ -49,6 +50,8 @@ export const HELP_GROUPS: NavGroup[] = [
   {
     heading: 'Company',
     links: [
+      { label: 'Sell on Aasmit', path: '/seller/register' },
+      { label: 'Seller sign in', path: '/seller/sign-in' },
       { label: 'Privacy policy', path: '/privacy-policy' },
       { label: 'Terms and conditions', path: '/terms-and-conditions' },
     ],

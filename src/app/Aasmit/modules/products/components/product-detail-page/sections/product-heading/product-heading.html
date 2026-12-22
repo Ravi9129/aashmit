@@ -1,0 +1,12 @@
+@if (brand(); as item) {
+  <a class="brand" [routerLink]="['/brands', item.id]">{{ item.name }}</a>
+}
+<h1>{{ product().name }}</h1>
+@if (rating().count) {
+  <a class="rating" [routerLink]="[]" fragment="reviews">
+    <app-star-rating [rating]="rating().average" [count]="rating().count" />
+    <span>See reviews</span>
+  </a>
+}
+<app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />
+<p class="muted">Price includes all taxes.</p>

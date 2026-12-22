@@ -1,0 +1,22 @@
+<div role="group" aria-label="Filters">
+  @for (facet of facets(); track facet.key) {
+    @if (facet.options.length) {
+      <select
+        #select
+        [class.chosen]="facet.value"
+        [attr.aria-label]="facet.label"
+        (change)="change(facet.key, select.value)"
+      >
+        <option value="" [selected]="!facet.value">{{ facet.label }}</option>
+        @for (option of facet.options; track option.value) {
+          <option [value]="option.value" [selected]="option.value === facet.value">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    }
+  }
+  @if (hasSelection()) {
+    <button type="button" class="text-button" (click)="clear()">Clear filters</button>
+  }
+</div>

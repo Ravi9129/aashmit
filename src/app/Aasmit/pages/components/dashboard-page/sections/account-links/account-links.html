@@ -1,0 +1,9 @@
+<nav aria-label="Account">
+  <ul>
+    @for (link of links; track link.path) {
+      <li>
+        <a [routerLink]="link.path"><app-icon [name]="link.icon" />{{ link.label }}</a>
+      </li>
+    }
+  </ul>
+</nav>

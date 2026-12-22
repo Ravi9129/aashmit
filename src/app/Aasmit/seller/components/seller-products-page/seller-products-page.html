@@ -1,0 +1,18 @@
+<app-console-page
+  heading="Products"
+  description="New and changed products wait for approval when the Aasmit team has asked for it."
+>
+  <a actions class="button" routerLink="/seller/products/new">Add a product</a>
+  @for (product of products(); track product.id) {
+    <app-listed-product-row [product]="product">
+      <a [routerLink]="['/seller/products', product.id]">Edit</a>
+      @if (product.status === 'hidden') {
+        <button type="button" class="text-button" (click)="show(product)">Show again</button>
+      } @else if (product.status !== 'rejected') {
+        <button type="button" class="text-button" (click)="hide(product.id)">Hide</button>
+      }
+    </app-listed-product-row>
+  } @empty {
+    <app-empty-state heading="No products yet" text="Add your first product to start selling." />
+  }
+</app-console-page>

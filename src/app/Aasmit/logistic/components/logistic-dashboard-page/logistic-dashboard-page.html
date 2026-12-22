@@ -1,0 +1,13 @@
+<app-console-page heading="Overview">
+  <div class="tiles">
+    <app-stat-tile
+      label="Packed, waiting for courier"
+      [value]="toShip().length"
+      path="/logistic/shipments"
+    />
+    <app-stat-tile label="On the way" [value]="onTheWay()" path="/logistic/shipments" />
+    <app-stat-tile label="Returns to pick up" [value]="pickups()" path="/logistic/pickups" />
+  </div>
+  <h2>Hand to courier</h2>
+  <app-order-table [orders]="toShip()" basePath="/logistic/shipments" [showSeller]="true" />
+</app-console-page>

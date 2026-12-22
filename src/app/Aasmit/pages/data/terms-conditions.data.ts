@@ -1,18 +1,14 @@
+import { StorePolicy } from '@master/models/marketplace-settings.model';
 import { SITE_CONFIG } from '@shared/data/site.config';
 import { PolicyContent } from '@pages/models/policy.model';
 
-const {
-  address,
-  brandName,
-  freeShippingAbove,
-  jurisdictionCity,
-  legalName,
-  returnWindowDays,
-  supportEmail,
-} = SITE_CONFIG;
+const { address, brandName, jurisdictionCity, legalName, supportEmail } = SITE_CONFIG;
 
 /** Draft text. Have it reviewed by a legal adviser and fill SITE_CONFIG before going live. */
-export const TERMS_CONDITIONS: PolicyContent = {
+export const termsConditions = ({
+  freeShippingAbove,
+  returnWindowDays,
+}: StorePolicy): PolicyContent => ({
   title: 'Terms and conditions',
   updatedOn: '2026-12-21',
   intro: `These terms apply when you use this website or buy from ${brandName}, run by ${legalName}. By placing an order you agree to them.`,
@@ -90,4 +86,4 @@ export const TERMS_CONDITIONS: PolicyContent = {
       ],
     },
   ],
-};
+});

@@ -1,0 +1,41 @@
+:host {
+  display: grid;
+  gap: 14px;
+}
+
+.stock {
+  color: var(--color-saving);
+  font-weight: 600;
+}
+
+.stock:empty {
+  display: none;
+}
+
+.sold-out {
+  color: var(--color-danger);
+}
+
+.quantity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.buttons .button {
+  flex: 1;
+  max-width: 220px;
+  padding-inline: 12px;
+}
+
+.saved {
+  --icon-fill: currentColor;
+  color: var(--color-brand);
+}

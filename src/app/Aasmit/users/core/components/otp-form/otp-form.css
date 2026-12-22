@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+.test-code {
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+
+.test-code strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-button:disabled {
+  color: var(--color-text-muted);
+  text-decoration: none;
+  cursor: default;
+}

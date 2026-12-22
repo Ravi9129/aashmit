@@ -1,0 +1,10 @@
+<header>
+  <div>
+    <h1>{{ heading() }}</h1>
+    @if (description(); as text) {
+      <p>{{ text }}</p>
+    }
+  </div>
+  <ng-content select="[actions]" />
+</header>
+<div class="panel"><ng-content /></div>

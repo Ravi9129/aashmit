@@ -1,0 +1,15 @@
+<app-product-picture [artwork]="product().artwork" [imageUrl]="product().imageUrl" />
+<div class="details">
+  <strong>{{ product().name }}</strong>
+  <span class="muted">{{ brandName() }}, ₹{{ product().price | number }}, stock {{ stock() }}</span>
+  <span class="muted"
+    >{{ product().colors.length }} {{ product().colors.length === 1 ? 'colour' : 'colours' }},
+    {{ product().variants.length }}
+    {{ product().variants.length === 1 ? 'option' : 'options' }}</span
+  >
+  @if (product().statusReason; as reason) {
+    <span class="problem">{{ reason }}</span>
+  }
+</div>
+<app-status-badge [label]="status().label" [tone]="status().tone" />
+<div class="actions"><ng-content /></div>

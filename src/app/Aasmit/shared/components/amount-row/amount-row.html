@@ -1,0 +1,8 @@
+<dl>
+  @for (item of amounts(); track item.label) {
+    <div>
+      <dt>{{ item.label }}</dt>
+      <dd>₹{{ item.value | number }}</dd>
+    </div>
+  }
+</dl>

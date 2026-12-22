@@ -1,0 +1,53 @@
+<fieldset>
+  <legend>
+    Colour: <span>{{ color() }}</span>
+  </legend>
+  <div class="choices">
+    @for (item of product().colors; track item.name) {
+      <label class="color" [title]="item.name">
+        <input
+          type="radio"
+          name="color"
+          class="visually-hidden"
+          [value]="item.name"
+          [checked]="item.name === color()"
+          (change)="colorChanged.emit(item.name)"
+        />
+        <app-product-picture [artwork]="item.artwork" [imageUrl]="item.imageUrls?.[0]" />
+        <span class="visually-hidden">{{ item.name }}</span>
+      </label>
+    }
+  </div>
+</fieldset>
+
+@if (sizes().length) {
+  <fieldset>
+    <legend>
+      Size: <span>{{ size() || 'choose one' }}</span>
+    </legend>
+    <div class="choices">
+      @for (item of sizes(); track item.size) {
+        <label class="size">
+          <input
+            type="radio"
+            name="size"
+            class="visually-hidden"
+            [value]="item.size"
+            [checked]="item.size === size()"
+            [disabled]="!item.stock"
+            (change)="sizeChanged.emit(item.size)"
+          />
+          <span
+            >{{ item.size }}
+            @if (!item.stock) {
+              <span class="visually-hidden">, sold out</span>
+            }
+          </span>
+        </label>
+      }
+    </div>
+    @if (product().department === 'clothing') {
+      <app-size-guide [categorySlug]="product().categorySlug" />
+    }
+  </fieldset>
+}

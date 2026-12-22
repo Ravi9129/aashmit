@@ -1,0 +1,23 @@
+<app-console-page
+  heading="Vendors and stock"
+  description="Order stock for the Aasmit store. Marking an order as received adds it to the stock."
+>
+  <app-purchase-order-table [orders]="orders()" [allowedSteps]="allowedSteps" />
+  <h2>Order stock</h2>
+  <app-purchase-order-form
+    [vendors]="vendors()"
+    [products]="products()"
+    (saved)="createOrder($event)"
+  />
+  <h2>Vendors</h2>
+  <ul>
+    @for (vendor of vendors(); track vendor.id) {
+      <li>
+        <strong>{{ vendor.name }}</strong>
+        <span class="muted">{{ vendor.contactName }}, {{ vendor.phone }}</span>
+      </li>
+    }
+  </ul>
+  <h2>Add a vendor</h2>
+  <app-vendor-form (saved)="addVendor($event)" />
+</app-console-page>

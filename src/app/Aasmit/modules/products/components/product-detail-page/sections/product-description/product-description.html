@@ -1,0 +1,25 @@
+<section aria-labelledby="product-description">
+  <h2 id="product-description">About this product</h2>
+  <div class="columns">
+    <div class="stack">
+      <p>{{ product().description }}</p>
+      @if (product().highlights.length) {
+        <ul>
+          @for (highlight of product().highlights; track highlight) {
+            <li>{{ highlight }}</li>
+          }
+        </ul>
+      }
+    </div>
+    @if (product().details.length) {
+      <dl>
+        @for (detail of product().details; track detail.label) {
+          <div>
+            <dt>{{ detail.label }}</dt>
+            <dd>{{ detail.value }}</dd>
+          </div>
+        }
+      </dl>
+    }
+  </div>
+</section>

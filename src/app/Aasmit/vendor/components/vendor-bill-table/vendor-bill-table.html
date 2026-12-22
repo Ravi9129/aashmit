@@ -1,0 +1,91 @@
+@if (rows().length) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          @if (mayDecide()) {
+            <th scope="col">Vendor</th>
+          }
+          <th scope="col">Invoice</th>
+          <th scope="col">Purchase order</th>
+          <th scope="col">Goods</th>
+          <th scope="col">GST</th>
+          <th scope="col">Total</th>
+          <th scope="col">Pay by</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.bill.id) {
+          <tr>
+            @if (mayDecide()) {
+              <td>{{ row.vendorName }}</td>
+            }
+            <td>{{ row.bill.invoiceNumber }}</td>
+            <td>{{ row.bill.purchaseOrderId }}</td>
+            <td>₹{{ row.bill.goods | number }}</td>
+            <td>₹{{ row.bill.tax | number }}</td>
+            <td>
+              <strong>₹{{ row.amount | number }}</strong>
+            </td>
+            <td>
+              {{ row.bill.dueOn | date: 'd MMM y' }}
+              @if (row.isLate) {
+                <br /><span class="problem">Late</span>
+              }
+            </td>
+            <td>
+              <app-status-badge
+                [label]="labels[row.bill.status].label"
+                [tone]="labels[row.bill.status].tone"
+              />
+              @if (row.bill.statusReason ?? row.bill.reference; as note) {
+                <br /><span class="muted">{{ note }}</span>
+              }
+              @if (mayDecide()) {
+                @if (row.bill.status === 'sent') {
+                  <div class="actions">
+                    <button
+                      type="button"
+                      class="button button--small"
+                      (click)="approve(row.bill.id)"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      class="text-button"
+                      (click)="rejectingId.set(row.bill.id)"
+                    >
+                      Do not accept
+                    </button>
+                  </div>
+                } @else if (row.canPay) {
+                  <p class="muted">
+                    {{ row.account?.holderName }}, {{ row.account?.accountNumber }},
+                    {{ row.account?.ifsc }}
+                  </p>
+                  <app-reference-form
+                    actionLabel="Save as paid"
+                    (saved)="pay(row.bill.id, $event)"
+                  />
+                } @else if (row.bill.status === 'approved') {
+                  <p class="problem">Check the bank account of the vendor first.</p>
+                }
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <app-empty-state heading="No bills yet" />
+}
+<app-reason-dialog
+  heading="What should the vendor correct?"
+  actionLabel="Send to vendor"
+  [open]="!!rejectingId()"
+  (confirmed)="reject($event)"
+  (closed)="rejectingId.set(null)"
+/>

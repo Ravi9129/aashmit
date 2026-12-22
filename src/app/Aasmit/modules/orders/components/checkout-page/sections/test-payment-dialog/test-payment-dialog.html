@@ -1,0 +1,28 @@
+<dialog
+  #dialog
+  aria-labelledby="test-payment-heading"
+  (cancel)="$event.preventDefault(); failed.emit()"
+>
+  <h2 id="test-payment-heading">Test payment</h2>
+  <p>Pay ₹{{ amount() | number }}. No real money is taken.</p>
+  <fieldset>
+    <legend class="visually-hidden">Pay by</legend>
+    @for (option of kinds; track option.value) {
+      <label>
+        <input
+          type="radio"
+          name="online-kind"
+          [checked]="kind() === option.value"
+          (change)="kind.set(option.value)"
+        />
+        {{ option.label }}
+      </label>
+    }
+  </fieldset>
+  <div class="actions">
+    <button type="button" class="button" (click)="pay()">Payment works</button>
+    <button type="button" class="button button--outline" (click)="failed.emit()">
+      Payment fails
+    </button>
+  </div>
+</dialog>

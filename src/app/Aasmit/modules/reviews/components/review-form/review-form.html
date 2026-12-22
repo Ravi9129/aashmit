@@ -1,0 +1,17 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <fieldset>
+    <legend>Your rating</legend>
+    @for (star of stars; track star) {
+      <label>
+        <input type="radio" formControlName="rating" [value]="star" />
+        {{ star }} ★
+      </label>
+    }
+  </fieldset>
+  @if (isRatingMissing()) {
+    <p class="problem" role="alert">Choose a rating.</p>
+  }
+  <app-form-field label="Title" hint="Up to 80 letters" [control]="form.controls.title" />
+  <app-form-field label="Your review" type="textarea" [control]="form.controls.text" />
+  <div><button type="submit" class="button">Save review</button></div>
+</form>

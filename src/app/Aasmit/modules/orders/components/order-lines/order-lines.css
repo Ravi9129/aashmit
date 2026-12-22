@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 14px;
+  padding-block: 14px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+app-product-picture {
+  height: 86px;
+  border-radius: var(--radius-sm);
+}
+
+a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+p {
+  font-size: 0.9375em;
+}
+
+.size {
+  margin-left: 12px;
+}
+
+strong {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,4 @@
+<app-console-page heading="Company details">
+  <app-vendor-form [vendor]="vendor()" (saved)="save($event)" />
+  <p role="status">{{ isSaved() ? 'Saved.' : '' }}</p>
+</app-console-page>

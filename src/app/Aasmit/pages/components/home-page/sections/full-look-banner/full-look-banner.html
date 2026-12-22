@@ -11,11 +11,28 @@
       <ul>
         @for (product of products(); track product.id) {
           <li>
-            <span>{{ product.name }}</span>
+            <a [routerLink]="['/products', product.id]">{{ product.name }}</a>
+            @if (sizes(product).length) {
+              <select
+                #size
+                [attr.aria-label]="'Size for ' + product.name"
+                (change)="choose(product.id, size.value)"
+              >
+                <option value="">Size</option>
+                @for (variant of sizes(product); track variant.id) {
+                  <option [value]="variant.id" [disabled]="!variant.stock">
+                    {{ variant.size }}
+                  </option>
+                }
+              </select>
+            }
             <span>₹{{ product.price | number: '1.0-2' }}</span>
           </li>
         }
       </ul>
+      @if (problem(); as message) {
+        <p class="problem" role="alert">{{ message }}</p>
+      }
       <button type="button" class="button" (click)="addAll()">
         Add all to bag, ₹{{ total() | number: '1.0-2' }}
       </button>

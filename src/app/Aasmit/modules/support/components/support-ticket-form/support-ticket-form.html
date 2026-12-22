@@ -1,0 +1,8 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="send()">
+  <div class="field-grid">
+    <app-form-field label="Subject" [control]="form.controls.subject" />
+    <app-form-field label="Order number (optional)" [control]="form.controls.orderId" />
+  </div>
+  <app-form-field label="How can we help?" type="textarea" [control]="form.controls.text" />
+  <div><button type="submit" class="button">Send</button></div>
+</form>

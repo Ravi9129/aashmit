@@ -1,0 +1,43 @@
+import { TestBed } from '@angular/core/testing';
+import { render } from '@shared/testing/render';
+import { CartService } from '../../services/cart.service';
+import { WishlistService } from '../../services/wishlist.service';
+import { SAMPLE_PRODUCTS } from '../../testing/sample-catalog';
+import { ProductCard } from './product-card';
+
+describe('ProductCard', () => {
+  const ring = SAMPLE_PRODUCTS.find(({ id }) => id === 'blue-stone-ring')!;
+
+  beforeEach(() => localStorage.clear());
+
+  it('adds a product with one option to the bag and opens it', async () => {
+    const { element } = await render(ProductCard, { product: ring });
+    element.querySelector<HTMLButtonElement>('.add')!.click();
+    const cart = TestBed.inject(CartService);
+    expect(cart.items()[0].product.id).toBe(ring.id);
+    expect(cart.isOpen()).toBe(true);
+  });
+
+  it('sends products with colours or sizes to their page', async () => {
+    const { element } = await render(ProductCard, { product: SAMPLE_PRODUCTS[0] });
+    const paths = [...element.querySelectorAll('a')].map((link) => link.getAttribute('href'));
+    expect(paths).toEqual(['/products/zip-travel-hoodie', '/products/zip-travel-hoodie']);
+    expect(element.textContent).toContain('Aasmit');
+  });
+
+  it('saves to the wishlist and reports the pressed state', async () => {
+    const { fixture, element } = await render(ProductCard, { product: ring });
+    const button = element.querySelector<HTMLButtonElement>('.save')!;
+    button.click();
+    await fixture.whenStable();
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(TestBed.inject(WishlistService).has(ring.id)).toBe(true);
+  });
+
+  it('says when nothing is left', async () => {
+    const product = { ...ring, variants: [{ ...ring.variants[0], stock: 0 }] };
+    const { element } = await render(ProductCard, { product });
+    expect(element.textContent).toContain('Sold out');
+    expect(element.querySelector('.add')).toBeNull();
+  });
+});

@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { ProductGrid } from '@modules/dashboard/components/product-grid/product-grid';
+import { ProductGrid } from '@modules/products/components/product-grid/product-grid';
 import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { Product } from '@shared/models/product.model';
 

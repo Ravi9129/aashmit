@@ -1,9 +1,10 @@
 import { SITE_CONFIG } from '@shared/data/site.config';
+import { StorePolicy } from '@master/models/marketplace-settings.model';
 import { FaqTopic } from '../models/faq.model';
 
-const { freeShippingAbove, returnWindowDays, supportEmail } = SITE_CONFIG;
+const { supportEmail } = SITE_CONFIG;
 
-export const FAQ_TOPICS: FaqTopic[] = [
+export const faqTopics = ({ freeShippingAbove, returnWindowDays }: StorePolicy): FaqTopic[] => [
   {
     id: 'orders',
     title: 'Orders and payment',
@@ -16,11 +17,12 @@ export const FAQ_TOPICS: FaqTopic[] = [
       {
         question: 'Can I pay cash on delivery?',
         answer:
-          'Yes, where our courier partner supports it. Checkout shows cash on delivery only if it is available for your PIN code.',
+          'Yes, for most products. Checkout shows it when it is possible for your bag. You can pay the courier in cash or by UPI.',
       },
       {
         question: 'Can I change or cancel my order?',
-        answer: `You can cancel until the order is shipped. Write to ${supportEmail} with your order number. After shipping, please use a return instead.`,
+        answer:
+          'You can cancel until the order is shipped. Open it in Your orders and choose Cancel order. After delivery, please use a return instead.',
       },
     ],
   },
@@ -35,11 +37,11 @@ export const FAQ_TOPICS: FaqTopic[] = [
       {
         question: 'When will my order arrive?',
         answer:
-          'Checkout shows an estimated date for your PIN code. We send a tracking link as soon as the order leaves us.',
+          'Open the order in Your orders to follow each step. The courier name and tracking number appear there when it is shipped.',
       },
       {
         question: 'My order is late. What should I do?',
-        answer: `Check the tracking link first. If the date has passed, write to ${supportEmail} with your order number and we will follow up with the courier.`,
+        answer: `Check the tracking in Your orders first. If nothing has moved for some days, write to ${supportEmail} with your order number and we will follow up with the courier.`,
       },
     ],
   },

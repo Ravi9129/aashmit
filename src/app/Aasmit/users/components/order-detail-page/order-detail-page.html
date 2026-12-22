@@ -1,0 +1,35 @@
+<app-page-header [heading]="'Order ' + orderId()" [parents]="parents" />
+<div class="container">
+  @if (order(); as item) {
+    <app-order-view [order]="item">
+      <app-order-actions [order]="item" [allowedSteps]="noSteps" [mayCancel]="true" />
+      @if (item.status === 'delivered') {
+        <div class="actions">
+          @for (line of item.lines; track line.productId + line.variantId) {
+            <a [routerLink]="['/products', line.productId]" fragment="reviews"
+              >Review {{ line.name }}</a
+            >
+          }
+        </div>
+      }
+      @if (request(); as returned) {
+        <app-return-summary [request]="returned" />
+      } @else if (returnableUntil()) {
+        @if (isReturning()) {
+          <app-return-form [order]="item" (sent)="isReturning.set(false)" />
+        } @else {
+          <div class="actions">
+            <button type="button" class="button button--outline" (click)="isReturning.set(true)">
+              Return or replace
+            </button>
+            <span class="muted">Until {{ returnableUntil() | date: 'd MMM y' }}</span>
+          </div>
+        }
+      }
+    </app-order-view>
+  } @else {
+    <app-empty-state heading="Order not found">
+      <a class="button" routerLink="/orders">See your orders</a>
+    </app-empty-state>
+  }
+</div>

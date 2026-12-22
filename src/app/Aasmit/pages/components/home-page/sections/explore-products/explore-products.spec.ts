@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { SAMPLE_PRODUCTS } from '@modules/dashboard/testing/sample-catalog';
+import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
 import { ExploreProducts } from './explore-products';
 
 describe('ExploreProducts', () => {

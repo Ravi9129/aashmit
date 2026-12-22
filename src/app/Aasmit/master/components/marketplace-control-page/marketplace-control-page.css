@@ -1,0 +1,16 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-top: 26px;
+  font-size: var(--text-section);
+}
+
+h2:first-of-type {
+  margin-top: 0;
+}
+
+app-marketplace-amounts {
+  margin-top: 12px;
+}

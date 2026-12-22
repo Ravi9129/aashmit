@@ -1,0 +1,17 @@
+<section class="stack">
+  <h2>Your return <app-return-status [status]="request().status" /></h2>
+  <p>
+    @for (line of request().lines; track line.productId + line.variantId) {
+      {{ line.name }} ({{ optionLabel(line) }}) x {{ line.quantity }}{{ $last ? '.' : ',' }}
+    }
+    {{ request().reason }}.
+  </p>
+  @if (request().statusReason; as reason) {
+    <p><strong>Reply from the store:</strong> {{ reason }}</p>
+  }
+  @if (request().resolution === 'refund') {
+    <p>Refund amount: ₹{{ request().refundAmount | number }}</p>
+  } @else {
+    <p>You asked for a replacement.</p>
+  }
+</section>

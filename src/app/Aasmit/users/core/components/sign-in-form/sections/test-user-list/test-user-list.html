@@ -1,0 +1,15 @@
+<section aria-labelledby="test-users-heading">
+  <h2 id="test-users-heading">Test users</h2>
+  <p class="muted">Choose one to fill the form, then sign in.</p>
+  <ul>
+    @for (user of users(); track user.id) {
+      <li>
+        <button type="button" (click)="chosen.emit(user)">
+          <strong>{{ user.name }}</strong>
+          <span>{{ user.email }}</span>
+          <span class="muted">{{ user.description }}</span>
+        </button>
+      </li>
+    }
+  </ul>
+</section>

@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 14px;
+}
+
+h1 {
+  font-size: var(--text-title);
+}
+
+p {
+  max-width: 70ch;
+  margin-top: 4px;
+  color: var(--color-text-muted);
+}

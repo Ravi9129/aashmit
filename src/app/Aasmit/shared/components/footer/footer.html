@@ -1,19 +1,26 @@
 <footer>
-  <div class="container statement">
-    <p>Dress well.<br />Add a little shine.</p>
-    <div>
-      <p>Questions about an order, a size or a gift? We are happy to help.</p>
-      <a [href]="'mailto:' + site.supportEmail">{{ site.supportEmail }}</a>
-    </div>
-  </div>
-
   <div class="container ornament" aria-hidden="true"></div>
-
-  <div class="container groups">
+  <div class="container main">
+    <section class="brand" aria-label="Contact">
+      <a routerLink="/" [attr.aria-label]="site.brandName + ' home'">
+        <img
+          src="images/aasmit-wordmark-light.png"
+          alt=""
+          width="485"
+          height="118"
+          loading="lazy"
+        />
+      </a>
+      <p>Everyday clothing and artificial jewellery, made to be worn together.</p>
+      <p>
+        Need help?
+        <a class="contact" [href]="'mailto:' + site.supportEmail">{{ site.supportEmail }}</a>
+      </p>
+    </section>
     @for (group of groups; track group.heading) {
       <nav [attr.aria-label]="group.heading">
         <h2>{{ group.heading }}</h2>
-        <ul [class.wide]="group.links.length > 6">
+        <ul>
           @for (link of group.links; track link.label) {
             <li>
               <a [routerLink]="link.path" [fragment]="link.fragment">{{ link.label }}</a>
@@ -23,11 +30,10 @@
       </nav>
     }
   </div>
-
-  <div class="container base">
-    <a routerLink="/" [attr.aria-label]="site.brandName + ' home'">
-      <img src="images/aasmit-wordmark-light.png" alt="" width="485" height="118" loading="lazy" />
-    </a>
-    <p>© {{ year }} {{ site.brandName }}. All rights reserved.</p>
+  <div class="base">
+    <div class="container">
+      <p>© {{ year }} {{ site.brandName }}. All rights reserved.</p>
+      <p>Prices are in rupees and include taxes.</p>
+    </div>
   </div>
 </footer>

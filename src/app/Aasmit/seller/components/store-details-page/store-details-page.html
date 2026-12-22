@@ -1,0 +1,4 @@
+<app-console-page heading="Store details">
+  <app-seller-form [seller]="seller()" actionLabel="Save details" (saved)="save($event)" />
+  <p role="status">{{ isSaved() ? 'Saved.' : '' }}</p>
+</app-console-page>

@@ -1,0 +1,13 @@
+<a class="skip-link" href="#main-content" (click)="skipToContent($event, main)">Skip to content</a>
+<app-announcement-bar [message]="announcement()" />
+<app-navbar
+  [bagCount]="cart.count()"
+  [savedCount]="wishlist.count()"
+  (bagOpened)="cart.isOpen.set(true)"
+/>
+<main #main id="main-content" tabindex="-1">
+  <router-outlet />
+</main>
+<app-footer />
+<app-scroll-to-top />
+<app-cart-drawer />

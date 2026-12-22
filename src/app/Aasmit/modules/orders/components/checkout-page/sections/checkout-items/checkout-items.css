@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+li {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 12px;
+  padding-block: 8px;
+}
+
+app-product-picture {
+  height: 56px;
+  border-radius: var(--radius-sm);
+}
+
+.muted {
+  font-size: 0.9em;
+}

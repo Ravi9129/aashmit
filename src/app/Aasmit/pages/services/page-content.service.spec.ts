@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CatalogService } from '@modules/dashboard/services/catalog.service';
+import { CatalogService } from '@modules/products/services/catalog.service';
 import { PageContentService } from './page-content.service';
 
 describe('PageContentService', () => {

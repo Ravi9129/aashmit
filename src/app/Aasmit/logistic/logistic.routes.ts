@@ -1,0 +1,75 @@
+import { Routes } from '@angular/router';
+import { roleGuard } from '@users/core/guards/role.guard';
+
+const shipmentPages = { scope: 'delivery', basePath: '/logistic/shipments' };
+
+export const LOGISTIC_ROUTES: Routes = [
+  {
+    path: 'logistic/forgot-password',
+    title: 'Forgot password | Aasmit',
+    loadComponent: () =>
+      import('./components/logistic-forgot-password-page/logistic-forgot-password-page').then(
+        (m) => m.LogisticForgotPasswordPage,
+      ),
+  },
+  {
+    path: 'logistic/sign-in',
+    title: 'Delivery sign in | Aasmit',
+    loadComponent: () =>
+      import('./components/logistic-sign-in-page/logistic-sign-in-page').then(
+        (m) => m.LogisticSignInPage,
+      ),
+  },
+  {
+    path: 'logistic',
+    title: 'Logistics | Aasmit',
+    canActivate: [roleGuard('logistic')],
+    loadComponent: () =>
+      import('./components/logistic-layout/logistic-layout').then((m) => m.LogisticLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./components/logistic-dashboard-page/logistic-dashboard-page').then(
+            (m) => m.LogisticDashboardPage,
+          ),
+      },
+      {
+        path: 'shipments',
+        data: { ...shipmentPages, heading: 'Shipments' },
+        loadComponent: () =>
+          import('@modules/orders/components/team-orders-page/team-orders-page').then(
+            (m) => m.TeamOrdersPage,
+          ),
+      },
+      {
+        path: 'shipments/:orderId',
+        data: { ...shipmentPages, allowedSteps: ['shipped', 'out-for-delivery', 'delivered'] },
+        loadComponent: () =>
+          import('@modules/orders/components/team-order-page/team-order-page').then(
+            (m) => m.TeamOrderPage,
+          ),
+      },
+      {
+        path: 'pickups',
+        data: { scope: 'delivery', heading: 'Return pickups', allowedSteps: ['picked-up'] },
+        loadComponent: () =>
+          import('@modules/orders/components/team-returns-page/team-returns-page').then(
+            (m) => m.TeamReturnsPage,
+          ),
+      },
+      {
+        path: 'cash',
+        loadComponent: () =>
+          import('./components/cash-on-delivery-page/cash-on-delivery-page').then(
+            (m) => m.CashOnDeliveryPage,
+          ),
+      },
+      {
+        path: 'couriers',
+        loadComponent: () =>
+          import('./components/couriers-page/couriers-page').then((m) => m.CouriersPage),
+      },
+    ],
+  },
+];

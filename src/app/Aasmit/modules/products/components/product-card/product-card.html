@@ -1,0 +1,57 @@
+<article>
+  <div class="media">
+    <app-product-picture
+      [artwork]="product().artwork"
+      [imageUrl]="product().imageUrl"
+      [alt]="product().name"
+    />
+    @if (isSoldOut()) {
+      <span class="badge">Sold out</span>
+    } @else if (product().badge) {
+      <span class="badge">{{ product().badge }}</span>
+    }
+    <button
+      type="button"
+      class="save"
+      [class.save--active]="isSaved()"
+      [attr.aria-pressed]="isSaved()"
+      [attr.aria-label]="'Save ' + product().name + ' to wishlist'"
+      (click)="toggleSaved()"
+    >
+      <app-icon name="heart" />
+    </button>
+    @if (hasOptions()) {
+      <a
+        class="add"
+        [routerLink]="['/products', product().id]"
+        [attr.aria-label]="'Choose colour and size: ' + product().name"
+      >
+        <app-icon name="bag" />
+      </a>
+    } @else if (!isSoldOut()) {
+      <button
+        type="button"
+        class="add"
+        [attr.aria-label]="'Add to bag: ' + product().name"
+        (click)="addToBag()"
+      >
+        <app-icon name="bag" />
+      </button>
+    }
+  </div>
+  <p class="brand">{{ brandName() }}</p>
+  <h3>
+    <a [routerLink]="['/products', product().id]">{{ product().name }}</a>
+  </h3>
+  @if (rating().count) {
+    <app-star-rating [rating]="rating().average" [count]="rating().count" />
+  }
+  <app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />
+  @if (product().colors.length > 1) {
+    <ul [attr.aria-label]="product().colors.length + ' colours'">
+      @for (color of product().colors; track color.name) {
+        <li [style.background-color]="color.artwork.color" [title]="color.name"></li>
+      }
+    </ul>
+  }
+</article>

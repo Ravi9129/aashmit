@@ -1,0 +1,36 @@
+<section aria-labelledby="payment-history-heading">
+  <h2 id="payment-history-heading">Payments</h2>
+  @if (rows().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Date</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Payment</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.order.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/orders', row.order.id]">{{ row.order.id }}</a>
+              </td>
+              <td>{{ row.placedOn | date: 'd MMM y' }}</td>
+              <td>₹{{ row.total | number }}</td>
+              <td>
+                {{ row.text }}
+                @if (row.order.onlinePayment; as payment) {
+                  <br /><span class="muted">{{ payment.reference }}</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No payments yet" />
+  }
+</section>

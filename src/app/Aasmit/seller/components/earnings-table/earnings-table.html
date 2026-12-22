@@ -1,0 +1,48 @@
+@if (earnings().length) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Payment</th>
+          <th scope="col">Sales</th>
+          <th scope="col">Commission</th>
+          <th scope="col">Order fee</th>
+          <th scope="col">You receive</th>
+          @if (showState()) {
+            <th scope="col">Status</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of earnings(); track item.order.id) {
+          <tr>
+            <td>
+              <a [routerLink]="['/seller/orders', item.order.id]">{{ item.order.id }}</a>
+            </td>
+            <td>{{ paymentText(item.order) }}</td>
+            <td>₹{{ item.sales | number }}</td>
+            <td>-₹{{ item.commission | number }}</td>
+            <td>-₹{{ item.orderFee | number }}</td>
+            <td>
+              <strong>₹{{ item.amount | number }}</strong>
+            </td>
+            @if (showState()) {
+              <td>
+                <app-status-badge
+                  [label]="labels[item.state].label"
+                  [tone]="labels[item.state].tone"
+                />
+                @if (item.waitingFor; as reason) {
+                  <br /><span class="muted">{{ reason }}</span>
+                }
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <app-empty-state heading="No earnings yet" text="Delivered orders appear here." />
+}

@@ -1,0 +1,26 @@
+<app-console-page heading="Overview">
+  <div class="tiles">
+    @for (tile of tiles(); track tile.path) {
+      <app-stat-tile [label]="tile.label" [value]="tile.value" [path]="tile.path" />
+    }
+  </div>
+  <p class="mode">
+    Shoppers now see
+    <strong>{{
+      settings().sellersAllowed
+        ? settings().otherBrandsAllowed
+          ? 'approved sellers and brands'
+          : 'approved sellers, Aasmit brand only'
+        : settings().otherBrandsAllowed
+          ? 'only the Aasmit store, with every approved brand'
+          : 'only the Aasmit store and brand'
+    }}</strong>.
+    @if (access.canOpen('/master/control')) {
+      <a routerLink="/master/control">Change this</a>
+    }
+  </p>
+  @if (access.canOpen('/master/orders')) {
+    <h2>Newest orders</h2>
+    <app-order-table [orders]="newestOrders()" basePath="/master/orders" [showSeller]="true" />
+  }
+</app-console-page>

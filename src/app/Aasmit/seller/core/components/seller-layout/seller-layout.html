@@ -1,0 +1,17 @@
+<app-console-layout
+  area="Seller"
+  [accountName]="seller()?.storeName ?? ''"
+  [links]="links()"
+  (signedOut)="signOut()"
+>
+  @if (seller()?.status === 'approved') {
+    @if (notice(); as text) {
+      <p class="notice" role="note">
+        {{ text }} You can still prepare your products. The Aasmit team opens the store to sellers.
+      </p>
+    }
+    <router-outlet />
+  } @else if (seller(); as item) {
+    <app-seller-status-panel [seller]="item" />
+  }
+</app-console-layout>

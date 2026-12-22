@@ -1,0 +1,27 @@
+<app-console-page heading="Reviews and questions">
+  <h2>Questions</h2>
+  @for (item of questions(); track item.id) {
+    <div class="item">
+      <strong>{{ item.productName }}</strong>
+      <p>{{ item.question }}</p>
+      <app-reply-form label="Answer" [text]="item.answer ?? ''" (saved)="answer(item.id, $event)" />
+    </div>
+  } @empty {
+    <app-empty-state heading="No questions yet" />
+  }
+  <h2>Reviews</h2>
+  @for (item of reviews(); track item.id) {
+    <div class="item">
+      <strong>{{ item.productName }}</strong>
+      <app-star-rating [rating]="item.rating" />
+      <p>{{ item.title }}. {{ item.text }}</p>
+      <app-reply-form
+        label="Reply"
+        [text]="item.sellerReply ?? ''"
+        (saved)="reply(item.id, $event)"
+      />
+    </div>
+  } @empty {
+    <app-empty-state heading="No reviews yet" />
+  }
+</app-console-page>

@@ -1,0 +1,37 @@
+:host {
+  display: block;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  padding-block: 8px 48px;
+}
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.missing {
+  padding-block: 56px;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    gap: 40px;
+  }
+
+  .main {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: 48px;
+    align-items: start;
+  }
+
+  app-product-gallery {
+    position: sticky;
+    top: calc(var(--header-height) + 16px);
+  }
+}

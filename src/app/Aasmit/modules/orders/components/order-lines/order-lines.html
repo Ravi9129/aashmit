@@ -1,0 +1,18 @@
+<ul>
+  @for (line of lines(); track line.productId + line.variantId) {
+    <li>
+      <app-product-picture [artwork]="line.artwork" [imageUrl]="line.imageUrl" />
+      <div>
+        <a [routerLink]="['/products', line.productId]">{{ line.name }}</a>
+        <p>
+          Colour: {{ line.color }}
+          @if (line.size) {
+            <span class="size">Size: {{ line.size }}</span>
+          }
+        </p>
+        <p class="muted">₹{{ line.price | number }} x {{ line.quantity }}</p>
+      </div>
+      <strong>₹{{ line.price * line.quantity | number }}</strong>
+    </li>
+  }
+</ul>

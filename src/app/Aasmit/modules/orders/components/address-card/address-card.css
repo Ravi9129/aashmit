@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+address {
+  display: grid;
+  font-style: normal;
+  overflow-wrap: anywhere;
+}

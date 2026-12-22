@@ -1,0 +1,38 @@
+<app-console-page
+  heading="Payments"
+  [description]="
+    isOwnStore()
+      ? 'Sales of our own store. The money is already with Aasmit, so there is nothing to pay out.'
+      : 'An order is ready ' +
+        settings().payoutHoldDays +
+        ' days after delivery, when the money has reached Aasmit and no return is open.'
+  "
+>
+  @if (!isOwnStore()) {
+    <app-amount-row [amounts]="amounts()" />
+    <div class="actions">
+      <button type="button" class="button" [disabled]="ready() <= 0" (click)="request()">
+        Ask for payment
+      </button>
+      @if (problem(); as text) {
+        <span class="problem" role="alert">{{ text }}</span>
+      }
+    </div>
+    <h2>Payment requests</h2>
+    <app-payout-history [payouts]="payouts()" />
+  }
+  <h2>Earnings by order</h2>
+  <app-earnings-table [earnings]="earnings()" [showState]="!isOwnStore()" />
+  @if (!isOwnStore()) {
+    <h2>
+      Bank account
+      @if (account(); as item) {
+        <app-status-badge
+          [label]="item.isVerified ? 'Checked' : 'Waiting for check'"
+          [tone]="item.isVerified ? 'good' : 'waiting'"
+        />
+      }
+    </h2>
+    <app-bank-account-form [account]="account()" (saved)="saveAccount($event)" />
+  }
+</app-console-page>

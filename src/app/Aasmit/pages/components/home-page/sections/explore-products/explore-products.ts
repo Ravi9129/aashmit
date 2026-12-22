@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductGrid } from '@modules/dashboard/components/product-grid/product-grid';
+import { ProductGrid } from '@modules/products/components/product-grid/product-grid';
 import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { Product } from '@shared/models/product.model';
-import { CatalogService } from '@modules/dashboard/services/catalog.service';
+import { CatalogService } from '@modules/products/services/catalog.service';
 
 const VISIBLE_PRODUCTS = 12;
 const FILTER_SLUGS = ['hoodies', 'jackets', 'shirts', 'joggers', 'earrings'];

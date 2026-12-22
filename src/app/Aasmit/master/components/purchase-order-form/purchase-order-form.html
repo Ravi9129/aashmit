@@ -1,0 +1,26 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field
+      label="Vendor"
+      type="select"
+      [options]="vendorOptions()"
+      [control]="form.controls.vendorId"
+    />
+    <app-form-field
+      label="Product"
+      type="select"
+      [options]="productOptions()"
+      [control]="form.controls.productId"
+    />
+    <app-form-field
+      label="Colour and size"
+      type="select"
+      [options]="variantOptions()"
+      [control]="form.controls.variantId"
+    />
+    <app-form-field label="Pieces" type="number" [control]="form.controls.quantity" />
+    <app-form-field label="Cost of one (₹)" type="number" [control]="form.controls.unitCost" />
+    <app-form-field label="Needed by" type="date" [control]="form.controls.neededBy" />
+  </div>
+  <div><button type="submit" class="button">Send to vendor</button></div>
+</form>

@@ -1,0 +1,23 @@
+<article>
+  <app-star-rating [rating]="review().rating" />
+  <h3>{{ review().title }}</h3>
+  <p class="text">{{ review().text }}</p>
+  <p class="muted">
+    {{ review().author }}, {{ review().createdOn | date: 'd MMM y' }}. Bought: {{ review().option }}
+  </p>
+  @if (review().sellerReply; as reply) {
+    <p class="reply"><strong>Reply from the seller:</strong> {{ reply }}</p>
+  }
+  @if (customerId() && customerId() !== review().customerId) {
+    <button
+      type="button"
+      class="text-button"
+      [attr.aria-pressed]="review().helpfulFor.includes(customerId())"
+      (click)="helpfulToggled.emit()"
+    >
+      Helpful ({{ review().helpfulFor.length }})
+    </button>
+  } @else if (review().helpfulFor.length) {
+    <p class="muted">Helpful for {{ review().helpfulFor.length }}</p>
+  }
+</article>

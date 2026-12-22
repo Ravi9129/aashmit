@@ -1,0 +1,19 @@
+<form class="stack" (submit)="check($event)">
+  <p>
+    Enter the 6-digit code for <strong>{{ email() }}</strong>.
+    <button type="button" class="text-button" (click)="emailChanged.emit()">Change email</button>
+  </p>
+  @if (current(); as code) {
+    <p class="test-code" role="note">
+      Test mode, no email is sent. Your code is <strong>{{ code.code }}</strong>
+    </p>
+  }
+  <app-form-field label="Code" type="tel" autocomplete="one-time-code" [control]="control" />
+  @if (messages[result()!]; as message) {
+    <p class="problem" role="alert">{{ message }}</p>
+  }
+  <button type="submit" class="button">Confirm code</button>
+  <button type="button" class="text-button" [disabled]="secondsLeft() > 0" (click)="resend()">
+    {{ secondsLeft() ? 'Send a new code in ' + secondsLeft() + ' s' : 'Send a new code' }}
+  </button>
+</form>

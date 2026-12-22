@@ -2,16 +2,24 @@
   heading="My account"
   description="Your orders, bag and saved products in one place."
 >
-  <a class="button" routerLink="/products">Shop all products</a>
+  <div class="actions">
+    @if (customerId()) {
+      <span>Signed in as {{ session()?.name }}</span>
+      <button type="button" class="text-button" (click)="signOut()">Sign out</button>
+    } @else {
+      <a class="button" routerLink="/sign-in">Sign in</a>
+    }
+  </div>
 </app-page-header>
 
 <div class="container layout">
   <app-account-summary
-    [orderCount]="account().orders.length"
+    [orderCount]="orders().length"
     [bagCount]="cart.count()"
     [savedCount]="wishlist.count()"
     (bagOpened)="cart.isOpen.set(true)"
   />
-  <app-recent-orders [orders]="account().orders" />
+  <app-account-links />
+  <app-recent-orders [orders]="orders()" />
   <app-saved-products [products]="wishlist.products()" />
 </div>

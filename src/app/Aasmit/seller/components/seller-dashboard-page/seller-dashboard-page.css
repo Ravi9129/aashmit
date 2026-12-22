@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+h2 {
+  margin-block: 28px 8px;
+  font-size: var(--text-section);
+}

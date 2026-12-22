@@ -1,0 +1,17 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.stars {
+  background: linear-gradient(90deg, #a86a00 var(--filled), #d9c9c2 var(--filled));
+  background-clip: text;
+  color: transparent;
+  letter-spacing: 1px;
+}
+
+.count {
+  color: var(--color-text-muted);
+}

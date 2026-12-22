@@ -1,0 +1,84 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <h2>Basics</h2>
+  <app-form-field
+    label="Product title"
+    hint="Say what it is, for example Cotton Kurta with Pockets"
+    [control]="form.controls.name"
+  />
+  <div class="field-grid">
+    <app-form-field
+      label="Category"
+      type="select"
+      [options]="categoryOptions()"
+      [control]="form.controls.categorySlug"
+    />
+    <app-form-field
+      label="Brand"
+      type="select"
+      [options]="brandOptions()"
+      [control]="form.controls.brandId"
+    />
+    <app-form-field label="Price in rupees" type="number" [control]="form.controls.price" />
+    <app-form-field
+      label="Earlier price"
+      type="number"
+      hint="0 when there is no discount"
+      [control]="form.controls.compareAtPrice"
+    />
+  </div>
+
+  <app-toggle-field
+    label="Cash on delivery"
+    hint="Off: shoppers must pay online for this product."
+    [checked]="form.controls.cashOnDelivery.value"
+    (changed)="form.controls.cashOnDelivery.setValue($event)"
+  />
+
+  <h2>Colours and sizes</h2>
+  @for (group of colors.controls; track group) {
+    <app-product-color-fields
+      [group]="group"
+      [canRemove]="colors.length > 1"
+      (removed)="removeColor($index)"
+    />
+  }
+  <div>
+    <button type="button" class="button button--outline button--small" (click)="addColor()">
+      Add a colour
+    </button>
+  </div>
+  <div class="field-grid">
+    <app-form-field
+      label="Sizes"
+      hint="With commas, for example S, M, L. Leave empty for one size"
+      [control]="form.controls.sizes"
+    />
+    <app-form-field
+      label="Stock for each new option"
+      type="number"
+      hint="Change single options later on the Stock page"
+      [control]="form.controls.startingStock"
+    />
+  </div>
+
+  <h2>Description</h2>
+  <app-form-field label="Description" type="textarea" [control]="form.controls.description" />
+  <div class="field-grid">
+    <app-form-field
+      label="Highlights"
+      type="textarea"
+      hint="One on each line"
+      [control]="form.controls.highlights"
+    />
+    <app-form-field
+      label="Details"
+      type="textarea"
+      hint="One on each line, for example Fabric: Cotton"
+      [control]="form.controls.details"
+    />
+  </div>
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
+  <div><button type="submit" class="button">Save product</button></div>
+</form>

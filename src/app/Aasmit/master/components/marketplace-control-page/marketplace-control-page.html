@@ -1,0 +1,46 @@
+<app-console-page
+  heading="Marketplace control"
+  description="Changes work at once in the store. Nothing is deleted when you switch something off."
+>
+  <h2>Who can sell</h2>
+  <app-toggle-field
+    label="Other sellers can sell"
+    hint="Off: only the Aasmit store sells. On: sellers you approved sell too."
+    [checked]="settings().sellersAllowed"
+    (changed)="change({ sellersAllowed: $event })"
+  />
+  <app-toggle-field
+    label="Other brands are shown"
+    hint="Off: shoppers see only the Aasmit brand. On: every approved brand is shown."
+    [checked]="settings().otherBrandsAllowed"
+    (changed)="change({ otherBrandsAllowed: $event })"
+  />
+  <h2>What you approve</h2>
+  <app-toggle-field
+    label="Check seller products first"
+    hint="New and changed products of other sellers wait for your approval."
+    [checked]="settings().productApprovalRequired"
+    (changed)="change({ productApprovalRequired: $event })"
+  />
+  <app-toggle-field
+    label="Check brand requests first"
+    hint="A seller can use a brand only after your approval. The Aasmit brand always needs it."
+    [checked]="settings().brandApprovalRequired"
+    (changed)="change({ brandApprovalRequired: $event })"
+  />
+  <h2>Payment</h2>
+  <app-toggle-field
+    label="Cash on delivery"
+    hint="You can also stop it for one seller on the Sellers page. Sellers can switch it off for a product."
+    [checked]="settings().cashOnDelivery"
+    (changed)="change({ cashOnDelivery: $event })"
+  />
+  <app-toggle-field
+    label="Online payment (test)"
+    hint="No real money is taken. Switch it off before going live without a payment provider."
+    [checked]="settings().onlinePayment"
+    (changed)="change({ onlinePayment: $event })"
+  />
+  <h2>Amounts and days</h2>
+  <app-marketplace-amounts [settings]="settings()" (saved)="change($event)" />
+</app-console-page>

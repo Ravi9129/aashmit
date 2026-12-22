@@ -1,0 +1,35 @@
+@if (product(); as item) {
+  <div class="container layout">
+    <app-breadcrumb [parents]="parents()" [current]="item.name" />
+    <div class="main">
+      <app-product-gallery [product]="item" [color]="color()" />
+      <div class="stack">
+        <app-product-heading [product]="item" />
+        <app-product-purchase
+          [product]="item"
+          [color]="color()"
+          (colorChanged)="color.set($event)"
+        />
+        <app-product-offers [product]="item" />
+        <app-product-promises [product]="item" />
+      </div>
+    </div>
+    <app-product-description [product]="item" />
+    <app-product-reviews [productId]="item.id" />
+    <app-product-questions [productId]="item.id" />
+    <app-product-carousel
+      heading="You may also like"
+      headingId="related-products"
+      [products]="related()"
+    />
+  </div>
+} @else {
+  <div class="container missing">
+    <app-empty-state
+      heading="This product is not available"
+      text="It may have been removed, or the link may be wrong."
+    >
+      <a class="button" routerLink="/products">See all products</a>
+    </app-empty-state>
+  </div>
+}

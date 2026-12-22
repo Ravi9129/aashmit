@@ -1,0 +1,8 @@
+<h2>Ask the Aasmit team</h2>
+<app-support-ticket-form (sent)="send($event)" />
+<h2>Your questions</h2>
+@for (ticket of tickets(); track ticket.id) {
+  <app-support-ticket-card [ticket]="ticket" viewer="owner" />
+} @empty {
+  <p class="muted">Nothing yet.</p>
+}

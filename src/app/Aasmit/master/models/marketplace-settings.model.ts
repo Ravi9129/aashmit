@@ -1,0 +1,34 @@
+/** Every rule the master team controls. */
+export interface MarketplaceSettings {
+  id: 'settings';
+  /** Off: only our own store sells. On: approved sellers sell too. */
+  sellersAllowed: boolean;
+  /** Off: only our own brand is shown, whoever sells it. */
+  otherBrandsAllowed: boolean;
+  productApprovalRequired: boolean;
+  brandApprovalRequired: boolean;
+  cashOnDelivery: boolean;
+  /** Test payments until a payment provider is connected. */
+  onlinePayment: boolean;
+  /** Smallest order for cash on delivery. */
+  cashOnDeliveryMinimum: number;
+  /** Extra charge for cash on delivery. */
+  cashOnDeliveryFee: number;
+  /** 0 means no limit. */
+  cashOnDeliveryLimit: number;
+  shippingFee: number;
+  freeShippingAbove: number;
+  returnWindowDays: number;
+  /** Days after delivery before a seller can be paid. */
+  payoutHoldDays: number;
+  /** Fixed fee a seller pays for each order, besides commission. */
+  sellerOrderFee: number;
+  /** Days to pay the bill of a vendor. */
+  vendorPaymentDays: number;
+  defaultCommissionPercent: number;
+  /** Category slug to percent. Other categories use the default. */
+  categoryCommissions: Record<string, number>;
+}
+
+/** The part shoppers read about in the FAQ and terms. */
+export type StorePolicy = Pick<MarketplaceSettings, 'freeShippingAbove' | 'returnWindowDays'>;

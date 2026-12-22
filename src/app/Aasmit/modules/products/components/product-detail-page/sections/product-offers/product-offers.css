@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+}
+
+li {
+  display: flex;
+  gap: 10px;
+  padding-block: 5px;
+}
+
+app-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--color-brand);
+}

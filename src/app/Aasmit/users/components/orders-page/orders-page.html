@@ -1,0 +1,10 @@
+<app-page-header heading="Your orders" [parents]="[{ label: 'My account', path: '/dashboard' }]" />
+<div class="container">
+  @for (order of orders(); track order.id) {
+    <app-order-card [order]="order" />
+  } @empty {
+    <app-empty-state heading="No orders yet" text="Your orders and their tracking appear here.">
+      <a class="button" routerLink="/products">Shop all products</a>
+    </app-empty-state>
+  }
+</div>

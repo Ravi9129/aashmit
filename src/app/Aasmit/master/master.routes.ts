@@ -1,0 +1,171 @@
+import { Routes } from '@angular/router';
+import { masterAccessGuard } from './core/guards/master-access.guard';
+import { roleGuard } from '@users/core/guards/role.guard';
+
+const orderPages = { scope: 'all', basePath: '/master/orders' };
+
+export const MASTER_ROUTES: Routes = [
+  {
+    path: 'master/forgot-password',
+    title: 'Forgot password | Aasmit',
+    loadComponent: () =>
+      import('./core/components/master-forgot-password-page/master-forgot-password-page').then(
+        (m) => m.MasterForgotPasswordPage,
+      ),
+  },
+  {
+    path: 'master/sign-in',
+    title: 'Master sign in | Aasmit',
+    loadComponent: () =>
+      import('./core/components/master-sign-in-page/master-sign-in-page').then(
+        (m) => m.MasterSignInPage,
+      ),
+  },
+  {
+    path: 'master',
+    title: 'Master | Aasmit',
+    canActivate: [roleGuard('master')],
+    canActivateChild: [masterAccessGuard],
+    loadComponent: () =>
+      import('./core/components/master-layout/master-layout').then((m) => m.MasterLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./components/master-dashboard-page/master-dashboard-page').then(
+            (m) => m.MasterDashboardPage,
+          ),
+      },
+      {
+        path: 'reports',
+        data: { scope: 'all' },
+        loadComponent: () =>
+          import('@modules/reports/components/team-report-page/team-report-page').then(
+            (m) => m.TeamReportPage,
+          ),
+      },
+      {
+        path: 'customers',
+        loadComponent: () =>
+          import('./components/customers-page/customers-page').then((m) => m.CustomersPage),
+      },
+      {
+        path: 'support',
+        loadComponent: () =>
+          import('./components/master-support-page/master-support-page').then(
+            (m) => m.MasterSupportPage,
+          ),
+      },
+      {
+        path: 'staff',
+        loadComponent: () => import('./components/staff-page/staff-page').then((m) => m.StaffPage),
+      },
+      {
+        path: 'control',
+        loadComponent: () =>
+          import('./components/marketplace-control-page/marketplace-control-page').then(
+            (m) => m.MarketplaceControlPage,
+          ),
+      },
+      {
+        path: 'sellers',
+        loadComponent: () =>
+          import('./components/sellers-page/sellers-page').then((m) => m.SellersPage),
+      },
+      {
+        path: 'brands',
+        loadComponent: () =>
+          import('./components/master-brands-page/master-brands-page').then(
+            (m) => m.MasterBrandsPage,
+          ),
+      },
+      {
+        path: 'products',
+        loadComponent: () =>
+          import('./components/master-products-page/master-products-page').then(
+            (m) => m.MasterProductsPage,
+          ),
+      },
+      {
+        path: 'orders',
+        data: { ...orderPages, heading: 'Orders' },
+        loadComponent: () =>
+          import('@modules/orders/components/team-orders-page/team-orders-page').then(
+            (m) => m.TeamOrdersPage,
+          ),
+      },
+      {
+        path: 'orders/:orderId',
+        data: {
+          ...orderPages,
+          allowedSteps: ['confirmed', 'packed', 'shipped', 'out-for-delivery', 'delivered'],
+          mayCancel: true,
+        },
+        loadComponent: () =>
+          import('@modules/orders/components/team-order-page/team-order-page').then(
+            (m) => m.TeamOrderPage,
+          ),
+      },
+      {
+        path: 'returns',
+        data: {
+          scope: 'all',
+          heading: 'Returns',
+          allowedSteps: ['approved', 'rejected', 'picked-up', 'completed'],
+        },
+        loadComponent: () =>
+          import('@modules/orders/components/team-returns-page/team-returns-page').then(
+            (m) => m.TeamReturnsPage,
+          ),
+      },
+      {
+        path: 'coupons',
+        loadComponent: () =>
+          import('./components/coupons-page/coupons-page').then((m) => m.CouponsPage),
+      },
+      {
+        path: 'commission',
+        loadComponent: () =>
+          import('./components/commission-page/commission-page').then((m) => m.CommissionPage),
+      },
+      {
+        path: 'refunds',
+        loadComponent: () =>
+          import('./components/customer-refunds-page/customer-refunds-page').then(
+            (m) => m.CustomerRefundsPage,
+          ),
+      },
+      {
+        path: 'vendor-bills',
+        loadComponent: () =>
+          import('./components/vendor-bills-page/vendor-bills-page').then((m) => m.VendorBillsPage),
+      },
+      {
+        path: 'cash-deposits',
+        loadComponent: () =>
+          import('./components/cash-deposits-page/cash-deposits-page').then(
+            (m) => m.CashDepositsPage,
+          ),
+      },
+      {
+        path: 'payouts',
+        loadComponent: () =>
+          import('./components/seller-payouts-page/seller-payouts-page').then(
+            (m) => m.SellerPayoutsPage,
+          ),
+      },
+      {
+        path: 'reviews',
+        loadComponent: () =>
+          import('./components/master-reviews-page/master-reviews-page').then(
+            (m) => m.MasterReviewsPage,
+          ),
+      },
+      {
+        path: 'vendors',
+        loadComponent: () =>
+          import('./components/vendors-page/vendors-page').then((m) => m.VendorsPage),
+      },
+    ],
+  },
+];

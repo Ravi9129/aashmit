@@ -1,0 +1,19 @@
+:host {
+  display: block;
+}
+
+section {
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+}
+
+h2 {
+  font-size: var(--text-section);
+}
+
+app-return-status {
+  margin-left: 8px;
+  font-family: var(--font-base);
+}

@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px 24px;
+}
+
+dt {
+  color: var(--color-text-muted);
+}
+
+dd {
+  font-size: var(--text-title);
+  font-weight: 650;
+}
+
+h2 {
+  margin-block: 24px 4px;
+  font-size: var(--text-section);
+}
+
+.lists {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 28px 40px;
+  margin-top: 28px;
+}

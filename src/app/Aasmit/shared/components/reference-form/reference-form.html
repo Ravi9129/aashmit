@@ -1,0 +1,4 @@
+<form (submit)="save($event, reference)">
+  <input #reference required [placeholder]="label()" [attr.aria-label]="label()" />
+  <button type="submit" class="button button--small">{{ actionLabel() }}</button>
+</form>

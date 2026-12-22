@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.container {
+  padding-block: 24px 48px;
+}
+
+app-form-field {
+  max-width: 440px;
+}

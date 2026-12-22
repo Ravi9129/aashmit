@@ -1,0 +1,20 @@
+<app-console-page
+  heading="Payments"
+  [description]="'Aasmit pays a bill within ' + settings().vendorPaymentDays + ' days.'"
+>
+  <app-amount-row [amounts]="amounts()" />
+  <h2>Send a bill</h2>
+  <app-vendor-bill-form [orders]="billable()" [problem]="problem()" (sent)="send($event)" />
+  <h2>Bills</h2>
+  <app-vendor-bill-table [bills]="bills()" />
+  <h2>
+    Bank account
+    @if (account(); as item) {
+      <app-status-badge
+        [label]="item.isVerified ? 'Checked' : 'Waiting for check'"
+        [tone]="item.isVerified ? 'good' : 'waiting'"
+      />
+    }
+  </h2>
+  <app-bank-account-form [account]="account()" (saved)="saveAccount($event)" />
+</app-console-page>

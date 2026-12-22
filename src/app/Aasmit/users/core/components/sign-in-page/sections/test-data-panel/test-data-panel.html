@@ -1,0 +1,25 @@
+<section aria-labelledby="test-data-heading">
+  <h2 id="test-data-heading">Test data</h2>
+  <p>
+    Adds orders in every stage, paid online and in cash, so each payment page has something to try.
+  </p>
+  <div class="actions">
+    <button
+      type="button"
+      class="button button--outline button--small"
+      [disabled]="isAdded()"
+      (click)="add()"
+    >
+      {{ isAdded() ? 'Test orders added' : 'Add test orders' }}
+    </button>
+    @if (isClearing()) {
+      <span>This removes the bag, orders and settings saved in this browser.</span>
+      <button type="button" class="button button--small" (click)="clear()">Yes, clear all</button>
+      <button type="button" class="text-button" (click)="isClearing.set(false)">Keep</button>
+    } @else {
+      <button type="button" class="text-button" (click)="isClearing.set(true)">
+        Clear everything saved here
+      </button>
+    }
+  </div>
+</section>

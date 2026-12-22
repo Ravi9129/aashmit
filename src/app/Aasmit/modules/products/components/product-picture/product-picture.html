@@ -1,0 +1,7 @@
+<div class="product-stage" [style.--stage-tint]="artwork().backdrop">
+  @if (imageUrl(); as url) {
+    <img [src]="url" [alt]="alt()" loading="lazy" />
+  } @else {
+    <app-product-artwork [artwork]="artwork()" />
+  }
+</div>

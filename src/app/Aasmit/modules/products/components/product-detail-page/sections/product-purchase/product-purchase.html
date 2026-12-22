@@ -1,0 +1,43 @@
+<app-product-options
+  [product]="product()"
+  [color]="color()"
+  [size]="size()"
+  (colorChanged)="colorChanged.emit($event)"
+  (sizeChanged)="size.set($event)"
+/>
+@if (isSizeMissing()) {
+  <p class="problem" role="alert">Choose a size first.</p>
+}
+<p class="stock" role="status" [class.sold-out]="isSoldOut()">{{ stockText() }}</p>
+@if (!isSoldOut()) {
+  <div class="quantity">
+    <span>Quantity</span>
+    <app-quantity-picker
+      [quantity]="quantity()"
+      [canAddMore]="canAddMore()"
+      [name]="product().name"
+      (changed)="changeQuantity($event)"
+    />
+  </div>
+}
+<div class="buttons">
+  <button
+    type="button"
+    class="button button--outline"
+    [disabled]="isSoldOut()"
+    (click)="addToBag()"
+  >
+    Add to bag
+  </button>
+  <button type="button" class="button" [disabled]="isSoldOut()" (click)="buyNow()">Buy now</button>
+  <button
+    type="button"
+    class="icon-button"
+    [class.saved]="isSaved()"
+    [attr.aria-pressed]="isSaved()"
+    [attr.aria-label]="'Save ' + product().name + ' to wishlist'"
+    (click)="toggleSaved()"
+  >
+    <app-icon name="heart" />
+  </button>
+</div>

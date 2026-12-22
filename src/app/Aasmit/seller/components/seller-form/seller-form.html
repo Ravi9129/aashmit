@@ -1,0 +1,51 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field label="Store name" [control]="form.controls.storeName" />
+    <app-form-field
+      label="Contact person"
+      autocomplete="name"
+      [control]="form.controls.contactName"
+    />
+    <app-form-field
+      label="Mobile number"
+      type="tel"
+      autocomplete="tel-national"
+      hint="10 digits"
+      [control]="form.controls.phone"
+    />
+    <app-form-field
+      label="Email"
+      type="email"
+      autocomplete="email"
+      hint="For example name@example.com"
+      [control]="form.controls.email"
+    />
+    <app-form-field
+      label="GSTIN (if you have one)"
+      hint="15 letters and digits, in capitals"
+      [control]="form.controls.gstin"
+    />
+  </div>
+  <app-form-field label="Pickup address" type="textarea" [control]="form.controls.pickupAddress" />
+  <fieldset>
+    <legend>What do you sell?</legend>
+    @for (item of departments; track item.value) {
+      <label>
+        <input
+          type="checkbox"
+          [checked]="chosen().includes(item.value)"
+          (change)="toggle(item.value)"
+        />
+        {{ item.label }}
+      </label>
+    }
+  </fieldset>
+  @if (isDepartmentMissing()) {
+    <p class="problem" role="alert">Choose at least one.</p>
+  }
+  <!-- More fields of the page that shows this form. -->
+  <ng-content />
+  <div>
+    <button type="submit" class="button">{{ actionLabel() }}</button>
+  </div>
+</form>

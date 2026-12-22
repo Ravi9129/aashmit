@@ -1,0 +1,13 @@
+<div class="field-grid">
+  <app-form-field label="Name" [control]="form.controls.name" />
+  <app-form-field
+    label="Email"
+    type="email"
+    hint="For example name@example.com"
+    [control]="form.controls.email"
+  />
+</div>
+@if (problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
+<app-staff-sections actionLabel="Add staff member" (saved)="save($event)" />

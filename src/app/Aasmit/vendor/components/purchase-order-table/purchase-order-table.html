@@ -1,0 +1,67 @@
+@if (rows().length) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Number</th>
+          <th scope="col">Vendor</th>
+          <th scope="col">Product</th>
+          <th scope="col">Pieces</th>
+          <th scope="col">Cost</th>
+          <th scope="col">Needed by</th>
+          <th scope="col">Status</th>
+          <th scope="col">Next step</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.order.id) {
+          <tr>
+            <td>{{ row.order.id }}</td>
+            <td>{{ row.vendorName }}</td>
+            <td>
+              {{ row.productName }}<br /><span class="muted">{{ row.option }}</span>
+            </td>
+            <td>{{ row.order.quantity }}</td>
+            <td>₹{{ row.order.quantity * row.order.unitCost | number }}</td>
+            <td>{{ row.order.neededBy | date: 'd MMM y' }}</td>
+            <td>
+              <app-status-badge [label]="row.status.label" [tone]="row.status.tone" />
+              @if (row.order.statusReason; as reason) {
+                <br /><span class="muted">{{ reason }}</span>
+              }
+            </td>
+            <td>
+              <div class="actions">
+                @for (button of buttons; track button.status) {
+                  @if (can(row.order, button.status)) {
+                    <button
+                      type="button"
+                      class="button button--small"
+                      (click)="move(row.order.id, button.status)"
+                    >
+                      {{ button.label }}
+                    </button>
+                  }
+                }
+                @if (can(row.order, 'declined')) {
+                  <button type="button" class="text-button" (click)="decliningId.set(row.order.id)">
+                    Decline
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <app-empty-state heading="No purchase orders yet" />
+}
+<app-reason-dialog
+  heading="Why do you decline this order?"
+  actionLabel="Decline order"
+  [open]="!!decliningId()"
+  (confirmed)="decline($event)"
+  (closed)="decliningId.set(null)"
+/>

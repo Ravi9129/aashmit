@@ -1,0 +1,7 @@
+<span class="stars" aria-hidden="true" [style.--filled]="(rating() / 5) * 100 + '%'">★★★★★</span>
+<span class="visually-hidden">{{ rating() }} out of 5 stars</span>
+@if (count() !== undefined) {
+  <span class="count"
+    >{{ rating() }} ({{ count() }}<span class="visually-hidden"> reviews</span>)</span
+  >
+}

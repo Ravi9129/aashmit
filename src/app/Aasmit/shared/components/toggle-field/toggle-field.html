@@ -1,0 +1,15 @@
+<label>
+  <input
+    type="checkbox"
+    role="switch"
+    #box
+    [checked]="checked()"
+    (change)="changed.emit(box.checked)"
+  />
+  <span>
+    <strong>{{ label() }}</strong>
+    @if (hint(); as text) {
+      <span class="muted">{{ text }}</span>
+    }
+  </span>
+</label>

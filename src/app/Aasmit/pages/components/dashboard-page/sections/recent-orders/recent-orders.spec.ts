@@ -1,18 +1,15 @@
-import { TestBed } from '@angular/core/testing';
-import { SAMPLE_ACCOUNT } from '@pages/data/account.data';
+import { sampleOrder } from '@modules/orders/testing/sample-order';
+import { render } from '@shared/testing/render';
 import { RecentOrders } from './recent-orders';
 
 describe('RecentOrders', () => {
-  it('lists orders, or says there are none', async () => {
-    const fixture = TestBed.createComponent(RecentOrders);
-    fixture.componentRef.setInput('orders', SAMPLE_ACCOUNT.orders);
-    await fixture.whenStable();
-    const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelectorAll('li').length).toBe(3);
-    expect(element.textContent).toContain('1 item');
-
+  it('lists the newest three, or says there are none', async () => {
+    localStorage.clear();
+    const orders = ['1', '2', '3', '4'].map((id) => sampleOrder({ id }));
+    const { fixture, element } = await render(RecentOrders, { orders });
+    expect(element.querySelectorAll('app-order-card').length).toBe(3);
     fixture.componentRef.setInput('orders', []);
     await fixture.whenStable();
-    expect(element.textContent).toContain('You have not ordered anything yet.');
+    expect(element.textContent).toContain('You have not ordered anything yet');
   });
 });

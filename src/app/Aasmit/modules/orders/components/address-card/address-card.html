@@ -1,0 +1,9 @@
+<address>
+  <strong>{{ address().fullName }}</strong>
+  <span>{{ address().line1 }}</span>
+  @if (address().line2) {
+    <span>{{ address().line2 }}</span>
+  }
+  <span>{{ address().city }}, {{ address().state }} {{ address().pinCode }}</span>
+  <span>Phone {{ address().phone }}</span>
+</address>

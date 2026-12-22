@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.saving {
+  color: var(--color-saving);
+}
+
+.total {
+  margin-top: 6px;
+  border-top: 1px solid var(--color-line);
+  font-size: 1.125rem;
+  font-weight: 650;
+}

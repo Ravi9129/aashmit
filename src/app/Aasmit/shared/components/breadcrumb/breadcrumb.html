@@ -1,0 +1,11 @@
+<nav aria-label="Breadcrumb">
+  <ol>
+    <li><a routerLink="/">Home</a></li>
+    @for (parent of parents(); track parent.path) {
+      <li>
+        <a [routerLink]="parent.path">{{ parent.label }}</a>
+      </li>
+    }
+    <li aria-current="page">{{ current() }}</li>
+  </ol>
+</nav>

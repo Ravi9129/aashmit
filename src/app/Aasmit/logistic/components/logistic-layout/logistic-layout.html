@@ -1,0 +1,8 @@
+<app-console-layout
+  area="Logistics"
+  [accountName]="session()?.name ?? ''"
+  [links]="links"
+  (signedOut)="signOut()"
+>
+  <router-outlet />
+</app-console-layout>

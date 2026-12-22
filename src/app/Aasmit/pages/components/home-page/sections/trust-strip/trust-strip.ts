@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { Icon, IconName } from '@shared/components/icon/icon';
-import { SITE_CONFIG } from '@shared/data/site.config';
+import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
 
 @Component({
   selector: 'app-trust-strip',
@@ -9,17 +9,21 @@ import { SITE_CONFIG } from '@shared/data/site.config';
   styleUrl: './trust-strip.css',
 })
 export class TrustStrip {
-  protected readonly promises: { icon: IconName; label: string; detail: string }[] = [
-    { icon: 'cash', label: 'Cash on delivery', detail: 'Pay when it reaches you' },
-    {
-      icon: 'truck',
-      label: 'Free shipping',
-      detail: `On orders above ₹${SITE_CONFIG.freeShippingAbove}`,
-    },
-    {
-      icon: 'returns',
-      label: 'Easy returns',
-      detail: `Within ${SITE_CONFIG.returnWindowDays} days of delivery`,
-    },
-  ];
+  private readonly settings = inject(MarketplaceSettingsService).settings;
+
+  protected readonly promises = computed<{ icon: IconName; label: string; detail: string }[]>(
+    () => [
+      { icon: 'cash', label: 'Cash on delivery', detail: 'Pay when it reaches you' },
+      {
+        icon: 'truck',
+        label: 'Free shipping',
+        detail: `On orders above ₹${this.settings().freeShippingAbove}`,
+      },
+      {
+        icon: 'returns',
+        label: 'Easy returns',
+        detail: `Within ${this.settings().returnWindowDays} days of delivery`,
+      },
+    ],
+  );
 }

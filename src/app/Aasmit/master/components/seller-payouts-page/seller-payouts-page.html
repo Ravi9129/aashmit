@@ -1,0 +1,90 @@
+<app-console-page
+  heading="Seller payouts"
+  description="Pay the seller from your bank first, then save the bank reference here."
+>
+  <h2>Payment requests</h2>
+  @for (item of requests(); track item.payout.id) {
+    <div class="row">
+      <div>
+        <strong>{{ item.sellerName }}: ₹{{ item.payout.amount | number }}</strong>
+        <p class="muted">
+          {{ item.payout.orderIds.join(', ') }}. Asked
+          {{ item.payout.requestedOn | date: 'd MMM y' }}
+        </p>
+        @if (item.account; as account) {
+          <p>{{ account.holderName }}, {{ account.accountNumber }}, {{ account.ifsc }}</p>
+        }
+        @if (item.payout.reference ?? item.payout.statusReason; as note) {
+          <p class="muted">{{ note }}</p>
+        }
+      </div>
+      <app-status-badge
+        [label]="labels[item.payout.status].label"
+        [tone]="labels[item.payout.status].tone"
+      />
+      @if (item.payout.status === 'requested') {
+        <div class="actions">
+          @if (item.account?.isVerified) {
+            <app-reference-form actionLabel="Save as paid" (saved)="pay(item.payout.id, $event)" />
+          } @else {
+            <span class="problem">The bank account changed. Check it first.</span>
+          }
+          <button type="button" class="text-button" (click)="rejectingId.set(item.payout.id)">
+            Do not pay
+          </button>
+        </div>
+      }
+    </div>
+  } @empty {
+    <app-empty-state heading="No payment requests" />
+  }
+  <h2>Sellers</h2>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Seller</th>
+          <th scope="col">On hold</th>
+          <th scope="col">Ready</th>
+          <th scope="col">Paid</th>
+          <th scope="col">Bank account</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of sellers(); track row.seller.id) {
+          <tr>
+            <td>{{ row.seller.storeName }}</td>
+            <td>₹{{ row.onHold | number }}</td>
+            <td>₹{{ row.ready | number }}</td>
+            <td>₹{{ row.paid | number }}</td>
+            <td>
+              @if (row.account; as account) {
+                {{ account.holderName }}, {{ account.accountNumber }}, {{ account.ifsc }}<br />
+                @if (account.isVerified) {
+                  <app-status-badge label="Checked" tone="good" />
+                } @else {
+                  <button
+                    type="button"
+                    class="button button--small"
+                    (click)="verify(row.seller.id)"
+                  >
+                    Mark as checked
+                  </button>
+                }
+              } @else {
+                <span class="muted">Not added yet</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <app-reason-dialog
+    heading="Tell the seller why"
+    actionLabel="Send to seller"
+    [open]="!!rejectingId()"
+    (confirmed)="reject($event)"
+    (closed)="rejectingId.set(null)"
+  />
+</app-console-page>

@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  max-width: 900px;
+}
+
+h2 {
+  font-size: var(--text-section);
+}
+
+h2:not(:first-child) {
+  margin-top: 14px;
+}

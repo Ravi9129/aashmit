@@ -1,0 +1,35 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="send()">
+  <h2>Return or replace</h2>
+  <fieldset>
+    <legend>How many pieces?</legend>
+    @for (line of order().lines; track line.productId + line.variantId) {
+      <label>
+        {{ line.name }} ({{ optionLabel(line) }})
+        <select #select (change)="setQuantity($index, select.value)">
+          @for (count of countsFor(line.quantity); track count) {
+            <option [value]="count">{{ count }}</option>
+          }
+        </select>
+      </label>
+    }
+  </fieldset>
+  @if (isEmpty()) {
+    <p class="problem" role="alert">Choose at least one piece.</p>
+  }
+  <div class="field-grid">
+    <app-form-field
+      label="Reason"
+      type="select"
+      [options]="reasons"
+      [control]="form.controls.reason"
+    />
+    <app-form-field
+      label="You want a"
+      type="select"
+      [options]="resolutions"
+      [control]="form.controls.resolution"
+    />
+  </div>
+  <app-form-field label="Details (optional)" type="textarea" [control]="form.controls.note" />
+  <div><button type="submit" class="button">Send request</button></div>
+</form>

@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-block: 28px 12px;
+  font-size: var(--text-section);
+}
+
+form {
+  max-width: 720px;
+}

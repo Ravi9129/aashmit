@@ -1,0 +1,92 @@
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { CartService } from '@modules/products/services/cart.service';
+import { EmptyState } from '@shared/components/empty-state/empty-state';
+import { PageHeader } from '@shared/components/page-header/page-header';
+import { SessionService } from '@users/core/services/session.service';
+import { SavedAddress } from '@users/models/customer.model';
+import { CustomerService } from '@users/services/customer.service';
+import { CheckoutService } from '../../services/checkout.service';
+import { OnlinePayment, PaymentMethodId } from '../../models/order.model';
+import { PriceSummary } from '../price-summary/price-summary';
+import { CheckoutItems } from './sections/checkout-items/checkout-items';
+import { CouponForm } from './sections/coupon-form/coupon-form';
+import { DeliveryAddress } from './sections/delivery-address/delivery-address';
+import { PaymentMethod } from './sections/payment-method/payment-method';
+import { TestPaymentDialog } from './sections/test-payment-dialog/test-payment-dialog';
+
+/** Address, payment and summary. The bag becomes orders here. */
+
+@Component({
+  selector: 'app-checkout-page',
+  imports: [
+    CheckoutItems,
+    CouponForm,
+    DeliveryAddress,
+    EmptyState,
+    PageHeader,
+    PaymentMethod,
+    PriceSummary,
+    RouterLink,
+    TestPaymentDialog,
+  ],
+  templateUrl: './checkout-page.html',
+  styleUrl: './checkout-page.css',
+})
+export class CheckoutPage {
+  private readonly checkout = inject(CheckoutService);
+  private readonly customer = inject(CustomerService);
+  private readonly router = inject(Router);
+  protected readonly cart = inject(CartService);
+  protected readonly customerId = inject(SessionService).customerId;
+
+  protected readonly address = signal<SavedAddress | null>(null);
+  protected readonly isAddressMissing = signal(false);
+  protected readonly totals = this.checkout.totals;
+  protected readonly couponCheck = this.checkout.couponCheck;
+  protected readonly problem = this.checkout.problem;
+  protected readonly method = this.checkout.paymentMethod;
+  protected readonly cashProblem = this.checkout.cashProblem;
+  protected readonly isPaying = signal(false);
+  protected readonly isPaymentFailed = signal(false);
+
+  constructor() {
+    this.address.set(this.customer.addresses(this.customerId())[0] ?? null);
+  }
+
+  protected chooseAddress(address: SavedAddress): void {
+    this.address.set(address);
+    this.isAddressMissing.set(false);
+  }
+
+  protected applyCoupon(code: string): void {
+    this.checkout.applyCoupon(code);
+  }
+
+  protected choosePayment(method: PaymentMethodId): void {
+    this.checkout.choosePayment(method);
+    this.isPaymentFailed.set(false);
+  }
+
+  protected placeOrder(): void {
+    this.isAddressMissing.set(!this.address());
+    this.isPaymentFailed.set(false);
+    if (!this.address()) return;
+    if (this.method() === 'online') this.isPaying.set(true);
+    else this.finish();
+  }
+
+  protected paymentFailed(): void {
+    this.isPaying.set(false);
+    this.isPaymentFailed.set(true);
+  }
+
+  protected finish(payment?: OnlinePayment): void {
+    this.isPaying.set(false);
+    const saved = this.address();
+    if (!saved) return;
+    const { id: _id, customerId, ...address } = saved;
+    const checkoutId = this.checkout.placeOrders(customerId, address, payment);
+    if (checkoutId) void this.router.navigate(['/order-placed', checkoutId]);
+  }
+}

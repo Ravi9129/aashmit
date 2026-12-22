@@ -1,6 +1,6 @@
 # Aasmit
 
-Online store for clothing and artificial jewellery. Built with Angular 22 (standalone components, signals, server rendering).
+Online store for clothing and artificial jewellery, ready for other sellers and brands. Built with Angular 22 (standalone components, signals, server rendering).
 
 ```bash
 npm install
@@ -15,17 +15,100 @@ All store code is in `src/app/Aasmit`. Each component has its own folder with `.
 
 ### Pages
 
-| Address                          | What it shows           | Folder in `src/app/Aasmit`                       |
-| -------------------------------- | ----------------------- | ------------------------------------------------ |
-| `/`                              | Home page               | `pages/components/home-page`                     |
-| `/dashboard`                     | Shopper's account       | `pages/components/dashboard-page`                |
-| `/faq`                           | FAQs                    | `pages/components/faq-page`                      |
-| `/privacy-policy`                | Privacy policy          | `pages/components/privacy-policy-page`           |
-| `/terms-and-conditions`          | Terms                   | `pages/components/terms-conditions-page`         |
-| `/products`, `/products?q=ring`  | All products and search | `modules/dashboard/components/product-dashboard` |
-| `/clothing`, `/clothing/hoodies` | Clothing                | `modules/clothing/components/clothing-page`      |
-| `/jewellery`, `/jewellery/rings` | Jewellery               | `modules/jewellery/components/jewellery-page`    |
-| Anything else                    | Page not found          | `pages/components/not-found-page`                |
+| Address                          | What it shows           | Folder in `src/app/Aasmit`                        |
+| -------------------------------- | ----------------------- | ------------------------------------------------- |
+| `/`                              | Home page               | `pages/components/home-page`                      |
+| `/dashboard`                     | Shopper's account       | `pages/components/dashboard-page`                 |
+| `/faq`                           | FAQs                    | `pages/components/faq-page`                       |
+| `/privacy-policy`                | Privacy policy          | `pages/components/privacy-policy-page`            |
+| `/terms-and-conditions`          | Terms                   | `pages/components/terms-conditions-page`          |
+| `/products`, `/products?q=ring`  | All products and search | `modules/products/components/product-list-page`   |
+| `/products/zip-travel-hoodie`    | One product             | `modules/products/components/product-detail-page` |
+| `/brands/aasmit`                 | One brand               | `modules/brands/components/brand-page`            |
+| `/clothing`, `/clothing/hoodies` | Clothing                | `modules/clothing/components/clothing-page`       |
+| `/jewellery`, `/jewellery/rings` | Jewellery               | `modules/jewellery/components/jewellery-page`     |
+| Anything else                    | Page not found          | `pages/components/not-found-page`                 |
+
+### Shopping and account
+
+| Address                                    | What it shows                             | Folder in `src/app/Aasmit`                                           |
+| ------------------------------------------ | ----------------------------------------- | -------------------------------------------------------------------- |
+| `/checkout`                                | Address, coupon, payment                  | `modules/orders/components/checkout-page`                            |
+| `/order-placed/...`                        | Order placed                              | `modules/orders/components/order-placed-page`                        |
+| `/sign-in`, `/sign-up`, `/forgot-password` | Account of a shopper                      | `users/core/components`                                              |
+| `/orders`, `/orders/...`                   | Orders, tracking, cancel, return          | `users/components/orders-page`, `users/components/order-detail-page` |
+| `/addresses`, `/profile`                   | Addresses and details                     | `users/components/addresses-page`, `users/components/profile-page`   |
+| `/payments`, `/support`                    | Payments and refunds, questions to Aasmit | `users/components/payments-page`, `users/components/support-page`    |
+| `/seller/register`                         | Register a store                          | `seller/components/seller-register-page`                             |
+
+### Team areas
+
+Each area has its own layout and menu. The addresses are in the routes file, the menu in `data/<area>-navigation.data.ts`.
+
+| Area        | Who uses it                                                                                                                    | Routes                        | Layout                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------- | -------------------------------------- |
+| `/master`   | Controls everything: sellers, brands, products, orders, customers, support, reports, staff, and one payment page for each role | `master/master.routes.ts`     | `master/core/components/master-layout` |
+| `/seller`   | Our own store and other sellers: products, stock, orders, returns, brands, payments, reports                                   | `seller/seller.routes.ts`     | `seller/core/components/seller-layout` |
+| `/vendor`   | Suppliers of stock for our own store: purchase orders, bills, payments                                                         | `vendor/vendor.routes.ts`     | `vendor/core/components/vendor-layout` |
+| `/logistic` | Couriers, shipments, return pickups, cash on delivery                                                                          | `logistic/logistic.routes.ts` | `logistic/components/logistic-layout`  |
+
+Order and return pages are the same components in every area (`modules/orders/components/team-orders-page`, `team-order-page`, `team-returns-page`). The route data says which orders are shown and which steps are allowed.
+
+### Sign-in of each role
+
+Every role has its own pages and its own session, so a seller can be signed in as a seller and as a shopper in the same browser. One email can have an account for each role.
+
+| Role     | Sign-in             | Forgotten password          | New account                              |
+| -------- | ------------------- | --------------------------- | ---------------------------------------- |
+| Shopper  | `/sign-in`          | `/forgot-password`          | `/sign-up`                               |
+| Seller   | `/seller/sign-in`   | `/seller/forgot-password`   | `/seller/register`, then master approves |
+| Vendor   | `/vendor/sign-in`   | `/vendor/forgot-password`   | Master adds it in `/master/vendors`      |
+| Delivery | `/logistic/sign-in` | `/logistic/forgot-password` | Test user only for now                   |
+| Master   | `/master/sign-in`   | `/master/forgot-password`   | The owner adds staff in `/master/staff`  |
+
+The pages share these parts from `users/core/components`:
+
+| Part                                | Folder                 |
+| ----------------------------------- | ---------------------- |
+| Email and password, test users      | `sign-in-form`         |
+| Email, code, new password, finished | `password-reset`       |
+| 6-digit code                        | `otp-form`             |
+| New password, typed twice           | `password-fields`      |
+| "Finished" message                  | `account-confirmation` |
+| Look of the team pages              | `team-account-frame`   |
+
+### Test logins
+
+These accounts are only for trying the site. They protect nothing, so never use a real email or password here, and remove them before going live.
+
+| User                    | Sign-in page        | Email                    | Password   | What to try                                                    |
+| ----------------------- | ------------------- | ------------------------ | ---------- | -------------------------------------------------------------- |
+| Sample shopper          | `/sign-in`          | `shopper@aasmit.test`    | `Test@123` | Shopping, orders, returns, payments and refunds                |
+| Second shopper          | `/sign-in`          | `shopper2@aasmit.test`   | `Test@123` | A new shopper without orders                                   |
+| Aasmit store team       | `/seller/sign-in`   | `store@aasmit.test`      | `Test@123` | Our own products, stock and orders                             |
+| Meera Crafts (sample)   | `/seller/sign-in`   | `seller@aasmit.test`     | `Test@123` | Another seller with its own brand and payouts                  |
+| North Loom (sample)     | `/seller/sign-in`   | `new-seller@aasmit.test` | `Test@123` | A seller who waits for approval                                |
+| Shree Textiles (sample) | `/vendor/sign-in`   | `vendor@aasmit.test`     | `Test@123` | Supplies stock to the Aasmit store and sends bills             |
+| Delivery team           | `/logistic/sign-in` | `delivery@aasmit.test`   | `Test@123` | Shipments, return pickups and cash on delivery                 |
+| Master team (owner)     | `/master/sign-in`   | `master@aasmit.test`     | `Test@123` | Controls sellers, brands, products, orders, payments and rules |
+| Order staff (sample)    | `/master/sign-in`   | `staff@aasmit.test`      | `Test@123` | Master area with only orders, returns and support              |
+
+On `/sign-in`, choose **Add test orders** first. It adds orders in every stage, so every payment page has something to try.
+
+### Product page, top to bottom
+
+| Section                      | Folder in `src/app/Aasmit`                                                     |
+| ---------------------------- | ------------------------------------------------------------------------------ |
+| Pictures                     | `modules/products/components/product-detail-page/sections/product-gallery`     |
+| Brand, title, rating, price  | `modules/products/components/product-detail-page/sections/product-heading`     |
+| Colour and size              | `modules/products/components/product-detail-page/sections/product-options`     |
+| Stock, quantity, buy buttons | `modules/products/components/product-detail-page/sections/product-purchase`    |
+| Coupons                      | `modules/products/components/product-detail-page/sections/product-offers`      |
+| Delivery, returns, seller    | `modules/products/components/product-detail-page/sections/product-promises`    |
+| Description and details      | `modules/products/components/product-detail-page/sections/product-description` |
+| Size guide                   | `modules/clothing/components/size-guide`                                       |
+| Reviews                      | `modules/reviews/components/product-reviews`                                   |
+| Questions                    | `modules/reviews/components/product-questions`                                 |
 
 ### Home page, top to bottom
 
@@ -35,7 +118,7 @@ All store code is in `src/app/Aasmit`. Each component has its own folder with `.
 | Sliding banner                             | `pages/components/home-page/sections/hero-banner`      |
 | Offers beside the banner                   | `pages/components/home-page/sections/offer-cards`      |
 | Cards with four products each              | `pages/components/home-page/sections/shop-panels`      |
-| Biggest savings, Most bought, New arrivals | `modules/dashboard/components/product-carousel`        |
+| Biggest savings, Most bought, New arrivals | `modules/products/components/product-carousel`         |
 | Match the mood                             | `pages/components/home-page/sections/mood-collections` |
 | Cash on delivery, shipping, returns strip  | `pages/components/home-page/sections/trust-strip`      |
 | Shop the full look                         | `pages/components/home-page/sections/full-look-banner` |
@@ -50,52 +133,89 @@ All store code is in `src/app/Aasmit`. Each component has its own folder with `.
 | Navbar, wide menu, mobile menu, search box | `shared/components/navbar`, `shared/components/mega-menu`, `shared/components/mobile-menu`, `shared/components/search-form` |
 | Footer                                     | `shared/components/footer`                                                                                                  |
 | Heading area of every page except home     | `shared/components/page-header`                                                                                             |
-| Shopping bag panel                         | `modules/dashboard/components/cart-drawer`                                                                                  |
-| Product card                               | `modules/dashboard/components/product-card`                                                                                 |
+| Shopping bag panel                         | `modules/products/components/cart-drawer`                                                                                   |
+| Product card                               | `modules/products/components/product-card`                                                                                  |
+
+## How the marketplace works
+
+Aasmit starts as its own brand. `/master/control` decides what else shoppers see:
+
+| Switch                 | Off (now)                      | On                            |
+| ---------------------- | ------------------------------ | ----------------------------- |
+| Other sellers can sell | Only the Aasmit store sells    | Approved sellers sell too     |
+| Other brands are shown | Only the Aasmit brand is shown | Every approved brand is shown |
+
+1. A seller applies at `/sell`. The master team approves in `/master/sellers`.
+2. The seller asks for a brand. The master team approves in `/master/brands`.
+3. The seller adds products under that brand. The master team approves in `/master/products`.
+4. A shopper sees a product only when it is live, its brand is on, its seller is approved and the switches allow it. This one rule is in `modules/products/services/catalog.service.ts`.
+5. A bag with products of two sellers becomes two orders (`modules/orders/services/checkout.service.ts`).
+6. Order steps: placed, confirmed, packed, shipped, out for delivery, delivered. Steps cannot be skipped (`modules/orders/services/order.service.ts`).
+7. Every role has its own payment page. They are never mixed.
+
+| Who      | Own page           | Master page             | Flow                                                                                |
+| -------- | ------------------ | ----------------------- | ----------------------------------------------------------------------------------- |
+| Shopper  | `/payments`        | `/master/refunds`       | A cancelled or returned order is refunded. Cash orders need a UPI ID.               |
+| Seller   | `/seller/payments` | `/master/payouts`       | After the return days, minus commission and fee. The bank account is checked first. |
+| Vendor   | `/vendor/payments` | `/master/vendor-bills`  | Bill for received stock, approve, pay.                                              |
+| Delivery | `/logistic/cash`   | `/master/cash-deposits` | Couriers deposit cash. Only then is the seller of a cash order paid.                |
+
+8. Cash on delivery can be stopped for everything (`/master/control`), for one seller (`/master/sellers`) or for one product (product form). The rule is in `modules/orders/services/cash-on-delivery.service.ts`.
+9. Staff open only the parts of `/master` the owner chose (`master/core/services/master-access.service.ts`).
+
+Each colour and size of a product has its own stock (`variants` in `shared/models/product.model.ts`).
 
 ## What do I edit to change...
 
-| Change                                                 | File                                                                                                     |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
-| Colours, fonts, spacing                                | `src/styles.css`                                                                                         |
-| Company name, email, free shipping amount, return days | `src/app/Aasmit/shared/data/site.config.ts`                                                              |
-| Navbar and footer links                                | `src/app/Aasmit/shared/data/navigation.data.ts`                                                          |
-| Banner, offers, moods, reviews                         | `src/app/Aasmit/pages/data/home.data.ts`                                                                 |
-| FAQ text                                               | `src/app/Aasmit/pages/data/faq.data.ts`                                                                  |
-| Policy text                                            | `src/app/Aasmit/pages/data/privacy-policy.data.ts`, `src/app/Aasmit/pages/data/terms-conditions.data.ts` |
-| Clothing products                                      | `src/app/Aasmit/modules/clothing/data/clothing-products.data.ts`                                         |
-| Jewellery products                                     | `src/app/Aasmit/modules/jewellery/data/jewellery-products.data.ts`                                       |
+| Change                                         | File                                                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Colours, fonts, spacing                        | `src/styles.css`                                                                                         |
+| Text size after sign-in                        | `src/app/Aasmit/shared/components/console-layout/console-layout.css`                                     |
+| Company name, address, email                   | `src/app/Aasmit/shared/data/site.config.ts`                                                              |
+| First delivery charge, return days, commission | `src/app/Aasmit/master/data/marketplace-settings.data.ts` (then change them in `/master/control`)        |
+| First coupons                                  | `src/app/Aasmit/master/data/coupons.data.ts`                                                             |
+| Test users                                     | `src/app/Aasmit/users/core/data/test-users.data.ts`                                                      |
+| Size guide                                     | `src/app/Aasmit/modules/clothing/data/size-guide.data.ts`                                                |
+| Navbar and footer links                        | `src/app/Aasmit/shared/data/navigation.data.ts`                                                          |
+| Banner, offers, moods, reviews                 | `src/app/Aasmit/pages/data/home.data.ts`                                                                 |
+| FAQ text                                       | `src/app/Aasmit/pages/data/faq.data.ts`                                                                  |
+| Policy text                                    | `src/app/Aasmit/pages/data/privacy-policy.data.ts`, `src/app/Aasmit/pages/data/terms-conditions.data.ts` |
+| Clothing products                              | `src/app/Aasmit/modules/clothing/data/clothing-products.data.ts`                                         |
+| Jewellery products                             | `src/app/Aasmit/modules/jewellery/data/jewellery-products.data.ts`                                       |
 
-A product without `imageUrl` shows a drawing. Add `imageUrl` and the photo appears everywhere.
+A product without photos shows a drawing. Add `imageUrl` for the main photo and `imageUrls` for each colour.
 
 ## Folder rules
 
 - `shared` holds only what every part of the app needs. It never imports from `modules` or `pages`.
 - `modules/<name>` holds one product area with its own `components`, `data`, `models`, `services` and routes.
-- `modules/dashboard` holds everything common to products: card, grid, filters, bag, wishlist and search.
+- `modules/products` holds everything common to products: card, grid, filters, bag, wishlist and search.
 - `pages` holds pages that are not a product area, and their sections.
-- Import across folders with `@shared/...`, `@modules/...` and `@pages/...`.
+- `modules/brands`, `modules/orders`, `modules/reviews`, `modules/reports` and `modules/support` hold what several areas share.
+- `users`, `seller`, `vendor`, `logistic` and `master` hold the pages of one kind of user. `core` has the layout, sign-in and guards.
+- One component does one job. A page only puts its sections together.
+- Import across folders with `@shared/...`, `@modules/...`, `@pages/...`, `@users/...`, `@seller/...`, `@vendor/...`, `@logistic/...` and `@master/...`.
 
 ## Connecting the backend
 
-Products and page content reach the components as signals from these services, so only the services change (navbar and footer links are plain settings in `navigation.data.ts`):
+There is no backend yet. Orders, products, sellers and settings are saved **in the browser**, so each browser has its own copy. `/sign-in` has buttons to add test orders and to clear everything.
 
-- `src/app/Aasmit/modules/clothing/services/clothing.service.ts`
-- `src/app/Aasmit/modules/jewellery/services/jewellery.service.ts`
-- `src/app/Aasmit/pages/services/page-content.service.ts`
-
-The bag and wishlist are saved in the browser for now, by `cart.service.ts` and `wishlist.service.ts` in `modules/dashboard/services`.
+- Services give components signals, so only the files in `services` folders change. Those that call `LocalCollectionService` or `StorageService` save in the browser now and should call the API instead.
+- `users/core/services/session.service.ts` keeps who is signed in. `test-user.service.ts` checks test users, and `one-time-code.service.ts` makes the codes and shows them on the page. Replace all three with the API. Passwords are saved unprotected in the browser now, so never use a real one.
+- The rules in the services (stock, prices, coupons, order steps, roles) must be checked again on the server. A browser can be changed by its user.
+- Still needs the backend: online payment (now a test), sending codes, photo upload, emails and SMS, PAN and bank details of sellers, courier booking, GST invoices.
 
 ## Adding a product module
 
 1. Copy the structure of `modules/jewellery` to `modules/<name>`.
 2. Add the new department to `Department` in `shared/models/product.model.ts`.
-3. Add its service to `modules/dashboard/services/catalog.service.ts`, so search, bag and home page include it.
+3. Add its service to `modules/products/services/catalog.service.ts`, so search, bag and home page include it.
 4. Add its routes to `src/app/app.routes.ts` and `src/app/app.routes.server.ts`.
-5. Add its links to `navigation.data.ts` and its tab to `modules/dashboard/components/product-filters/product-filters.ts`.
+5. Add its links to `navigation.data.ts` and its tab to `modules/products/components/product-filters/product-filters.ts`.
 
 ## Before going live
 
 - Replace the placeholders in `site.config.ts`, and have the policy texts checked by a legal adviser.
-- Replace the sample products, offers, reviews and orders.
+- Replace the sample products, offers and reviews, and remove the sample sellers, brands, vendors and accounts (`data` folders). Made-up reviews must not go live.
+- Confirm the delivery charge, commission, return days and size guide.
 - Add the real domain to `security.allowedHosts` in `angular.json`. Other hosts are refused.

@@ -1,15 +1,44 @@
+import { createVariants } from '@shared/utils/product-variants';
+import { OWN_BRAND_ID, OWN_SELLER_ID } from '@shared/data/own-store.data';
 import { ClothingProduct } from '../models/clothing.model';
 
-/** Sample products. Replace with API data in the service. */
+const TOP_SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+const WAIST_SIZES = ['28', '30', '32', '34', '36'];
+
+/** Sample products, stock and descriptions. Replace with API data in the service. */
 export const CLOTHING_PRODUCTS: ClothingProduct[] = [
   {
     id: 'zip-travel-hoodie',
     name: 'Zip Travel Hoodie',
     department: 'clothing',
     categorySlug: 'hoodies',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 1499,
     compareAtPrice: 2799,
     badge: 'Bestseller',
+    colors: [
+      {
+        name: 'Midnight',
+        artwork: { kind: 'hoodie', color: '#23343a', trim: '#e8ab3a', backdrop: '#dfe6e6' },
+      },
+      {
+        name: 'Maroon',
+        artwork: { kind: 'hoodie', color: '#7a1f35', trim: '#e8ab3a', backdrop: '#f5e3e5' },
+      },
+      {
+        name: 'Forest',
+        artwork: { kind: 'hoodie', color: '#2d5243', trim: '#e8d9a4', backdrop: '#dfeee8' },
+      },
+    ],
+    variants: createVariants(['Midnight', 'Maroon', 'Forest'], TOP_SIZES, 2),
+    description: 'A full-zip hoodie with deep pockets for travel days and cool evenings.',
+    highlights: ['Full front zip', 'Two side pockets', 'Ribbed cuffs and hem'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'hoodie', color: '#23343a', trim: '#e8ab3a', backdrop: '#dfe6e6' },
   },
   {
@@ -17,8 +46,32 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Brushed Fleece Hoodie',
     department: 'clothing',
     categorySlug: 'hoodies',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 1299,
     compareAtPrice: 1999,
+    colors: [
+      {
+        name: 'Berry',
+        artwork: { kind: 'hoodie', color: '#8a2f3e', trim: '#f4dfe2', backdrop: '#f5e3e5' },
+      },
+      {
+        name: 'Sand',
+        artwork: { kind: 'hoodie', color: '#cbb393', trim: '#6b4c2a', backdrop: '#f4eee4' },
+      },
+      {
+        name: 'Navy',
+        artwork: { kind: 'hoodie', color: '#26365a', trim: '#e3e8f2', backdrop: '#e1e8f1' },
+      },
+    ],
+    variants: createVariants(['Berry', 'Sand', 'Navy'], TOP_SIZES, 3),
+    description: 'A pullover hoodie, brushed soft on the inside.',
+    highlights: ['Brushed inside', 'Front pocket', 'Drawcord hood'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'hoodie', color: '#8a2f3e', trim: '#f4dfe2', backdrop: '#f5e3e5' },
   },
   {
@@ -26,9 +79,29 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Crew Neck Sweatshirt',
     department: 'clothing',
     categorySlug: 'sweatshirts',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 999,
     compareAtPrice: 1599,
     badge: 'New',
+    colors: [
+      {
+        name: 'Bottle green',
+        artwork: { kind: 'sweatshirt', color: '#1f6b57', trim: '#f0d9a4', backdrop: '#dfeee8' },
+      },
+      {
+        name: 'Rust',
+        artwork: { kind: 'sweatshirt', color: '#a5502c', trim: '#f3e0c8', backdrop: '#f8e8dc' },
+      },
+    ],
+    variants: createVariants(['Bottle green', 'Rust'], TOP_SIZES, 4),
+    description: 'An easy crew neck sweatshirt with a small chest stripe.',
+    highlights: ['Crew neck', 'Ribbed cuffs', 'Regular fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'sweatshirt', color: '#1f6b57', trim: '#f0d9a4', backdrop: '#dfeee8' },
   },
   {
@@ -36,8 +109,28 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Soft Loop Sweatshirt',
     department: 'clothing',
     categorySlug: 'sweatshirts',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 1099,
     compareAtPrice: 1699,
+    colors: [
+      {
+        name: 'Oatmeal',
+        artwork: { kind: 'sweatshirt', color: '#d8c7ad', trim: '#7a5b34', backdrop: '#f4eee4' },
+      },
+      {
+        name: 'Charcoal',
+        artwork: { kind: 'sweatshirt', color: '#43474d', trim: '#cfd3d8', backdrop: '#e8eaec' },
+      },
+    ],
+    variants: createVariants(['Oatmeal', 'Charcoal'], TOP_SIZES, 3),
+    description: 'A light sweatshirt for layering through the day.',
+    highlights: ['Loop-knit inside', 'Crew neck', 'Regular fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'sweatshirt', color: '#d8c7ad', trim: '#7a5b34', backdrop: '#f4eee4' },
   },
   {
@@ -45,9 +138,29 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Trail Zip Jacket',
     department: 'clothing',
     categorySlug: 'jackets',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 2199,
     compareAtPrice: 3499,
     badge: 'New',
+    colors: [
+      {
+        name: 'Olive',
+        artwork: { kind: 'jacket', color: '#4d6340', trim: '#e7ecd9', backdrop: '#e6ecdf' },
+      },
+      {
+        name: 'Navy',
+        artwork: { kind: 'jacket', color: '#27395a', trim: '#dfe6f2', backdrop: '#e1e8f1' },
+      },
+    ],
+    variants: createVariants(['Olive', 'Navy'], TOP_SIZES, 2),
+    description: 'A light zip jacket for walks, rides and weekends out.',
+    highlights: ['Full front zip', 'Chest and side pockets', 'Regular fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'jacket', color: '#4d6340', trim: '#e7ecd9', backdrop: '#e6ecdf' },
   },
   {
@@ -55,9 +168,29 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Quilted City Jacket',
     department: 'clothing',
     categorySlug: 'jackets',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 2499,
     compareAtPrice: 3999,
     badge: 'Bestseller',
+    colors: [
+      {
+        name: 'Tan',
+        artwork: { kind: 'jacket', color: '#8a5a33', trim: '#f3e3d0', backdrop: '#f3e7da' },
+      },
+      {
+        name: 'Black',
+        artwork: { kind: 'jacket', color: '#2b2a2c', trim: '#c7a35c', backdrop: '#e9e6e3' },
+      },
+    ],
+    variants: createVariants(['Tan', 'Black'], TOP_SIZES, 2),
+    description: 'A warm jacket that looks right in the city.',
+    highlights: ['Full front zip', 'Four pockets', 'Regular fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'jacket', color: '#8a5a33', trim: '#f3e3d0', backdrop: '#f3e7da' },
   },
   {
@@ -65,9 +198,33 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Poplin Full Sleeve Shirt',
     department: 'clothing',
     categorySlug: 'shirts',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 1199,
     compareAtPrice: 1599,
     badge: 'New',
+    colors: [
+      {
+        name: 'Coffee',
+        artwork: { kind: 'shirt', color: '#5b3a33', trim: '#efe0da', backdrop: '#f0e5e0' },
+      },
+      {
+        name: 'White',
+        artwork: { kind: 'shirt', color: '#f3f1ec', trim: '#8a8378', backdrop: '#e3dfd8' },
+      },
+      {
+        name: 'Wine',
+        artwork: { kind: 'shirt', color: '#6e1d33', trim: '#f0dce0', backdrop: '#f5e3e5' },
+      },
+    ],
+    variants: createVariants(['Coffee', 'White', 'Wine'], TOP_SIZES, 3),
+    description: 'A smooth full-sleeve shirt for work and dinners.',
+    highlights: ['Full sleeves', 'Chest pocket', 'Regular fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'shirt', color: '#5b3a33', trim: '#efe0da', backdrop: '#f0e5e0' },
   },
   {
@@ -75,8 +232,28 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Washed Oxford Shirt',
     department: 'clothing',
     categorySlug: 'shirts',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 1299,
     compareAtPrice: 1899,
+    colors: [
+      {
+        name: 'Sky blue',
+        artwork: { kind: 'shirt', color: '#8fb0cf', trim: '#26425c', backdrop: '#e4edf5' },
+      },
+      {
+        name: 'Mint',
+        artwork: { kind: 'shirt', color: '#a9cdb8', trim: '#2d5a43', backdrop: '#e4f1ea' },
+      },
+    ],
+    variants: createVariants(['Sky blue', 'Mint'], TOP_SIZES, 4),
+    description: 'A washed shirt that feels worn-in from the first day.',
+    highlights: ['Full sleeves', 'Chest pocket', 'Regular fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'shirt', color: '#8fb0cf', trim: '#26425c', backdrop: '#e4edf5' },
   },
   {
@@ -84,8 +261,32 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Heavyweight T-shirt',
     department: 'clothing',
     categorySlug: 't-shirts',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 599,
     compareAtPrice: 999,
+    colors: [
+      {
+        name: 'Mustard',
+        artwork: { kind: 't-shirt', color: '#e3b23c', trim: '#5a4310', backdrop: '#faf0d6' },
+      },
+      {
+        name: 'Maroon',
+        artwork: { kind: 't-shirt', color: '#7a1f35', trim: '#f2d9c0', backdrop: '#f5e3e5' },
+      },
+      {
+        name: 'Black',
+        artwork: { kind: 't-shirt', color: '#2a2a2d', trim: '#d6d6d9', backdrop: '#e6e6e8' },
+      },
+    ],
+    variants: createVariants(['Mustard', 'Maroon', 'Black'], TOP_SIZES, 4),
+    description: 'A thick everyday T-shirt that keeps its shape.',
+    highlights: ['Crew neck', 'Half sleeves', 'Regular fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 't-shirt', color: '#e3b23c', trim: '#5a4310', backdrop: '#faf0d6' },
   },
   {
@@ -93,9 +294,29 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Relaxed Joggers',
     department: 'clothing',
     categorySlug: 'joggers',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 1199,
     compareAtPrice: 1799,
     badge: 'Bestseller',
+    colors: [
+      {
+        name: 'Navy',
+        artwork: { kind: 'joggers', color: '#2b4468', trim: '#f2f4f7', backdrop: '#e1e8f1' },
+      },
+      {
+        name: 'Olive',
+        artwork: { kind: 'joggers', color: '#5a633d', trim: '#eef0e2', backdrop: '#eaeddf' },
+      },
+    ],
+    variants: createVariants(['Navy', 'Olive'], WAIST_SIZES, 3),
+    description: 'Relaxed joggers for travel, home and everything between.',
+    highlights: ['Drawcord waist', 'Side pockets', 'Relaxed fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'joggers', color: '#2b4468', trim: '#f2f4f7', backdrop: '#e1e8f1' },
   },
   {
@@ -103,9 +324,29 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Stretch Travel Chinos',
     department: 'clothing',
     categorySlug: 'chinos',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 1399,
     compareAtPrice: 1999,
     badge: 'Bestseller',
+    colors: [
+      {
+        name: 'Khaki',
+        artwork: { kind: 'chinos', color: '#a08a5f', trim: '#4f4125', backdrop: '#f2ecdf' },
+      },
+      {
+        name: 'Navy',
+        artwork: { kind: 'chinos', color: '#2a3a58', trim: '#dbe2ee', backdrop: '#e1e8f1' },
+      },
+    ],
+    variants: createVariants(['Khaki', 'Navy'], WAIST_SIZES, 3),
+    description: 'Chinos with a little stretch for long days.',
+    highlights: ['Stretch fabric', 'Side and back pockets', 'Regular fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'chinos', color: '#a08a5f', trim: '#4f4125', backdrop: '#f2ecdf' },
   },
   {
@@ -113,9 +354,29 @@ export const CLOTHING_PRODUCTS: ClothingProduct[] = [
     name: 'Lounge Co-ord Set',
     department: 'clothing',
     categorySlug: 'co-ords',
+    brandId: OWN_BRAND_ID,
+    sellerId: OWN_SELLER_ID,
     price: 1799,
     compareAtPrice: 2699,
     badge: 'New',
+    colors: [
+      {
+        name: 'Lavender',
+        artwork: { kind: 'co-ord', color: '#8c6fa6', trim: '#f0e8f6', backdrop: '#ece5f2' },
+      },
+      {
+        name: 'Sage',
+        artwork: { kind: 'co-ord', color: '#8da58a', trim: '#eef4ec', backdrop: '#e6eee4' },
+      },
+    ],
+    variants: createVariants(['Lavender', 'Sage'], TOP_SIZES, 2),
+    description: 'A matching shirt and trouser set. Wear them together or apart.',
+    highlights: ['Shirt and trousers', 'Easy waist', 'Relaxed fit'],
+    details: [
+      { label: 'Fit', value: 'Regular' },
+      { label: 'Care', value: 'Machine wash cold, inside out' },
+      { label: 'Fabric', value: '[Confirm the fabric before going live]' },
+    ],
     artwork: { kind: 'co-ord', color: '#8c6fa6', trim: '#f0e8f6', backdrop: '#ece5f2' },
   },
 ];

@@ -1,5 +1,5 @@
 <ul class="panel" aria-label="Shopping with us">
-  @for (promise of promises; track promise.label) {
+  @for (promise of promises(); track promise.label) {
     <li>
       <app-icon [name]="promise.icon" />
       <div>

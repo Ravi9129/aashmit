@@ -1,0 +1,14 @@
+<section aria-labelledby="refund-account-heading">
+  <h2 id="refund-account-heading">Refund account</h2>
+  <p>
+    Refunds of cash orders go to this UPI ID. An online payment goes back the way you paid. Use only
+    a test ID for now.
+  </p>
+  <form (submit)="save($event)">
+    <app-form-field label="UPI ID" hint="For example name@bank" [control]="control" />
+    <div class="actions">
+      <button type="submit" class="button button--outline">Save UPI ID</button>
+      <span role="status">{{ isSaved() ? 'Saved.' : '' }}</span>
+    </div>
+  </form>
+</section>

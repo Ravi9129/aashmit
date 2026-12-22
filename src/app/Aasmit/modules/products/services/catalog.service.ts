@@ -1,0 +1,90 @@
+import { computed, inject, Injectable } from '@angular/core';
+import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { BrandService } from '@modules/brands/services/brand.service';
+import { ClothingService } from '@modules/clothing/services/clothing.service';
+import { JewelleryService } from '@modules/jewellery/services/jewellery.service';
+import { SellerAccountService } from '@seller/services/seller-account.service';
+import { OWN_BRAND_ID, OWN_SELLER_ID } from '@shared/data/own-store.data';
+import { Category, Department, Product } from '@shared/models/product.model';
+import { ListedProductService } from './listed-product.service';
+
+/** What shoppers can see: live products that the master settings, brand and seller allow. */
+@Injectable({ providedIn: 'root' })
+export class CatalogService {
+  private readonly clothing = inject(ClothingService);
+  private readonly jewellery = inject(JewelleryService);
+  private readonly listed = inject(ListedProductService);
+  private readonly brand = inject(BrandService);
+  private readonly seller = inject(SellerAccountService);
+  private readonly settings = inject(MarketplaceSettingsService).settings;
+
+  readonly categories = computed<readonly Category[]>(() => [
+    ...this.clothing.categories(),
+    ...this.jewellery.categories(),
+  ]);
+
+  readonly products = computed<readonly Product[]>(() => {
+    const { otherBrandsAllowed, sellersAllowed } = this.settings();
+    const brandIds = new Set(
+      this.brand
+        .brands()
+        .filter(({ id, isActive }) => isActive && (otherBrandsAllowed || id === OWN_BRAND_ID))
+        .map(({ id }) => id),
+    );
+    const sellerIds = new Set(
+      this.seller
+        .sellers()
+        .filter(
+          ({ id, status }) => status === 'approved' && (sellersAllowed || id === OWN_SELLER_ID),
+        )
+        .map(({ id }) => id),
+    );
+    return this.listed
+      .products()
+      .filter(
+        (product) =>
+          product.status === 'live' &&
+          brandIds.has(product.brandId) &&
+          sellerIds.has(product.sellerId),
+      );
+  });
+
+  productById(id: string): Product | undefined {
+    return this.products().find((product) => product.id === id);
+  }
+
+  productsByIds(ids: readonly string[]): Product[] {
+    return ids.flatMap((id) => this.productById(id) ?? []);
+  }
+
+  productsByBadge(badge: string): Product[] {
+    return this.products().filter((product) => product.badge === badge);
+  }
+
+  productsByDepartment(department: Department): Product[] {
+    return this.products().filter((product) => product.department === department);
+  }
+
+  productsByBrand(brandId: string): Product[] {
+    return this.products().filter((product) => product.brandId === brandId);
+  }
+
+  /** Others from the same category first, then the rest of the department. */
+  relatedProducts(product: Product, count: number): Product[] {
+    const others = this.productsByDepartment(product.department).filter(
+      ({ id }) => id !== product.id,
+    );
+    const isSame = ({ categorySlug }: Product) => categorySlug === product.categorySlug;
+    return [...others.filter(isSame), ...others.filter((other) => !isSame(other))].slice(0, count);
+  }
+
+  /** Biggest discount first. Products without a discount are left out. */
+  topDeals(count: number): Product[] {
+    const discount = ({ price, compareAtPrice }: Product) =>
+      compareAtPrice ? 1 - price / compareAtPrice : 0;
+    return this.products()
+      .filter((product) => discount(product) > 0)
+      .sort((a, b) => discount(b) - discount(a))
+      .slice(0, count);
+  }
+}

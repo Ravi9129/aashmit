@@ -1,0 +1,13 @@
+<ul>
+  @for (item of items(); track item.product.id + item.variant.id) {
+    @let picture = pictureOf(item.product, item.variant.color);
+    <li>
+      <app-product-picture [artwork]="picture.artwork" [imageUrl]="picture.imageUrl" />
+      <div>
+        <p>{{ item.product.name }}</p>
+        <p class="muted">{{ optionLabel(item.variant) }}. Quantity {{ item.quantity }}</p>
+      </div>
+      <span>₹{{ item.product.price * item.quantity | number }}</span>
+    </li>
+  }
+</ul>

@@ -1,0 +1,30 @@
+<details>
+  <summary>
+    <strong>{{ ticket().subject }}</strong>
+    @if (viewer() === 'team') {
+      <span class="muted">{{ ticket().owner.name }}, {{ ticket().owner.role }}</span>
+    }
+    <app-status-badge [label]="status().label" [tone]="status().tone" />
+  </summary>
+  @if (ticket().orderId; as orderId) {
+    <p class="muted">Order {{ orderId }}</p>
+  }
+  <ol>
+    @for (message of ticket().messages; track $index) {
+      <li>
+        <strong>{{ authorOf(message) }}</strong>
+        <span class="muted">{{ message.on | date: 'd MMM, h:mm a' }}</span>
+        <p>{{ message.text }}</p>
+      </li>
+    }
+  </ol>
+  <form (submit)="reply($event, text)">
+    <textarea #text rows="2" required aria-label="Your reply" placeholder="Your reply"></textarea>
+    <div class="actions">
+      <button type="submit" class="button button--small">Send reply</button>
+      @if (ticket().status !== 'closed') {
+        <button type="button" class="text-button" (click)="close()">Close</button>
+      }
+    </div>
+  </form>
+</details>

@@ -1,0 +1,119 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+article {
+  position: relative;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 1 / 1.08;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+app-product-picture {
+  height: 100%;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.save,
+.add {
+  position: absolute;
+  z-index: 2;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.save {
+  top: 0;
+}
+
+.save--active {
+  --icon-fill: currentColor;
+  color: var(--color-brand);
+}
+
+.add {
+  bottom: 4px;
+  background: var(--color-brand);
+  color: #fff;
+  transition: background-color 0.15s;
+}
+
+.add:hover {
+  background: var(--color-brand-deep);
+}
+
+.add app-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.brand {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+h3 {
+  overflow: hidden;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+h3 a {
+  text-decoration: none;
+}
+
+/* The whole card opens the product. The two round buttons stay above it. */
+h3 a::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: '';
+}
+
+ul {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+li {
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgb(43 17 24 / 0.25);
+  border-radius: 50%;
+}
+
+@media (hover: hover) {
+  article:hover app-product-picture {
+    transform: scale(1.05);
+  }
+}

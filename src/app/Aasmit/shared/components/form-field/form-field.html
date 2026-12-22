@@ -1,0 +1,45 @@
+<label [for]="id">{{ label() }}</label>
+@switch (type()) {
+  @case ('textarea') {
+    <textarea
+      rows="3"
+      [id]="id"
+      [formControl]="control()"
+      [attr.aria-invalid]="!!error()"
+      [attr.aria-describedby]="id + '-note'"
+    ></textarea>
+  }
+  @case ('select') {
+    <select
+      [id]="id"
+      [formControl]="control()"
+      [attr.aria-invalid]="!!error()"
+      [attr.aria-describedby]="id + '-note'"
+    >
+      @for (option of options(); track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  }
+  @case ('number') {
+    <input
+      type="number"
+      inputmode="decimal"
+      [id]="id"
+      [formControl]="control()"
+      [attr.aria-invalid]="!!error()"
+      [attr.aria-describedby]="id + '-note'"
+    />
+  }
+  @default {
+    <input
+      [type]="type()"
+      [id]="id"
+      [formControl]="control()"
+      [attr.autocomplete]="autocomplete()"
+      [attr.aria-invalid]="!!error()"
+      [attr.aria-describedby]="id + '-note'"
+    />
+  }
+}
+<p [id]="id + '-note'" [class.problem]="error()">{{ error() || hint() }}</p>

@@ -1,0 +1,20 @@
+<ol>
+  @for (step of steps(); track step.status) {
+    <li [class.done]="step.event" [class.cancelled]="step.status === 'cancelled'">
+      <strong>{{ step.label }}</strong>
+      @if (step.event; as event) {
+        <span class="muted">{{ event.on | date: 'd MMM y, h:mm a' }}</span>
+        @if (event.note) {
+          <span>{{ event.note }}</span>
+        }
+      } @else {
+        <span class="visually-hidden">not yet</span>
+      }
+    </li>
+  }
+</ol>
+@if (order().shipment; as shipment) {
+  <p>
+    {{ shipment.courierName }}, tracking number <strong>{{ shipment.trackingNumber }}</strong>
+  </p>
+}

@@ -1,0 +1,43 @@
+<app-console-page heading="Customers" description="Everyone who has ordered, newest order first.">
+  <input
+    #field
+    type="search"
+    placeholder="Search name, phone or city"
+    aria-label="Search customers"
+    (input)="search.set(field.value)"
+  />
+  @if (customers().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Phone</th>
+            <th scope="col">City</th>
+            <th scope="col">Orders</th>
+            <th scope="col">Cancelled</th>
+            <th scope="col">Returned</th>
+            <th scope="col">Bought for</th>
+            <th scope="col">Last order</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of customers(); track item.id) {
+            <tr>
+              <td>{{ item.name }}</td>
+              <td>{{ item.phone }}</td>
+              <td>{{ item.city }}</td>
+              <td>{{ item.orders }}</td>
+              <td>{{ item.cancelled }}</td>
+              <td>{{ item.returned }}</td>
+              <td>₹{{ item.spent | number }}</td>
+              <td>{{ item.lastOrderOn | date: 'd MMM y' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No customers here" />
+  }
+</app-console-page>

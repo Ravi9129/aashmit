@@ -1,0 +1,21 @@
+<form (submit)="$event.preventDefault(); applied.emit(code.value)">
+  <label for="coupon-code">Coupon code</label>
+  <div>
+    <input #code id="coupon-code" autocomplete="off" />
+    <button type="submit" class="button button--outline button--small">Apply</button>
+  </div>
+</form>
+<p role="status">
+  @if (check(); as result) {
+    @if (result.coupon) {
+      <span class="saving"
+        >{{ result.coupon.id }} applied. You save ₹{{ result.discount | number }}.</span
+      >
+      <button type="button" class="text-button" (click)="code.value = ''; applied.emit('')">
+        Remove
+      </button>
+    } @else {
+      <span class="problem">{{ result.problem }}</span>
+    }
+  }
+</p>

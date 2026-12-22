@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Mood } from '@pages/models/home-content.model';
-import { ProductArtwork } from '@modules/dashboard/components/product-artwork/product-artwork';
+import { ProductArtwork } from '@modules/products/components/product-artwork/product-artwork';
 import { SectionHeading } from '@shared/components/section-heading/section-heading';
 
 @Component({

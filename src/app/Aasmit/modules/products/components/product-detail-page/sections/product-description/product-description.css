@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 14px;
+  font-size: 1.75rem;
+}
+
+.columns {
+  display: grid;
+  gap: 24px;
+}
+
+p {
+  max-width: 65ch;
+  white-space: pre-line;
+}
+
+ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+
+li {
+  padding-block: 3px;
+}
+
+dl > div {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 12px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+dt {
+  color: var(--color-text-muted);
+}
+
+@media (min-width: 900px) {
+  .columns {
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+  }
+}

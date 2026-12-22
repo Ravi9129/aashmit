@@ -1,0 +1,145 @@
+import { Routes } from '@angular/router';
+import { roleGuard } from '@users/core/guards/role.guard';
+
+const orderPages = { scope: 'own', basePath: '/seller/orders' };
+
+/** The seller area. The public registration page is SELLER_REGISTER_ROUTES. */
+export const SELLER_ROUTES: Routes = [
+  {
+    path: 'seller/forgot-password',
+    title: 'Forgot password | Aasmit',
+    loadComponent: () =>
+      import('./core/components/seller-forgot-password-page/seller-forgot-password-page').then(
+        (m) => m.SellerForgotPasswordPage,
+      ),
+  },
+  {
+    path: 'seller/sign-in',
+    title: 'Seller sign in | Aasmit',
+    loadComponent: () =>
+      import('./core/components/seller-sign-in-page/seller-sign-in-page').then(
+        (m) => m.SellerSignInPage,
+      ),
+  },
+  {
+    path: 'seller',
+    title: 'Seller | Aasmit',
+    canActivate: [roleGuard('seller')],
+    loadComponent: () =>
+      import('./core/components/seller-layout/seller-layout').then((m) => m.SellerLayout),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./components/seller-dashboard-page/seller-dashboard-page').then(
+            (m) => m.SellerDashboardPage,
+          ),
+      },
+      {
+        path: 'products',
+        loadComponent: () =>
+          import('./components/seller-products-page/seller-products-page').then(
+            (m) => m.SellerProductsPage,
+          ),
+      },
+      {
+        path: 'products/new',
+        loadComponent: () =>
+          import('./components/product-form-page/product-form-page').then((m) => m.ProductFormPage),
+      },
+      {
+        path: 'products/:productId',
+        loadComponent: () =>
+          import('./components/product-form-page/product-form-page').then((m) => m.ProductFormPage),
+      },
+      {
+        path: 'stock',
+        loadComponent: () => import('./components/stock-page/stock-page').then((m) => m.StockPage),
+      },
+      {
+        path: 'orders',
+        data: { ...orderPages, heading: 'Orders' },
+        loadComponent: () =>
+          import('@modules/orders/components/team-orders-page/team-orders-page').then(
+            (m) => m.TeamOrdersPage,
+          ),
+      },
+      {
+        path: 'orders/:orderId',
+        data: { ...orderPages, allowedSteps: ['confirmed', 'packed'], mayCancel: true },
+        loadComponent: () =>
+          import('@modules/orders/components/team-order-page/team-order-page').then(
+            (m) => m.TeamOrderPage,
+          ),
+      },
+      {
+        path: 'returns',
+        data: {
+          scope: 'own',
+          heading: 'Returns',
+          allowedSteps: ['approved', 'rejected', 'completed'],
+        },
+        loadComponent: () =>
+          import('@modules/orders/components/team-returns-page/team-returns-page').then(
+            (m) => m.TeamReturnsPage,
+          ),
+      },
+      {
+        path: 'brands',
+        loadComponent: () =>
+          import('./components/seller-brands-page/seller-brands-page').then(
+            (m) => m.SellerBrandsPage,
+          ),
+      },
+      {
+        path: 'feedback',
+        loadComponent: () =>
+          import('./components/seller-feedback-page/seller-feedback-page').then(
+            (m) => m.SellerFeedbackPage,
+          ),
+      },
+      {
+        path: 'payments',
+        loadComponent: () =>
+          import('./components/seller-payments-page/seller-payments-page').then(
+            (m) => m.SellerPaymentsPage,
+          ),
+      },
+      {
+        path: 'reports',
+        data: { scope: 'own' },
+        loadComponent: () =>
+          import('@modules/reports/components/team-report-page/team-report-page').then(
+            (m) => m.TeamReportPage,
+          ),
+      },
+      {
+        path: 'support',
+        data: { role: 'seller' },
+        loadComponent: () =>
+          import('@modules/support/components/team-support-page/team-support-page').then(
+            (m) => m.TeamSupportPage,
+          ),
+      },
+      {
+        path: 'store',
+        loadComponent: () =>
+          import('./components/store-details-page/store-details-page').then(
+            (m) => m.StoreDetailsPage,
+          ),
+      },
+    ],
+  },
+];
+
+export const SELLER_REGISTER_ROUTES: Routes = [
+  {
+    path: 'seller/register',
+    title: 'Sell on Aasmit | Aasmit',
+    loadComponent: () =>
+      import('./components/seller-register-page/seller-register-page').then(
+        (m) => m.SellerRegisterPage,
+      ),
+  },
+  { path: 'sell', redirectTo: '/seller/register' },
+];

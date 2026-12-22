@@ -8,6 +8,4 @@ export const SITE_CONFIG = {
   address: '[Registered office address]',
   jurisdictionCity: '[City]',
   supportEmail: 'support@example.com',
-  freeShippingAbove: 999,
-  returnWindowDays: 7,
 } as const;

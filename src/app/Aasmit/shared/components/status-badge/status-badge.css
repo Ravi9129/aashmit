@@ -1,0 +1,27 @@
+:host {
+  display: inline-block;
+}
+
+span {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.waiting {
+  background: var(--color-accent-soft);
+}
+
+.good {
+  background: #dcefe2;
+  color: #12532e;
+}
+
+.bad {
+  background: #fbe3e1;
+  color: #8c1d18;
+}

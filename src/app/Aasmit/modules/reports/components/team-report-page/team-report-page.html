@@ -1,0 +1,44 @@
+<app-console-page heading="Reports">
+  <div actions class="actions" role="group" aria-label="Period">
+    @for (range of ranges; track range) {
+      <button
+        type="button"
+        class="button button--small"
+        [class.button--outline]="days() !== range"
+        [attr.aria-pressed]="days() === range"
+        (click)="days.set(range)"
+      >
+        {{ range }} days
+      </button>
+    }
+  </div>
+  <dl>
+    <div>
+      <dt>Sales</dt>
+      <dd>₹{{ report().sales | number }}</dd>
+    </div>
+    <div>
+      <dt>Orders</dt>
+      <dd>{{ report().orders }}</dd>
+    </div>
+    <div>
+      <dt>Average order</dt>
+      <dd>₹{{ report().averageOrder | number }}</dd>
+    </div>
+    <div>
+      <dt>Cancelled</dt>
+      <dd>{{ report().cancelled }}</dd>
+    </div>
+    <div>
+      <dt>Returned</dt>
+      <dd>{{ report().returned }}</dd>
+    </div>
+  </dl>
+  <h2>Sales by day</h2>
+  <app-sales-chart [days]="report().days" />
+  <div class="lists">
+    <app-amount-list heading="Best products" unit="pieces" [items]="report().products" />
+    <app-amount-list heading="Categories" unit="pieces" [items]="report().categories" />
+    <app-amount-list heading="Payment" unit="orders" [items]="report().payments" />
+  </div>
+</app-console-page>

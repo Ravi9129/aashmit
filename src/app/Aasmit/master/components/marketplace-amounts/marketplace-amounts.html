@@ -1,0 +1,58 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()" (input)="isSaved.set(false)">
+  <div class="field-grid">
+    <app-form-field
+      label="Delivery charge (₹)"
+      type="number"
+      [control]="form.controls.shippingFee"
+    />
+    <app-form-field
+      label="Free delivery from (₹)"
+      type="number"
+      [control]="form.controls.freeShippingAbove"
+    />
+    <app-form-field
+      label="Smallest cash on delivery order (₹)"
+      type="number"
+      hint="0 means no limit"
+      [control]="form.controls.cashOnDeliveryMinimum"
+    />
+    <app-form-field
+      label="Highest cash on delivery order (₹)"
+      type="number"
+      hint="0 means no limit"
+      [control]="form.controls.cashOnDeliveryLimit"
+    />
+    <app-form-field
+      label="Cash on delivery charge (₹)"
+      type="number"
+      hint="Paid by the shopper"
+      [control]="form.controls.cashOnDeliveryFee"
+    />
+    <app-form-field
+      label="Days to return"
+      type="number"
+      [control]="form.controls.returnWindowDays"
+    />
+    <app-form-field
+      label="Days before a seller is paid"
+      type="number"
+      hint="Counted from delivery"
+      [control]="form.controls.payoutHoldDays"
+    />
+    <app-form-field
+      label="Seller fee for each order (₹)"
+      type="number"
+      hint="Besides commission"
+      [control]="form.controls.sellerOrderFee"
+    />
+    <app-form-field
+      label="Days to pay a vendor bill"
+      type="number"
+      [control]="form.controls.vendorPaymentDays"
+    />
+  </div>
+  <div class="actions">
+    <button type="submit" class="button">Save amounts</button>
+    <span role="status">{{ isSaved() ? 'Saved.' : '' }}</span>
+  </div>
+</form>

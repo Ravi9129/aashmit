@@ -1,0 +1,31 @@
+<app-console-page
+  heading="Brands"
+  description="You can list products only under brands that are approved for you."
+>
+  @for (request of requests(); track request.id) {
+    <app-brand-request-row [request]="request" />
+  } @empty {
+    <app-empty-state heading="No brands yet" />
+  }
+  <h2>Ask for a brand</h2>
+  <form class="stack" [formGroup]="form" (ngSubmit)="send()">
+    <div class="field-grid">
+      <app-form-field label="Brand name" [control]="form.controls.brandName" />
+      <app-form-field
+        label="Your connection"
+        type="select"
+        [options]="relationships"
+        [control]="form.controls.relationship"
+      />
+    </div>
+    <app-form-field
+      label="Proof"
+      hint="Trademark number, authorisation letter or invoice number"
+      [control]="form.controls.proof"
+    />
+    @if (problem(); as text) {
+      <p class="problem" role="alert">{{ text }}</p>
+    }
+    <div><button type="submit" class="button">Send request</button></div>
+  </form>
+</app-console-page>

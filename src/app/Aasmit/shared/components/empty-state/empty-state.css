@@ -1,0 +1,15 @@
+:host {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding-block: 20px;
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+p {
+  max-width: 56ch;
+  color: var(--color-text-muted);
+}

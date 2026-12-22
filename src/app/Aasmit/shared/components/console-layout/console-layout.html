@@ -1,0 +1,25 @@
+<header>
+  <app-brand-logo style="--logo-height: 24px" />
+  <strong>{{ area() }}</strong>
+  <span class="account">{{ accountName() }}</span>
+  <button type="button" class="text-button" (click)="signedOut.emit()">Sign out</button>
+</header>
+<div class="body">
+  <nav [attr.aria-label]="area()">
+    <ul>
+      @for (link of links(); track link.path) {
+        <li>
+          <a
+            [routerLink]="link.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: $first }"
+          >
+            <app-icon [name]="link.icon" />{{ link.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+  <main><ng-content /></main>
+</div>

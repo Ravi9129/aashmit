@@ -1,0 +1,60 @@
+<app-console-page heading="Sellers" description="Your own Aasmit store is always approved.">
+  @for (seller of sellers(); track seller.id) {
+    <div class="row">
+      <div class="details">
+        <strong>{{ seller.storeName }}</strong>
+        <span>{{ seller.contactName }}, {{ seller.phone }}, {{ seller.email }}</span>
+        <span class="muted">{{ seller.pickupAddress }}</span>
+        <span class="muted"
+          >Sells {{ seller.departments.join(' and ') }}. GSTIN {{ seller.gstin || 'not given' }}.
+          Applied {{ seller.appliedOn | date: 'd MMM y' }}</span
+        >
+        @if (seller.statusReason; as reason) {
+          <span class="problem">{{ reason }}</span>
+        }
+      </div>
+      <app-status-badge [label]="labels[seller.status].label" [tone]="labels[seller.status].tone" />
+      <div class="actions">
+        @if (seller.status !== 'approved') {
+          <button type="button" class="button button--small" (click)="approve(seller.id)">
+            {{ seller.status === 'suspended' ? 'Allow again' : 'Approve' }}
+          </button>
+        }
+        @if (seller.status === 'in-review') {
+          <button
+            type="button"
+            class="text-button"
+            (click)="pending.set({ id: seller.id, status: 'rejected' })"
+          >
+            Do not approve
+          </button>
+        }
+        @if (seller.status === 'approved') {
+          <button
+            type="button"
+            class="text-button"
+            (click)="setCashOnDelivery(seller.id, !!seller.cashOnDeliveryBlocked)"
+          >
+            {{ seller.cashOnDeliveryBlocked ? 'Allow COD' : 'Stop COD' }}
+          </button>
+          <button
+            type="button"
+            class="text-button"
+            (click)="pending.set({ id: seller.id, status: 'suspended' })"
+          >
+            Stop selling
+          </button>
+        }
+      </div>
+    </div>
+  } @empty {
+    <app-empty-state heading="No other sellers yet" />
+  }
+  <app-reason-dialog
+    heading="Tell the seller why"
+    actionLabel="Send to seller"
+    [open]="!!pending()"
+    (confirmed)="confirm($event)"
+    (closed)="pending.set(null)"
+  />
+</app-console-page>

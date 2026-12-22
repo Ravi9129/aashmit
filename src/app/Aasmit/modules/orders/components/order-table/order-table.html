@@ -1,0 +1,38 @@
+@if (rows().length) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Date</th>
+          @if (showSeller()) {
+            <th scope="col">Seller</th>
+          }
+          <th scope="col">Deliver to</th>
+          <th scope="col">Pieces</th>
+          <th scope="col">Total</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.order.id) {
+          <tr>
+            <td>
+              <a [routerLink]="[basePath(), row.order.id]">{{ row.order.id }}</a>
+            </td>
+            <td>{{ row.placedOn | date: 'd MMM y' }}</td>
+            @if (showSeller()) {
+              <td>{{ row.sellerName }}</td>
+            }
+            <td>{{ row.order.address.city }} {{ row.order.address.pinCode }}</td>
+            <td>{{ row.pieces }}</td>
+            <td>₹{{ row.total | number }}</td>
+            <td><app-order-status [status]="row.order.status" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <app-empty-state heading="No orders here" text="New orders appear as soon as they are placed." />
+}

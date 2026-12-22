@@ -1,0 +1,41 @@
+<app-console-page heading="Products" description="Approve what sellers add, or hide a product.">
+  <label>
+    Status
+    <select #select (change)="status.set(select.value)">
+      <option value="">All</option>
+      @for (option of statuses; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </label>
+  @for (product of products(); track product.id) {
+    <app-listed-product-row [product]="product">
+      <span class="muted">{{ product.sellerName }}</span>
+      @if (product.status === 'in-review') {
+        <button type="button" class="button button--small" (click)="setStatus(product.id, 'live')">
+          Approve
+        </button>
+        <button type="button" class="text-button" (click)="rejectingId.set(product.id)">
+          Do not approve
+        </button>
+      } @else if (product.status === 'live') {
+        <button type="button" class="text-button" (click)="setStatus(product.id, 'hidden')">
+          Hide
+        </button>
+      } @else if (product.status === 'hidden') {
+        <button type="button" class="text-button" (click)="setStatus(product.id, 'live')">
+          Show again
+        </button>
+      }
+    </app-listed-product-row>
+  } @empty {
+    <app-empty-state heading="No products here" />
+  }
+  <app-reason-dialog
+    heading="What should the seller correct?"
+    actionLabel="Send to seller"
+    [open]="!!rejectingId()"
+    (confirmed)="reject($event)"
+    (closed)="rejectingId.set(null)"
+  />
+</app-console-page>

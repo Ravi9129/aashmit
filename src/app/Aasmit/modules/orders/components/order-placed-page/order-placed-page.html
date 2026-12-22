@@ -1,0 +1,31 @@
+<div class="container">
+  @if (orders().length) {
+    <app-icon name="check" />
+    <h1>Order placed</h1>
+    <p>
+      @if (isPaid()) {
+        ₹{{ total() | number }} is paid online. This was a test payment.
+      } @else {
+        Pay ₹{{ total() | number }} in cash or by UPI when it arrives.
+      }
+      @if (orders().length > 1) {
+        Your products come from {{ orders().length }} sellers, so they arrive separately.
+      }
+    </p>
+    <ul>
+      @for (order of orders(); track order.id) {
+        <li>
+          <a [routerLink]="['/orders', order.id]">{{ order.id }}</a>
+        </li>
+      }
+    </ul>
+    <div class="actions">
+      <a class="button" routerLink="/orders">Track your orders</a>
+      <a class="button button--outline" routerLink="/products">Keep shopping</a>
+    </div>
+  } @else {
+    <app-empty-state heading="Order not found">
+      <a class="button" routerLink="/orders">See your orders</a>
+    </app-empty-state>
+  }
+</div>

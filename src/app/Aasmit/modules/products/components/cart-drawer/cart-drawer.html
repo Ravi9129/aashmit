@@ -1,0 +1,44 @@
+<app-drawer [heading]="'Your bag (' + cart.count() + ')'" [open]="cart.isOpen()" (closed)="close()">
+  @if (cart.items().length) {
+    <ul>
+      @for (item of cart.items(); track item.product.id + item.variant.id) {
+        @let picture = pictureOf(item.product, item.variant.color);
+        <li>
+          <app-product-picture [artwork]="picture.artwork" [imageUrl]="picture.imageUrl" />
+          <div>
+            <a [routerLink]="['/products', item.product.id]" (click)="close()">{{
+              item.product.name
+            }}</a>
+            <p class="muted">{{ optionLabel(item.variant) }}</p>
+            <p>₹{{ item.product.price * item.quantity | number: '1.0-2' }}</p>
+            <app-quantity-picker
+              [quantity]="item.quantity"
+              [canAddMore]="cart.canAddMore(item)"
+              [name]="item.product.name"
+              (changed)="cart.setQuantity(item.product.id, item.variant.id, $event)"
+            />
+          </div>
+        </li>
+      }
+    </ul>
+    <div class="summary">
+      <p class="subtotal">
+        <span>Subtotal</span>
+        <strong>₹{{ cart.subtotal() | number: '1.0-2' }}</strong>
+      </p>
+      <p class="note">
+        @if (amountToFreeShipping()) {
+          Add ₹{{ amountToFreeShipping() | number: '1.0-2' }} more for free shipping.
+        } @else {
+          Your order has free shipping.
+        }
+      </p>
+      <a class="button" routerLink="/checkout" (click)="close()">Go to checkout</a>
+    </div>
+  } @else {
+    <div class="empty">
+      <p>Your bag is empty.</p>
+      <button type="button" class="button" (click)="close()">Keep shopping</button>
+    </div>
+  }
+</app-drawer>

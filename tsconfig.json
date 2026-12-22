@@ -16,7 +16,12 @@
     "paths": {
       "@shared/*": ["./src/app/Aasmit/shared/*"],
       "@modules/*": ["./src/app/Aasmit/modules/*"],
-      "@pages/*": ["./src/app/Aasmit/pages/*"]
+      "@pages/*": ["./src/app/Aasmit/pages/*"],
+      "@users/*": ["./src/app/Aasmit/users/*"],
+      "@seller/*": ["./src/app/Aasmit/seller/*"],
+      "@vendor/*": ["./src/app/Aasmit/vendor/*"],
+      "@logistic/*": ["./src/app/Aasmit/logistic/*"],
+      "@master/*": ["./src/app/Aasmit/master/*"]
     }
   },
   "angularCompilerOptions": {

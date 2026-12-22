@@ -1,0 +1,12 @@
+<h2>{{ heading() }}</h2>
+<ol>
+  @for (item of items().slice(0, 8); track item.name) {
+    <li>
+      <span>{{ item.name }}</span>
+      <span class="muted">{{ item.count }} {{ unit() }}</span>
+      <strong>₹{{ item.amount | number }}</strong>
+    </li>
+  } @empty {
+    <li class="muted">Nothing yet.</li>
+  }
+</ol>

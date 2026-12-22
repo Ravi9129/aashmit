@@ -1,0 +1,20 @@
+<app-console-page
+  heading="COD deposits"
+  description="Compare each deposit with your bank. A seller is paid for a cash order only after the money is received."
+>
+  <app-amount-row [amounts]="amounts()" />
+  <h2>Deposits</h2>
+  <app-cash-deposit-table [deposits]="deposits()" [mayDecide]="true" />
+  @if (inHand().length) {
+    <h2>Still with couriers</h2>
+    <ul>
+      @for (item of inHand(); track item.courierName) {
+        <li>
+          <strong>{{ item.courierName }}</strong>: ₹{{ item.amount | number }} from
+          {{ item.orderIds.length }}
+          {{ item.orderIds.length === 1 ? 'order' : 'orders' }}
+        </li>
+      }
+    </ul>
+  }
+</app-console-page>

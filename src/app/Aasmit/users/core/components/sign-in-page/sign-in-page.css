@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.container {
+  display: grid;
+  align-items: start;
+  gap: 32px;
+  padding-block: 24px 48px;
+}
+
+@media (min-width: 900px) {
+  .container {
+    grid-template-columns: 420px minmax(0, 1fr);
+    gap: 64px;
+  }
+}

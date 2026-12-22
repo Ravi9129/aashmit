@@ -1,0 +1,52 @@
+:host {
+  display: block;
+}
+
+.reading {
+  min-height: 24px;
+  color: var(--color-text-muted);
+}
+
+.reading strong {
+  color: var(--color-ink);
+}
+
+.plot {
+  display: flex;
+  height: 160px;
+  margin-top: 8px;
+  border-bottom: 1px solid var(--color-line-strong);
+}
+
+.slot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  padding-inline: 1px;
+}
+
+.column {
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-brand);
+}
+
+.slot.active {
+  background: var(--color-surface-muted);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--color-text-muted);
+}
+
+summary {
+  width: fit-content;
+  padding-block: 8px;
+  color: var(--color-brand);
+  font-weight: 600;
+  cursor: pointer;
+}

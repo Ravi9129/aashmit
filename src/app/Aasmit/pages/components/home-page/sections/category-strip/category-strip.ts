@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductArtwork } from '@modules/dashboard/components/product-artwork/product-artwork';
+import { ProductArtwork } from '@modules/products/components/product-artwork/product-artwork';
 import { Category } from '@shared/models/product.model';
 
 /** One row of small category pictures at the top of the home page. */

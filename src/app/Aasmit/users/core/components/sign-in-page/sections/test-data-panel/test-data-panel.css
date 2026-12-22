@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+h2 {
+  font-size: var(--text-section);
+}
+
+.actions {
+  margin-top: 12px;
+}

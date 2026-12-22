@@ -1,0 +1,10 @@
+<label>
+  Status
+  <select #select (change)="status.set(select.value)">
+    <option value="">All ({{ orders().length }})</option>
+    @for (option of statuses; track option.value) {
+      <option [value]="option.value">{{ option.label }}</option>
+    }
+  </select>
+</label>
+<app-order-table [orders]="visibleOrders()" [basePath]="basePath()" [showSeller]="showSeller()" />

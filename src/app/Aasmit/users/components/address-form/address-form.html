@@ -1,0 +1,32 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field label="Full name" autocomplete="name" [control]="form.controls.fullName" />
+    <app-form-field
+      label="Mobile number"
+      type="tel"
+      autocomplete="tel-national"
+      hint="10 digits"
+      [control]="form.controls.phone"
+    />
+    <app-form-field
+      label="House and street"
+      autocomplete="address-line1"
+      [control]="form.controls.line1"
+    />
+    <app-form-field
+      label="Area or landmark (optional)"
+      autocomplete="address-line2"
+      [control]="form.controls.line2"
+    />
+    <app-form-field label="City" autocomplete="address-level2" [control]="form.controls.city" />
+    <app-form-field label="State" autocomplete="address-level1" [control]="form.controls.state" />
+    <app-form-field
+      label="PIN code"
+      type="tel"
+      autocomplete="postal-code"
+      hint="6 digits"
+      [control]="form.controls.pinCode"
+    />
+  </div>
+  <div><button type="submit" class="button">Save address</button></div>
+</form>

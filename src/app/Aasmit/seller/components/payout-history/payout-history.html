@@ -1,0 +1,38 @@
+@if (payouts().length) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Number</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Orders</th>
+          <th scope="col">Asked on</th>
+          <th scope="col">Bank reference</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of payouts(); track item.id) {
+          <tr>
+            <td>{{ item.id }}</td>
+            <td>₹{{ item.amount | number }}</td>
+            <td>{{ item.orderIds.length }}</td>
+            <td>{{ item.requestedOn | date: 'd MMM y' }}</td>
+            <td>{{ item.reference ?? '' }}</td>
+            <td>
+              <app-status-badge
+                [label]="labels[item.status].label"
+                [tone]="labels[item.status].tone"
+              />
+              @if (item.statusReason; as reason) {
+                <br /><span class="muted">{{ reason }}</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <p class="muted">No payment requests yet.</p>
+}

@@ -1,0 +1,49 @@
+:host {
+  display: block;
+}
+
+li {
+  position: relative;
+  display: grid;
+  min-height: 52px;
+  padding: 0 0 12px 30px;
+  color: var(--color-text-muted);
+  font-size: 0.9375em;
+}
+
+li::before {
+  position: absolute;
+  top: 5px;
+  left: 2px;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-line-strong);
+  border-radius: 50%;
+  background: var(--color-surface);
+  content: '';
+}
+
+li:not(:last-child)::after {
+  position: absolute;
+  top: 12px;
+  bottom: -6px;
+  left: 8px;
+  width: 2px;
+  background: var(--color-line);
+  content: '';
+}
+
+.done {
+  color: var(--color-ink);
+}
+
+.done::before {
+  border-color: var(--color-saving);
+  background: var(--color-saving);
+}
+
+.cancelled::before {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+}

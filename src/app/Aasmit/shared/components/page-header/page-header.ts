@@ -1,11 +1,11 @@
 import { Component, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { NavLink } from '@shared/models/navigation.model';
+import { Breadcrumb } from '../breadcrumb/breadcrumb';
 
 /** Top of every page except the home page. Extra content, such as buttons, goes inside the tag. */
 @Component({
   selector: 'app-page-header',
-  imports: [RouterLink],
+  imports: [Breadcrumb],
   templateUrl: './page-header.html',
   styleUrl: './page-header.css',
 })

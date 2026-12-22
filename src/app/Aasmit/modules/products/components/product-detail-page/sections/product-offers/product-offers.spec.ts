@@ -1,0 +1,12 @@
+import { render } from '@shared/testing/render';
+import { SAMPLE_PRODUCTS } from '../../../../testing/sample-catalog';
+import { ProductOffers } from './product-offers';
+
+describe('ProductOffers', () => {
+  it('lists only coupons for the department', async () => {
+    localStorage.clear();
+    const { element } = await render(ProductOffers, { product: SAMPLE_PRODUCTS[0] });
+    expect(element.textContent).toContain('AASMIT10');
+    expect(element.textContent).not.toContain('SHINE150');
+  });
+});

@@ -1,0 +1,44 @@
+<app-console-page heading="Stock" description="Changes are saved as soon as you leave the field.">
+  <app-toggle-field
+    label="Only low stock"
+    [hint]="lowStock + ' or fewer left'"
+    [checked]="onlyLow()"
+    (changed)="onlyLow.set($event)"
+  />
+  @if (rows().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Colour and size</th>
+            <th scope="col">Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.product.id + row.variant.id) {
+            <tr>
+              <td>{{ row.product.name }}</td>
+              <td>{{ optionLabel(row.variant) }}</td>
+              <td>
+                <input
+                  #stock
+                  type="number"
+                  min="0"
+                  [class.low]="row.variant.stock <= lowStock"
+                  [attr.aria-label]="
+                    'Stock of ' + row.product.name + ', ' + optionLabel(row.variant)
+                  "
+                  [value]="row.variant.stock"
+                  (change)="setStock(row.product.id, row.variant.id, stock.value)"
+                />
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="Nothing here" text="No option is low on stock." />
+  }
+</app-console-page>

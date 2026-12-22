@@ -1,0 +1,22 @@
+<section aria-labelledby="refund-heading">
+  <h2 id="refund-heading">Refunds</h2>
+  <ul>
+    @for (item of refunds(); track item.orderId) {
+      <li>
+        <div>
+          <strong>₹{{ item.amount | number }}</strong>
+          <p>{{ item.reason }}, order {{ item.orderId }}</p>
+          <p class="muted">
+            {{ item.destination || 'Add your UPI ID below, so we can send the money.' }}
+            @if (item.payment; as payment) {
+              , reference {{ payment.reference }}, {{ payment.paidOn | date: 'd MMM y' }}
+            }
+          </p>
+        </div>
+        <app-status-badge [label]="labels[item.state].label" [tone]="labels[item.state].tone" />
+      </li>
+    } @empty {
+      <li class="muted">No refunds.</li>
+    }
+  </ul>
+</section>

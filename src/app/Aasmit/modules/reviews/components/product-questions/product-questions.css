@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: 1.75rem;
+}
+
+.item {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+form {
+  max-width: 560px;
+  gap: 12px;
+}

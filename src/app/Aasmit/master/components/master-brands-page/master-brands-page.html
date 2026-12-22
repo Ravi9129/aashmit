@@ -1,0 +1,36 @@
+<app-console-page heading="Brands">
+  <h2>Requests from sellers</h2>
+  @for (item of requests(); track item.request.id) {
+    <app-brand-request-row [request]="item.request" [sellerName]="item.sellerName">
+      @if (item.request.status !== 'approved') {
+        <button type="button" class="button button--small" (click)="approve(item.request.id)">
+          Approve
+        </button>
+      }
+      @if (item.request.status !== 'rejected') {
+        <button type="button" class="text-button" (click)="rejectingId.set(item.request.id)">
+          {{ item.request.status === 'approved' ? 'Take back' : 'Do not approve' }}
+        </button>
+      }
+    </app-brand-request-row>
+  } @empty {
+    <app-empty-state heading="No requests" />
+  }
+  <h2>Brands in the store</h2>
+  <p class="muted">Aasmit is always on. Switching off a brand hides all its products.</p>
+  @for (item of otherBrands(); track item.id) {
+    <app-toggle-field
+      [label]="item.name"
+      [hint]="item.description"
+      [checked]="item.isActive"
+      (changed)="setActive(item.id, $event)"
+    />
+  }
+  <app-reason-dialog
+    heading="Tell the seller why"
+    actionLabel="Send to seller"
+    [open]="!!rejectingId()"
+    (confirmed)="reject($event)"
+    (closed)="rejectingId.set(null)"
+  />
+</app-console-page>

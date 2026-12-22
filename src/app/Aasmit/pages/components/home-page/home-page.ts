@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { PageContentService } from '@pages/services/page-content.service';
-import { ProductCarousel } from '@modules/dashboard/components/product-carousel/product-carousel';
+import { ProductCarousel } from '@modules/products/components/product-carousel/product-carousel';
 import { TrustStrip } from './sections/trust-strip/trust-strip';
-import { CatalogService } from '@modules/dashboard/services/catalog.service';
+import { CatalogService } from '@modules/products/services/catalog.service';
 import { CategoryStrip } from './sections/category-strip/category-strip';
 import { CustomerReviews } from './sections/customer-reviews/customer-reviews';
 import { ExploreProducts } from './sections/explore-products/explore-products';

@@ -1,0 +1,20 @@
+<app-console-page heading="Your seller application">
+  <div class="stack">
+    <p><app-status-badge [label]="status().label" [tone]="status().tone" /></p>
+    @if (seller().statusReason; as reason) {
+      <p><strong>Message from the Aasmit team:</strong> {{ reason }}</p>
+    }
+    @switch (seller().status) {
+      @case ('in-review') {
+        <p>The Aasmit team is checking your details. The seller pages open after approval.</p>
+      }
+      @case ('rejected') {
+        <p>Correct the details below and send them again.</p>
+        <app-seller-form [seller]="seller()" actionLabel="Send again" (saved)="resend($event)" />
+      }
+      @case ('suspended') {
+        <p>Your products are hidden from shoppers. Contact the Aasmit team to continue.</p>
+      }
+    }
+  </div>
+</app-console-page>

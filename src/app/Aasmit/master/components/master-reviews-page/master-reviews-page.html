@@ -1,0 +1,36 @@
+<app-console-page
+  heading="Reviews"
+  description="Hide only what breaks the rules, not a review because it is bad."
+>
+  <h2>Reviews</h2>
+  @for (item of reviews(); track item.id) {
+    <div class="row" [class.hidden]="item.isHidden">
+      <div>
+        <strong>{{ productName(item.productId) }}</strong>
+        <app-star-rating [rating]="item.rating" />
+        <p>{{ item.title }}. {{ item.text }}</p>
+        <p class="muted">{{ item.author }}, {{ item.createdOn | date: 'd MMM y' }}</p>
+      </div>
+      <button type="button" class="text-button" (click)="hideReview(item.id, !item.isHidden)">
+        {{ item.isHidden ? 'Show again' : 'Hide' }}
+      </button>
+    </div>
+  } @empty {
+    <app-empty-state heading="No reviews yet" />
+  }
+  <h2>Questions</h2>
+  @for (item of questions(); track item.id) {
+    <div class="row" [class.hidden]="item.isHidden">
+      <div>
+        <strong>{{ productName(item.productId) }}</strong>
+        <p>{{ item.question }}</p>
+        <p class="muted">{{ item.answer ?? 'Not answered yet' }}</p>
+      </div>
+      <button type="button" class="text-button" (click)="hideQuestion(item.id, !item.isHidden)">
+        {{ item.isHidden ? 'Show again' : 'Hide' }}
+      </button>
+    </div>
+  } @empty {
+    <app-empty-state heading="No questions yet" />
+  }
+</app-console-page>

@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+.container {
+  padding-block: 24px 48px;
+}
+
+.notice {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  background: var(--color-accent-soft);
+}
+
+app-otp-form {
+  max-width: 420px;
+}

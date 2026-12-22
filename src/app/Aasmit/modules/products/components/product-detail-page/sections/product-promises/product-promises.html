@@ -1,0 +1,24 @@
+<ul>
+  <li>
+    <app-icon name="truck" />
+    <span
+      >Free delivery above ₹{{ settings().freeShippingAbove | number }}, otherwise ₹{{
+        settings().shippingFee | number
+      }}</span
+    >
+  </li>
+  <li>
+    <app-icon name="returns" />
+    <span>Return within {{ settings().returnWindowDays }} days of delivery</span>
+  </li>
+  @if (hasCashOnDelivery()) {
+    <li>
+      <app-icon name="cash" />
+      <span>Cash on delivery</span>
+    </li>
+  }
+  <li>
+    <app-icon name="store" />
+    <span>Sold by {{ sellerName() }}</span>
+  </li>
+</ul>

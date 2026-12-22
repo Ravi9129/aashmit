@@ -1,0 +1,20 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="signIn()">
+  <app-form-field
+    label="Email"
+    type="email"
+    autocomplete="username"
+    [control]="form.controls.email"
+  />
+  <app-form-field
+    label="Password"
+    type="password"
+    autocomplete="current-password"
+    [control]="form.controls.password"
+  />
+  @if (isWrong()) {
+    <p class="problem" role="alert">The email or password is wrong for this sign-in.</p>
+  }
+  <button type="submit" class="button">Sign in</button>
+  <p><a [routerLink]="forgotPath()">Forgot your password?</a></p>
+</form>
+<app-test-user-list [users]="users()" (chosen)="choose($event)" />

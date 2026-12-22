@@ -1,0 +1,26 @@
+<app-console-page
+  heading="Vendor bills"
+  description="Compare the bill with the stock you received, approve it, pay it from your bank, then save the bank reference."
+>
+  <app-vendor-bill-table [bills]="bills()" [mayDecide]="true" />
+  <h2>Bank accounts</h2>
+  <ul>
+    @for (item of accounts(); track item.vendor.id) {
+      <li>
+        <strong>{{ item.vendor.name }}</strong>
+        @if (item.account; as account) {
+          <span>{{ account.holderName }}, {{ account.accountNumber }}, {{ account.ifsc }}</span>
+          @if (account.isVerified) {
+            <app-status-badge label="Checked" tone="good" />
+          } @else {
+            <button type="button" class="button button--small" (click)="verify(item.vendor.id)">
+              Mark as checked
+            </button>
+          }
+        } @else {
+          <span class="muted">Not added yet</span>
+        }
+      </li>
+    }
+  </ul>
+</app-console-page>

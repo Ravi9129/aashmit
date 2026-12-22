@@ -1,0 +1,24 @@
+import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { BrandService } from '@modules/brands/services/brand.service';
+import { StarRating } from '@modules/reviews/components/star-rating/star-rating';
+import { ReviewService } from '@modules/reviews/services/review.service';
+import { Product } from '@shared/models/product.model';
+import { ProductPrice } from '../../../product-price/product-price';
+
+/** Brand, title, rating and price. */
+
+@Component({
+  selector: 'app-product-heading',
+  imports: [ProductPrice, RouterLink, StarRating],
+  templateUrl: './product-heading.html',
+  styleUrl: './product-heading.css',
+})
+export class ProductHeading {
+  private readonly brandService = inject(BrandService);
+  private readonly review = inject(ReviewService);
+
+  readonly product = input.required<Product>();
+  protected readonly brand = computed(() => this.brandService.brandById(this.product().brandId));
+  protected readonly rating = computed(() => this.review.summary(this.product().id));
+}

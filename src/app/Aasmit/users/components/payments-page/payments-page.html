@@ -1,0 +1,6 @@
+<app-page-header heading="Payments and refunds" [parents]="parents" />
+<div class="container stack">
+  <app-payment-history [orders]="orders()" />
+  <app-refund-list [refunds]="refunds()" />
+  <app-refund-account-form [upiId]="upiId()" (saved)="saveUpiId($event)" />
+</div>

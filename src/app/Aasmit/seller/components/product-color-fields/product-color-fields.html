@@ -1,0 +1,16 @@
+<div class="field-grid">
+  <app-form-field label="Colour name" [control]="group().controls.name" />
+  <label>
+    Colour
+    <input type="color" [formControl]="group().controls.color" />
+  </label>
+  <app-form-field
+    label="Photo addresses"
+    type="textarea"
+    hint="One on each line. Uploading comes with the backend"
+    [control]="group().controls.photos"
+  />
+</div>
+@if (canRemove()) {
+  <button type="button" class="text-button" (click)="removed.emit()">Remove colour</button>
+}

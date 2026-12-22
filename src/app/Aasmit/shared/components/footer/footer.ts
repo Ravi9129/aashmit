@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SITE_GROUPS } from '@shared/data/navigation.data';
-import { SITE_CONFIG } from '@shared/data/site.config';
+import { SITE_GROUPS } from '../../data/navigation.data';
+import { SITE_CONFIG } from '../../data/site.config';
 
 @Component({
   selector: 'app-footer',

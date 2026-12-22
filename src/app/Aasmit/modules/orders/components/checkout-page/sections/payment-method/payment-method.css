@@ -1,0 +1,32 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 10px;
+  font-size: var(--text-section);
+}
+
+label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+}
+
+label > span,
+.muted {
+  display: grid;
+}
+
+.muted {
+  font-size: 0.9375em;
+}
+
+input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-brand);
+}

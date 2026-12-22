@@ -1,0 +1,55 @@
+@if (deposits().length) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Courier</th>
+          <th scope="col">Amount</th>
+          <th scope="col">Orders</th>
+          <th scope="col">Reference</th>
+          <th scope="col">Sent on</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of deposits(); track item.id) {
+          <tr>
+            <td>{{ item.courierName }}</td>
+            <td>₹{{ item.amount | number }}</td>
+            <td>{{ item.orderIds.join(', ') }}</td>
+            <td>{{ item.reference }}</td>
+            <td>{{ item.sentOn | date: 'd MMM y' }}</td>
+            <td>
+              <app-status-badge
+                [label]="labels[item.status].label"
+                [tone]="labels[item.status].tone"
+              />
+              @if (item.statusReason; as reason) {
+                <br /><span class="muted">{{ reason }}</span>
+              }
+              @if (mayDecide() && item.status === 'sent') {
+                <div class="actions">
+                  <button type="button" class="button button--small" (click)="confirm(item.id)">
+                    Money received
+                  </button>
+                  <button type="button" class="text-button" (click)="rejectingId.set(item.id)">
+                    Not received
+                  </button>
+                </div>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <app-empty-state heading="No deposits yet" />
+}
+<app-reason-dialog
+  heading="What is wrong with this deposit?"
+  actionLabel="Send back"
+  [open]="!!rejectingId()"
+  (confirmed)="reject($event)"
+  (closed)="rejectingId.set(null)"
+/>

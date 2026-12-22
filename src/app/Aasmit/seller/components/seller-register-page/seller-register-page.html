@@ -1,0 +1,43 @@
+<app-page-header
+  heading="Sell on Aasmit"
+  description="Register your store. Our team checks every application before a seller can start."
+/>
+<div class="container stack">
+  @switch (step()) {
+    @case ('details') {
+      @if (!settings().sellersAllowed) {
+        <p class="notice" role="note">
+          Aasmit sells only its own products right now. You can apply, and your products go live
+          when we open the store to sellers.
+        </p>
+      }
+      <p>Already registered? <a routerLink="/seller/sign-in">Seller sign in</a></p>
+      <app-seller-form
+        actionLabel="Send application"
+        [seller]="details()"
+        (saved)="sendCode($event)"
+      >
+        <app-password-fields [group]="passwords" />
+      </app-seller-form>
+      @if (isEmailTaken()) {
+        <p class="problem" role="alert">A seller with this email is already registered.</p>
+      }
+    }
+    @case ('code') {
+      <app-otp-form
+        [codeId]="codeId()"
+        [email]="details()?.email ?? ''"
+        (verified)="register()"
+        (emailChanged)="step.set('details')"
+      />
+    }
+    @case ('done') {
+      <app-account-confirmation
+        heading="Application sent"
+        text="Our team checks your store. You can follow the status in the seller area."
+        actionLabel="Open the seller area"
+        path="/seller"
+      />
+    }
+  }
+</div>

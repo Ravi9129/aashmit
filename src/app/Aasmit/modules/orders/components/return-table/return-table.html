@@ -1,0 +1,91 @@
+@if (requests().length) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Order</th>
+          <th scope="col">Products</th>
+          <th scope="col">Reason</th>
+          <th scope="col">Wants</th>
+          <th scope="col">Status</th>
+          <th scope="col">Next step</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (request of requests(); track request.id) {
+          <tr>
+            <td>
+              {{ request.orderId }}<br /><span class="muted">{{
+                request.requestedOn | date: 'd MMM y'
+              }}</span>
+            </td>
+            <td>
+              @for (line of request.lines; track line.productId + line.variantId) {
+                <div>{{ line.name }} ({{ optionLabel(line) }}) x {{ line.quantity }}</div>
+              }
+            </td>
+            <td>
+              {{ request.reason }}
+              @if (request.note) {
+                <br /><span class="muted">{{ request.note }}</span>
+              }
+            </td>
+            <td>
+              @if (request.resolution === 'refund') {
+                Refund ₹{{ request.refundAmount | number }}
+              } @else {
+                Replacement
+              }
+            </td>
+            <td><app-return-status [status]="request.status" /></td>
+            <td>
+              <div class="actions">
+                @if (can(request, 'approved')) {
+                  <button
+                    type="button"
+                    class="button button--small"
+                    (click)="move(request.id, 'approved')"
+                  >
+                    Accept
+                  </button>
+                }
+                @if (can(request, 'rejected')) {
+                  <button type="button" class="text-button" (click)="rejectingId.set(request.id)">
+                    Do not accept
+                  </button>
+                }
+                @if (can(request, 'picked-up')) {
+                  <button
+                    type="button"
+                    class="button button--small"
+                    (click)="move(request.id, 'picked-up')"
+                  >
+                    Mark as picked up
+                  </button>
+                }
+                @if (can(request, 'completed')) {
+                  <button
+                    type="button"
+                    class="button button--small"
+                    (click)="move(request.id, 'completed')"
+                  >
+                    {{ request.resolution === 'refund' ? 'Refund paid' : 'Replacement sent' }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <app-empty-state heading="No returns here" />
+}
+<app-reason-dialog
+  heading="Why is this return not accepted?"
+  actionLabel="Send"
+  [open]="!!rejectingId()"
+  (confirmed)="reject($event)"
+  (closed)="rejectingId.set(null)"
+/>

@@ -1,0 +1,23 @@
+<app-console-page heading="Couriers">
+  @for (item of couriers(); track item.id) {
+    <app-toggle-field
+      [label]="item.name"
+      [hint]="item.phone ? 'Phone ' + item.phone : ''"
+      [checked]="item.isActive"
+      (changed)="setActive(item.id, $event)"
+    />
+  }
+  <h2>Add a courier</h2>
+  <form class="stack" [formGroup]="form" (ngSubmit)="add()">
+    <div class="field-grid">
+      <app-form-field label="Courier name" [control]="form.controls.name" />
+      <app-form-field
+        label="Phone (optional)"
+        type="tel"
+        hint="10 digits"
+        [control]="form.controls.phone"
+      />
+    </div>
+    <div><button type="submit" class="button">Add courier</button></div>
+  </form>
+</app-console-page>

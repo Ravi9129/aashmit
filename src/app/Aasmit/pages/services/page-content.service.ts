@@ -1,6 +1,6 @@
-import { Injectable, signal } from '@angular/core';
-import { SAMPLE_ACCOUNT } from '../data/account.data';
-import { FAQ_TOPICS } from '../data/faq.data';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { faqTopics } from '../data/faq.data';
 import {
   FULL_LOOK,
   HERO_SLIDES,
@@ -10,19 +10,20 @@ import {
   SHOP_PANELS,
 } from '../data/home.data';
 import { PRIVACY_POLICY } from '../data/privacy-policy.data';
-import { TERMS_CONDITIONS } from '../data/terms-conditions.data';
+import { termsConditions } from '../data/terms-conditions.data';
 
 /** Text and pictures for the pages. Load these signals from the API when it is ready. */
 @Injectable({ providedIn: 'root' })
 export class PageContentService {
+  private readonly settings = inject(MarketplaceSettingsService).settings;
+
   readonly heroSlides = signal(HERO_SLIDES).asReadonly();
   readonly offers = signal(OFFERS).asReadonly();
   readonly shopPanels = signal(SHOP_PANELS).asReadonly();
   readonly moods = signal(MOODS).asReadonly();
   readonly fullLook = signal(FULL_LOOK).asReadonly();
   readonly reviews = signal(SAMPLE_REVIEWS).asReadonly();
-  readonly faqTopics = signal(FAQ_TOPICS).asReadonly();
+  readonly faqTopics = computed(() => faqTopics(this.settings()));
   readonly privacyPolicy = signal(PRIVACY_POLICY).asReadonly();
-  readonly termsConditions = signal(TERMS_CONDITIONS).asReadonly();
-  readonly account = signal(SAMPLE_ACCOUNT).asReadonly();
+  readonly termsConditions = computed(() => termsConditions(this.settings()));
 }

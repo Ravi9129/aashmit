@@ -1,17 +1,10 @@
-.button {
-  margin-top: 24px;
+.actions {
+  margin-top: 14px;
 }
 
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 56px;
-  padding-block: 28px;
-}
-
-@media (min-width: 768px) {
-  .layout {
-    gap: 88px;
-    padding-block: 48px;
-  }
+  gap: 36px;
+  padding-block: 24px 48px;
 }

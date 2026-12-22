@@ -1,0 +1,38 @@
+<app-console-page
+  heading="Commission"
+  description="The part of a sale that Aasmit keeps. Changes apply to new orders only."
+>
+  <label>
+    Default for every category
+    <span
+      ><input
+        #standard
+        type="number"
+        min="0"
+        max="100"
+        [value]="settings().defaultCommissionPercent"
+        (change)="setDefault(standard.value)"
+      />
+      %</span
+    >
+  </label>
+  <h2>Different for a category</h2>
+  <p class="muted">Leave empty to use the default.</p>
+  @for (category of categories(); track category.slug) {
+    <label>
+      {{ category.label }}
+      <span
+        ><input
+          #own
+          type="number"
+          min="0"
+          max="100"
+          [placeholder]="settings().defaultCommissionPercent"
+          [value]="settings().categoryCommissions[category.slug] ?? ''"
+          (change)="setCategory(category.slug, own.value)"
+        />
+        %</span
+      >
+    </label>
+  }
+</app-console-page>

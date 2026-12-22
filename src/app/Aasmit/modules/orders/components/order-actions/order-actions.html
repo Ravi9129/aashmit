@@ -1,0 +1,32 @@
+@if (next(); as status) {
+  @if (status === 'shipped') {
+    <div class="field-grid">
+      <app-form-field
+        label="Courier"
+        type="select"
+        [options]="courierOptions()"
+        [control]="shipping.controls.courierName"
+      />
+      <app-form-field label="Tracking number" [control]="shipping.controls.trackingNumber" />
+    </div>
+  }
+  @if (status === 'delivered' && amountToCollect(); as amount) {
+    <app-form-field
+      type="select"
+      [label]="'Collect ₹' + (amount | number) + ' first. Paid by'"
+      [options]="collectOptions"
+      [control]="collectedAs"
+    />
+  }
+  <button type="button" class="button" (click)="advance(status)">{{ labels[status] }}</button>
+}
+@if (canCancel()) {
+  <button type="button" class="text-button" (click)="isCancelling.set(true)">Cancel order</button>
+}
+<app-reason-dialog
+  heading="Cancel this order"
+  actionLabel="Cancel order"
+  [open]="isCancelling()"
+  (confirmed)="cancel($event)"
+  (closed)="isCancelling.set(false)"
+/>

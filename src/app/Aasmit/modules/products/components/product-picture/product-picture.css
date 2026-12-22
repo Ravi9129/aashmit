@@ -1,0 +1,22 @@
+:host {
+  display: block;
+}
+
+.product-stage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+app-product-artwork {
+  width: 72%;
+}
+
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

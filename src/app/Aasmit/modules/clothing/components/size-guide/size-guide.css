@@ -1,0 +1,12 @@
+:host {
+  display: block;
+  margin-top: 6px;
+}
+
+summary {
+  width: fit-content;
+  padding-block: 8px;
+  color: var(--color-brand);
+  font-weight: 600;
+  cursor: pointer;
+}

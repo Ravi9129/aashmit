@@ -1,0 +1,35 @@
+<section aria-labelledby="payment-heading">
+  <h2 id="payment-heading">Pay with</h2>
+  <label>
+    <input
+      type="radio"
+      name="payment"
+      [checked]="method() === 'cash-on-delivery'"
+      [disabled]="cashProblem()"
+      (change)="chosen.emit('cash-on-delivery')"
+    />
+    <span>
+      Cash on delivery
+      @if (cashProblem(); as problem) {
+        <span class="muted">{{ problem }}</span>
+      } @else if (settings().cashOnDeliveryFee; as fee) {
+        <span class="muted">₹{{ fee | number }} extra for cash handling</span>
+      }
+    </span>
+  </label>
+  <label>
+    <input
+      type="radio"
+      name="payment"
+      [checked]="method() === 'online'"
+      [disabled]="!settings().onlinePayment"
+      (change)="chosen.emit('online')"
+    />
+    <span>
+      UPI, card or net banking
+      <span class="muted">{{
+        settings().onlinePayment ? 'Test mode, no real money is taken' : 'Not available now'
+      }}</span>
+    </span>
+  </label>
+</section>

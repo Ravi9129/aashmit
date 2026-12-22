@@ -1,7 +1,7 @@
 <app-product-listing
   heading="Jewellery"
   description="Artificial necklaces, earrings, rings and bangles."
-  [products]="jewellery.products()"
+  [products]="catalog.productsByDepartment('jewellery')"
   [categories]="jewellery.categories()"
   [categorySlug]="category()"
   [sort]="sort()"

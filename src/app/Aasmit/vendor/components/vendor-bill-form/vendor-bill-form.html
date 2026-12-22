@@ -1,0 +1,20 @@
+@if (orders().length) {
+  <form class="stack" [formGroup]="form" (ngSubmit)="send()">
+    <div class="field-grid">
+      <app-form-field
+        label="Purchase order"
+        type="select"
+        [options]="options()"
+        [control]="form.controls.purchaseOrderId"
+      />
+      <app-form-field label="Your invoice number" [control]="form.controls.invoiceNumber" />
+      <app-form-field label="GST amount (₹)" type="number" [control]="form.controls.tax" />
+    </div>
+    @if (problem(); as text) {
+      <p class="problem" role="alert">{{ text }}</p>
+    }
+    <div><button type="submit" class="button">Send bill</button></div>
+  </form>
+} @else {
+  <p class="muted">You can send a bill after Aasmit has received the stock.</p>
+}

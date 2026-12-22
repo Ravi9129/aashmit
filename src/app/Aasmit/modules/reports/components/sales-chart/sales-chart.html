@@ -1,0 +1,45 @@
+<p class="reading" aria-hidden="true">
+  @if (active(); as item) {
+    <strong>₹{{ item.amount | number }}</strong> {{ item.day | date: 'EEE, d MMM' }},
+    {{ item.orders }} {{ item.orders === 1 ? 'order' : 'orders' }}
+  } @else {
+    Best day <strong>₹{{ highest() | number }}</strong>
+  }
+</p>
+<div class="plot" aria-hidden="true" (pointerleave)="active.set(null)">
+  @for (item of days(); track item.day) {
+    <div
+      class="slot"
+      [class.active]="active()?.day === item.day"
+      (pointerenter)="active.set(item)"
+      (click)="active.set(item)"
+    >
+      <div class="column" [style.height.%]="height(item.amount)"></div>
+    </div>
+  }
+</div>
+<p class="ends" aria-hidden="true">
+  <span>{{ days()[0]?.day | date: 'd MMM' }}</span>
+  <span>{{ days().at(-1)?.day | date: 'd MMM' }}</span>
+</p>
+<details>
+  <summary>Show as a table</summary>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Day</th>
+        <th scope="col">Orders</th>
+        <th scope="col">Sales</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of days(); track item.day) {
+        <tr>
+          <td>{{ item.day | date: 'd MMM y' }}</td>
+          <td>{{ item.orders }}</td>
+          <td>₹{{ item.amount | number }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</details>

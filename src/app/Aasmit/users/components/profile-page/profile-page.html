@@ -1,0 +1,22 @@
+<app-page-header heading="Your details" [parents]="[{ label: 'My account', path: '/dashboard' }]" />
+<form class="container stack" [formGroup]="form" (ngSubmit)="save()" (input)="isSaved.set(false)">
+  <app-form-field label="Full name" autocomplete="name" [control]="form.controls.fullName" />
+  <app-form-field
+    label="Mobile number"
+    type="tel"
+    autocomplete="tel-national"
+    hint="10 digits"
+    [control]="form.controls.phone"
+  />
+  <app-form-field
+    label="Email"
+    type="email"
+    autocomplete="email"
+    hint="For example name@example.com"
+    [control]="form.controls.email"
+  />
+  <div class="actions">
+    <button type="submit" class="button">Save details</button>
+    <span role="status">{{ isSaved() ? 'Saved.' : '' }}</span>
+  </div>
+</form>

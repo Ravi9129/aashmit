@@ -1,0 +1,21 @@
+@if (coupons().length) {
+  <h2>Offers</h2>
+  <ul>
+    @for (coupon of coupons(); track coupon.id) {
+      <li>
+        <app-icon name="tag" />
+        <span>
+          @if (coupon.kind === 'percent') {
+            {{ coupon.value }}% off
+          } @else {
+            ₹{{ coupon.value | number }} off
+          }
+          @if (coupon.minimumOrder) {
+            above ₹{{ coupon.minimumOrder | number }}
+          }
+          with code <strong>{{ coupon.id }}</strong>
+        </span>
+      </li>
+    }
+  </ul>
+}

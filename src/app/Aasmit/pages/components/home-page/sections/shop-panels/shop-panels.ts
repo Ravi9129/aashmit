@@ -1,8 +1,8 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductArtwork } from '@modules/dashboard/components/product-artwork/product-artwork';
-import { CatalogService } from '@modules/dashboard/services/catalog.service';
+import { ProductArtwork } from '@modules/products/components/product-artwork/product-artwork';
+import { CatalogService } from '@modules/products/services/catalog.service';
 import { ShopPanel } from '@pages/models/home-content.model';
 
 /** Cards with four products each, side by side. */

@@ -1,0 +1,17 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-block: 30px 8px;
+  font-size: var(--text-section);
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--color-line);
+}

@@ -1,0 +1,41 @@
+<app-page-header heading="Create your account" description="For shopping, orders and returns." />
+<div class="container">
+  @switch (step()) {
+    @case ('details') {
+      <form class="stack" [formGroup]="form" (ngSubmit)="sendCode()">
+        <app-form-field label="Your name" autocomplete="name" [control]="form.controls.name" />
+        <app-form-field
+          label="Email"
+          type="email"
+          autocomplete="email"
+          [control]="form.controls.email"
+        />
+        <app-password-fields [group]="form.controls.passwords" />
+        @if (isEmailTaken()) {
+          <p class="problem" role="alert">A shopper account with this email already exists.</p>
+        }
+        <button type="submit" class="button">Create account</button>
+        <p>Already have an account? <a routerLink="/sign-in">Sign in</a></p>
+        <p class="muted">
+          Want to sell here? <a routerLink="/seller/register">Register as a seller</a>
+        </p>
+      </form>
+    }
+    @case ('code') {
+      <app-otp-form
+        [codeId]="codeId()"
+        [email]="form.controls.email.value"
+        (verified)="signUp()"
+        (emailChanged)="step.set('details')"
+      />
+    }
+    @case ('done') {
+      <app-account-confirmation
+        heading="Your account is ready"
+        text="You are signed in."
+        actionLabel="Continue"
+        [path]="nextPath()"
+      />
+    }
+  }
+</div>

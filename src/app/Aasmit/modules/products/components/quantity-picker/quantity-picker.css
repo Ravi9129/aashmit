@@ -1,0 +1,15 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+}
+
+span {
+  min-width: 24px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}

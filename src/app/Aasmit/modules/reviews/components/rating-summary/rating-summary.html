@@ -1,0 +1,26 @@
+<p class="average">
+  <strong>{{ summary().average }}</strong>
+  <app-star-rating [rating]="summary().average" />
+  <span class="muted"
+    >{{ summary().count }} {{ summary().count === 1 ? 'review' : 'reviews' }}</span
+  >
+</p>
+<ul>
+  @for (item of summary().byStars; track item.stars) {
+    <li>
+      <button
+        type="button"
+        [attr.aria-pressed]="item.stars === selectedStars()"
+        [attr.aria-label]="item.stars + ' stars, ' + item.count + ' reviews'"
+        [disabled]="!item.count"
+        (click)="starsSelected.emit(item.stars === selectedStars() ? 0 : item.stars)"
+      >
+        <span>{{ item.stars }} ★</span>
+        <span class="bar"
+          ><span [style.width.%]="(item.count / summary().count) * 100"></span
+        ></span>
+        <span>{{ item.count }}</span>
+      </button>
+    </li>
+  }
+</ul>

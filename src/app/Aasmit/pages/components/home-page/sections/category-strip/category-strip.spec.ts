@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CATEGORIES } from '@modules/dashboard/testing/sample-catalog';
+import { CATEGORIES } from '@modules/products/testing/sample-catalog';
 import { CategoryStrip } from './category-strip';
 
 describe('CategoryStrip', () => {

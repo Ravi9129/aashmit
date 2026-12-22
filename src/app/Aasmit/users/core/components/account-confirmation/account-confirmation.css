@@ -1,0 +1,21 @@
+:host {
+  display: grid;
+  justify-items: start;
+  gap: 18px;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: var(--color-saving);
+  color: #fff;
+}
+
+h2 {
+  margin-bottom: 4px;
+  font-size: var(--text-title);
+}

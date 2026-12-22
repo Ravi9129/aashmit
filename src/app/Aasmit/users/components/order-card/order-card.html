@@ -1,0 +1,20 @@
+<article>
+  <app-product-picture
+    [artwork]="order().lines[0].artwork"
+    [imageUrl]="order().lines[0].imageUrl"
+  />
+  <div>
+    <app-order-status [status]="order().status" />
+    <h3>
+      <a [routerLink]="['/orders', order().id]">{{ order().lines[0].name }}</a>
+    </h3>
+    <p class="muted">
+      {{ optionLabel(order().lines[0]) }}
+      @if (order().lines.length > 1) {
+        and {{ order().lines.length - 1 }} more
+      }
+    </p>
+    <p class="muted">{{ order().id }}, {{ placedOn() | date: 'd MMM y' }}</p>
+  </div>
+  <strong>₹{{ total() | number }}</strong>
+</article>

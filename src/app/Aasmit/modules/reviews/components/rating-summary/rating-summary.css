@@ -1,0 +1,58 @@
+:host {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.average {
+  display: grid;
+  justify-items: start;
+}
+
+strong {
+  font-size: 2.75rem;
+  font-weight: 650;
+  line-height: 1.1;
+}
+
+button {
+  display: grid;
+  grid-template-columns: 34px 1fr 28px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 34px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 0.9375rem;
+  text-align: left;
+}
+
+button:hover:enabled,
+button[aria-pressed='true'] {
+  background: var(--color-surface-muted);
+}
+
+button[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+button:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--color-line);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  background: #c98a1b;
+}

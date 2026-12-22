@@ -1,0 +1,13 @@
+:host {
+  display: block;
+}
+
+.container {
+  padding-block: 24px 48px;
+}
+
+form,
+app-otp-form {
+  display: grid;
+  max-width: 420px;
+}

@@ -1,16 +1,6 @@
 <header>
   <div class="container">
-    <nav aria-label="Breadcrumb">
-      <ol>
-        <li><a routerLink="/">Home</a></li>
-        @for (parent of parents(); track parent.path) {
-          <li>
-            <a [routerLink]="parent.path">{{ parent.label }}</a>
-          </li>
-        }
-        <li aria-current="page">{{ heading() }}</li>
-      </ol>
-    </nav>
+    <app-breadcrumb [parents]="parents()" [current]="heading()" />
     <h1>{{ heading() }}</h1>
     @if (description(); as text) {
       <p>{{ text }}</p>

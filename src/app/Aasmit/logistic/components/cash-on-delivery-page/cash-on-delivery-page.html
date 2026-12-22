@@ -1,0 +1,24 @@
+<app-console-page
+  heading="Cash on delivery"
+  description="Deposit the cash in the Aasmit account, then save the slip number. Orders paid by UPI at the door are not counted here."
+>
+  <app-amount-row [amounts]="amounts()" />
+  <h2>Cash to deposit</h2>
+  @for (item of inHand(); track item.courierName) {
+    <div class="row">
+      <div>
+        <strong>{{ item.courierName }}: ₹{{ item.amount | number }}</strong>
+        <p class="muted">{{ item.orderIds.join(', ') }}</p>
+      </div>
+      <app-reference-form
+        label="Deposit slip number"
+        actionLabel="Save deposit"
+        (saved)="deposit(item.courierName, $event)"
+      />
+    </div>
+  } @empty {
+    <app-empty-state heading="No cash to deposit" />
+  }
+  <h2>Deposits</h2>
+  <app-cash-deposit-table [deposits]="deposits()" />
+</app-console-page>

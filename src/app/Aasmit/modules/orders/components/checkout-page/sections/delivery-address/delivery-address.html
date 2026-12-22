@@ -1,0 +1,21 @@
+<section aria-labelledby="delivery-heading">
+  <h2 id="delivery-heading">Deliver to</h2>
+  @for (address of addresses(); track address.id) {
+    <label>
+      <input
+        type="radio"
+        name="address"
+        [checked]="address.id === selectedId()"
+        (change)="chosen.emit(address)"
+      />
+      <app-address-card [address]="address" />
+    </label>
+  }
+  @if (isAdding() || !addresses().length) {
+    <app-address-form (saved)="save($event)" />
+  } @else {
+    <button type="button" class="text-button" (click)="isAdding.set(true)">
+      Use a new address
+    </button>
+  }
+</section>

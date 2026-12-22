@@ -1,0 +1,53 @@
+<section id="reviews" aria-labelledby="reviews-heading">
+  <h2 id="reviews-heading">Ratings and reviews</h2>
+  <div class="layout">
+    <div class="stack side">
+      @if (summary().count) {
+        <app-rating-summary
+          [summary]="summary()"
+          [selectedStars]="stars()"
+          (starsSelected)="stars.set($event)"
+        />
+      }
+      @if (canReview()) {
+        <button
+          type="button"
+          class="button button--outline"
+          [attr.aria-expanded]="isWriting()"
+          (click)="isWriting.set(!isWriting())"
+        >
+          {{ ownReview() ? 'Change your review' : 'Write a review' }}
+        </button>
+      } @else {
+        <p class="muted">You can write a review after this product is delivered to you.</p>
+      }
+    </div>
+    <div>
+      @if (isWriting()) {
+        <app-review-form [review]="ownReview()" (saved)="save($event)" />
+      }
+      @if (visibleReviews().length) {
+        <label class="sort">
+          Sort by
+          <select #select (change)="changeSort(select.value)">
+            @for (option of sorts; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+        @for (review of visibleReviews(); track review.id) {
+          <app-review-item
+            [review]="review"
+            [customerId]="customerId()"
+            (helpfulToggled)="toggleHelpful(review.id)"
+          />
+        }
+      } @else {
+        <app-empty-state
+          heading="No reviews yet"
+          text="Be the first to review it after delivery."
+        />
+      }
+    </div>
+  </div>
+</section>

@@ -1,0 +1,12 @@
+<div class="details">
+  <strong>{{ request().brandName }}</strong>
+  @if (sellerName(); as name) {
+    <span>{{ name }}</span>
+  }
+  <span class="muted">{{ relationship() }}. Proof: {{ request().proof }}</span>
+  @if (request().statusReason; as reason) {
+    <span class="problem">{{ reason }}</span>
+  }
+</div>
+<app-status-badge [label]="status().label" [tone]="status().tone" />
+<div class="actions"><ng-content /></div>

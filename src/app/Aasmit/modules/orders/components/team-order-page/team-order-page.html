@@ -1,0 +1,10 @@
+<app-console-page [heading]="'Order ' + orderId()">
+  <a actions [routerLink]="basePath()">All orders</a>
+  @if (order(); as item) {
+    <app-order-view [order]="item">
+      <app-order-actions [order]="item" [allowedSteps]="allowedSteps()" [mayCancel]="mayCancel()" />
+    </app-order-view>
+  } @else {
+    <app-empty-state heading="Order not found" />
+  }
+</app-console-page>

@@ -1,0 +1,15 @@
+<app-console-page heading="Overview">
+  <div class="tiles">
+    <app-stat-tile label="Orders to pack" [value]="newOrders().length" path="/seller/orders" />
+    <app-stat-tile label="Returns to answer" [value]="openReturns()" path="/seller/returns" />
+    <app-stat-tile label="Live products" [value]="liveCount()" path="/seller/products" />
+    <app-stat-tile label="Options low on stock" [value]="lowStockCount()" path="/seller/stock" />
+    <app-stat-tile
+      label="Ready to be paid"
+      [value]="'₹' + (ready() | number)"
+      path="/seller/payments"
+    />
+  </div>
+  <h2>Orders to pack</h2>
+  <app-order-table [orders]="newOrders()" basePath="/seller/orders" />
+</app-console-page>

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SAMPLE_PRODUCTS } from '@modules/dashboard/testing/sample-catalog';
+import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
 import { SavedProducts } from './saved-products';
 
 describe('SavedProducts', () => {

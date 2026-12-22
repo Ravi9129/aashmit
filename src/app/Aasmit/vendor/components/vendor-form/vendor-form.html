@@ -1,0 +1,20 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field label="Company name" [control]="form.controls.name" />
+    <app-form-field label="Contact person" [control]="form.controls.contactName" />
+    <app-form-field
+      label="Mobile number"
+      type="tel"
+      hint="10 digits"
+      [control]="form.controls.phone"
+    />
+    <app-form-field
+      label="Email"
+      type="email"
+      hint="For example name@example.com"
+      [control]="form.controls.email"
+    />
+  </div>
+  <app-form-field label="Address" type="textarea" [control]="form.controls.address" />
+  <div><button type="submit" class="button">Save vendor</button></div>
+</form>
