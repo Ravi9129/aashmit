@@ -132,14 +132,14 @@ export const SELLER_ROUTES: Routes = [
   },
 ];
 
+/** Shown at /seller/register with the store navbar and footer. */
 export const SELLER_REGISTER_ROUTES: Routes = [
   {
-    path: 'seller/register',
+    path: '',
     title: 'Sell on Aasmit | Aasmit',
     loadComponent: () =>
       import('./components/seller-register-page/seller-register-page').then(
         (m) => m.SellerRegisterPage,
       ),
   },
-  { path: 'sell', redirectTo: '/seller/register' },
 ];

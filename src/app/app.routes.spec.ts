@@ -1,0 +1,37 @@
+import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { TEST_USERS } from '@users/core/data/test-users.data';
+import { SessionService } from '@users/core/services/session.service';
+import { routes } from './app.routes';
+
+/** The page component that must open at each address. */
+const PAGES: Record<string, string> = {
+  '/': 'app-home-page app-product-card',
+  '/products': 'app-product-card',
+  '/clothing': 'app-product-card',
+  '/jewellery': 'app-product-card',
+  '/seller/register': 'app-store-layout app-seller-register-page',
+  '/sell': 'app-seller-register-page',
+  '/sign-in': 'app-sign-in-page',
+  '/seller/sign-in': 'app-seller-sign-in-page',
+  '/dashboard': 'app-dashboard-page',
+  '/seller': 'app-seller-dashboard-page',
+  '/vendor': 'app-vendor-orders-page',
+  '/logistic': 'app-logistic-layout router-outlet + *',
+  '/master': 'app-master-dashboard-page',
+  '/does-not-exist': 'app-not-found-page',
+};
+
+describe('routes', () => {
+  for (const [url, selector] of Object.entries(PAGES)) {
+    it(`opens the page of ${url}`, async () => {
+      localStorage.clear();
+      TestBed.inject(Router).resetConfig(routes);
+      [0, 1, 2, 4, 5].forEach((index) => TestBed.inject(SessionService).signIn(TEST_USERS[index]));
+      const harness = await RouterTestingHarness.create(url);
+      await harness.fixture.whenStable();
+      expect(harness.fixture.nativeElement.querySelector(selector)).not.toBeNull();
+    });
+  }
+});

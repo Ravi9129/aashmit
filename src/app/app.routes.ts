@@ -14,7 +14,8 @@ import { VENDOR_ROUTES } from '@vendor/vendor.routes';
 
 export const routes: Routes = [
   // Before the seller area, because its address also starts with /seller.
-  { path: '', component: StoreLayout, children: SELLER_REGISTER_ROUTES },
+  { path: 'seller/register', component: StoreLayout, children: SELLER_REGISTER_ROUTES },
+  { path: 'sell', redirectTo: '/seller/register' },
   // Team areas, each with its own sign-in page and layout.
   ...MASTER_ROUTES,
   ...SELLER_ROUTES,
