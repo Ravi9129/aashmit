@@ -1,0 +1,82 @@
+.bar {
+  position: fixed;
+  z-index: 6;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding-block: 8px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    transform 0.25s ease-out,
+    opacity 0.25s;
+}
+
+.bar.visible {
+  opacity: 1;
+  transform: none;
+}
+
+.container {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+app-product-picture {
+  width: 44px;
+  height: 48px;
+  flex: none;
+  border-radius: var(--radius-sm);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+nav {
+  display: none;
+}
+
+.button {
+  flex: none;
+  min-height: 44px;
+  padding-inline: 18px;
+}
+
+@media (min-width: 900px) {
+  .bar {
+    top: var(--header-height);
+    bottom: auto;
+    transform: translateY(-100%);
+  }
+
+  nav {
+    display: flex;
+    gap: 28px;
+    margin-right: 20px;
+  }
+
+  nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    color: var(--color-brand);
+  }
+}

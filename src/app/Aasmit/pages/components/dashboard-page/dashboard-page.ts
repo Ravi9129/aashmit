@@ -1,27 +1,37 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OrderService } from '@modules/orders/services/order.service';
-import { CartService } from '@modules/products/services/cart.service';
+import { NotificationService } from '@modules/notifications/services/notification.service';
+import { StoreService } from '@modules/stores/services/store.service';
+import { RewardPointService } from '@modules/rewards/services/reward-point.service';
+import { CustomerService } from '@users/services/customer.service';
+import { rupees } from '@shared/utils/rupees';
 import { WishlistService } from '@modules/products/services/wishlist.service';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SessionService } from '@users/core/services/session.service';
-import { AccountLinks } from './sections/account-links/account-links';
-import { AccountSummary } from './sections/account-summary/account-summary';
+import { AccountLink, AccountLinks } from './sections/account-links/account-links';
 import { RecentOrders } from './sections/recent-orders/recent-orders';
 import { SavedProducts } from './sections/saved-products/saved-products';
+
+/** "2 orders", or the other words when there is nothing. */
+const count = (amount: number, one: string, many: string, none: string) =>
+  amount ? `${amount} ${amount === 1 ? one : many}` : none;
 
 /** The shopper's own account. The product listing is in modules/products. */
 
 @Component({
   selector: 'app-dashboard-page',
-  imports: [AccountLinks, AccountSummary, PageHeader, RecentOrders, RouterLink, SavedProducts],
+  imports: [AccountLinks, PageHeader, RecentOrders, RouterLink, SavedProducts],
   templateUrl: './dashboard-page.html',
   styleUrl: './dashboard-page.css',
 })
 export class DashboardPage {
   private readonly orderService = inject(OrderService);
   private readonly sessionService = inject(SessionService);
-  protected readonly cart = inject(CartService);
+  private readonly customer = inject(CustomerService);
+  private readonly notification = inject(NotificationService);
+  private readonly rewardPoint = inject(RewardPointService);
+  private readonly store = inject(StoreService);
   protected readonly wishlist = inject(WishlistService);
 
   protected readonly session = computed(() => this.sessionService.sessionOf('customer'));
@@ -29,6 +39,63 @@ export class DashboardPage {
   protected readonly orders = computed(() =>
     this.customerId() ? this.orderService.ordersByCustomer(this.customerId()) : [],
   );
+
+  protected readonly links = computed<AccountLink[]>(() => {
+    const id = this.customerId();
+    const onTheWay = this.orders().filter(
+      ({ status }) => status !== 'delivered' && status !== 'cancelled',
+    ).length;
+    const points = this.rewardPoint.balance(id);
+    return [
+      {
+        icon: 'box',
+        label: 'Orders',
+        detail: onTheWay
+          ? `${onTheWay} on the way`
+          : count(this.orders().length, 'order', 'orders', 'No orders yet'),
+        path: '/orders',
+      },
+      {
+        icon: 'heart',
+        label: 'Saved products',
+        detail: count(this.wishlist.count(), 'product', 'products', 'Nothing saved'),
+        path: '/dashboard',
+        fragment: 'saved',
+      },
+      {
+        icon: 'gift',
+        label: 'Reward points',
+        detail: points ? `Worth ${rupees(points)}` : 'Earn on every order',
+        path: '/rewards',
+      },
+      {
+        icon: 'bell',
+        label: 'Notifications',
+        detail: count(this.notification.unreadCount(id), 'new', 'new', 'Nothing new'),
+        path: '/notifications',
+      },
+      {
+        icon: 'cash',
+        label: 'Payments',
+        detail: 'Payments and refunds',
+        path: '/payments',
+      },
+      {
+        icon: 'pin',
+        label: 'Addresses',
+        detail: count(this.customer.addresses(id).length, 'address', 'addresses', 'Add an address'),
+        path: '/addresses',
+      },
+      {
+        icon: 'store',
+        label: 'Followed stores',
+        detail: count(this.store.followedBy(id).length, 'store', 'stores', 'None yet'),
+        path: '/followed-stores',
+      },
+      { icon: 'user', label: 'Your details', detail: 'Name, email and phone', path: '/profile' },
+      { icon: 'bag', label: 'Support', detail: 'Ask our team', path: '/support' },
+    ];
+  });
 
   protected signOut(): void {
     this.sessionService.signOut('customer');

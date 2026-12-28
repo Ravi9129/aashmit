@@ -8,6 +8,9 @@ article {
   grid-template-columns: 84px 1fr auto;
   gap: 16px;
   padding-block: 18px;
+}
+
+:host:not(:last-child) article {
   border-bottom: 1px solid var(--color-line);
 }
 

@@ -1,0 +1,3 @@
+@for (url of imageUrls(); track $index) {
+  <img [src]="url" alt="" draggable="false" [class.shown]="$index === shownIndex()" />
+}

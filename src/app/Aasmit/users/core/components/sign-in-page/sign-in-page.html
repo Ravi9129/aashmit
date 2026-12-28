@@ -1,6 +1,6 @@
 <app-page-header heading="Sign in" description="For shopping, orders and returns." />
 <div class="container">
-  <div class="stack">
+  <div class="panel stack">
     <app-sign-in-form role="customer" [returnUrl]="returnUrl()" />
     <p>
       New here?
@@ -8,5 +8,5 @@
     </p>
     <p class="muted">Do you sell here? <a routerLink="/seller/sign-in">Seller sign in</a></p>
   </div>
-  <app-test-data-panel />
+  <app-test-data-panel class="panel" />
 </div>

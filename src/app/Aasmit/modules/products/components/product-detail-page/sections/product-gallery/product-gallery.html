@@ -1,22 +1,70 @@
-<app-product-picture
-  class="main"
-  [artwork]="picture().artwork"
-  [imageUrl]="selected()"
-  [alt]="product().name + ', ' + color()"
-/>
-@if (imageUrls().length > 1) {
-  <ul>
-    @for (url of imageUrls(); track url) {
-      <li>
-        <button
-          type="button"
-          [attr.aria-label]="'Show picture ' + ($index + 1)"
-          [attr.aria-pressed]="url === selected()"
-          (click)="selected.set(url)"
-        >
-          <img [src]="url" alt="" loading="lazy" />
-        </button>
-      </li>
+<div class="main">
+  @if (isSpinning() && !isFullScreen()) {
+    <app-spin-viewer
+      [artwork]="picture().artwork"
+      [imageUrls]="spinImageUrls()"
+      [name]="product().name"
+    />
+  } @else {
+    <app-picture-zoom>
+      <app-product-picture
+        [artwork]="picture().artwork"
+        [imageUrl]="selected()"
+        [alt]="product().name + ', ' + color()"
+      />
+    </app-picture-zoom>
+  }
+  <button
+    type="button"
+    class="icon-button full-screen"
+    aria-label="See on the whole screen"
+    (click)="isFullScreen.set(true)"
+  >
+    <app-icon name="expand" />
+  </button>
+</div>
+<ul aria-label="Pictures">
+  @for (url of imageUrls(); track url) {
+    <li>
+      <button
+        type="button"
+        [attr.aria-label]="'Show picture ' + ($index + 1)"
+        [attr.aria-pressed]="!isSpinning() && url === selected()"
+        (click)="showPicture(url)"
+      >
+        <app-product-picture [artwork]="picture().artwork" [imageUrl]="url" />
+      </button>
+    </li>
+  }
+  <li>
+    <button
+      type="button"
+      class="spin"
+      [attr.aria-pressed]="isSpinning()"
+      (click)="isSpinning.set(true)"
+    >
+      <app-icon name="rotate" />
+      360° view
+    </button>
+  </li>
+</ul>
+@if (isFullScreen()) {
+  <app-viewer-dialog [heading]="product().name + ', ' + color()" (closed)="isFullScreen.set(false)">
+    @if (isSpinning()) {
+      <app-spin-viewer
+        [artwork]="picture().artwork"
+        [imageUrls]="spinImageUrls()"
+        [name]="product().name"
+      />
+    } @else {
+      <app-picture-zoom>
+        <app-product-picture
+          class="contained"
+          [artwork]="picture().artwork"
+          [imageUrl]="selected()"
+          [alt]="product().name + ', ' + color()"
+        />
+      </app-picture-zoom>
     }
-  </ul>
+  </app-viewer-dialog>
 }

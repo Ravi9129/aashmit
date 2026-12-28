@@ -13,6 +13,7 @@
 
 app-product-artwork {
   width: 72%;
+  height: var(--artwork-height, auto);
 }
 
 img {

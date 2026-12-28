@@ -1,7 +1,7 @@
 <app-page-header heading="Compare products" description="Up to four products next to each other." />
 <div class="container layout">
   @if (products().length) {
-    <div class="table-scroll">
+    <div class="panel table-scroll">
       <table>
         <thead>
           <tr>
@@ -50,7 +50,11 @@
       </p>
     }
   } @else {
-    <app-empty-state heading="Nothing to compare yet" text="Open a product and choose Compare.">
+    <app-empty-state
+      class="panel"
+      heading="Nothing to compare yet"
+      text="Open a product and choose Compare."
+    >
       <a class="button" routerLink="/products">Shop all products</a>
     </app-empty-state>
   }

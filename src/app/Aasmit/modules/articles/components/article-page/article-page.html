@@ -1,0 +1,29 @@
+@if (article(); as item) {
+  <app-page-header [heading]="item.title" [description]="item.summary" [parents]="parents" />
+  <div class="container stack">
+    <article class="panel">
+      <div>
+        @for (paragraph of paragraphs(); track $index) {
+          <p>{{ paragraph }}</p>
+        }
+        <p class="muted">{{ item.publishedOn | date: 'd MMMM y' }}</p>
+      </div>
+      @if (artwork(); as picture) {
+        <app-product-picture [artwork]="picture" aria-hidden="true" />
+      }
+    </article>
+    @if (products().length) {
+      <app-product-carousel
+        heading="Wear it"
+        headingId="article-products"
+        [products]="products()"
+      />
+    }
+  </div>
+} @else {
+  <div class="container stack">
+    <app-empty-state class="panel" heading="This article is not available">
+      <a class="button" routerLink="/style-guide">Open the style guide</a>
+    </app-empty-state>
+  </div>
+}

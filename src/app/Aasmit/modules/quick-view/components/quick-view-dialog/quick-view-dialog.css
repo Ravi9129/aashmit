@@ -1,0 +1,44 @@
+dialog {
+  width: min(960px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  padding: 28px;
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+}
+
+dialog::backdrop {
+  background: rgb(40 5 15 / 0.6);
+}
+
+.icon-button {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 8px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.stack {
+  gap: 14px;
+  align-content: start;
+}
+
+a {
+  width: fit-content;
+  color: var(--color-brand);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
+@media (min-width: 768px) {
+  .layout {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 32px;
+  }
+}

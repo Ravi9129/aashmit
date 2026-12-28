@@ -16,8 +16,9 @@ ul {
   grid-auto-columns: 148px;
   gap: 12px;
   overflow-x: auto;
-  margin: -4px;
-  padding: 4px;
+  /* Room for the shadow of a card. */
+  margin: -8px -4px -20px;
+  padding: 8px 4px 24px;
   scroll-padding-inline: 4px;
   scroll-snap-type: x proximity;
   scrollbar-width: none;
@@ -25,6 +26,7 @@ ul {
 
 li {
   scroll-snap-align: start;
+  min-width: 0;
 }
 
 @media (min-width: 768px) {
@@ -35,7 +37,7 @@ li {
 
   ul {
     /* Cards grow a little in a short row; longer rows scroll. */
-    grid-auto-columns: minmax(204px, 300px);
+    grid-auto-columns: minmax(204px, 240px);
     gap: 16px;
   }
 }

@@ -12,6 +12,7 @@ section {
   height: 100%;
   overflow: hidden;
   border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
 }
 
 .slide {

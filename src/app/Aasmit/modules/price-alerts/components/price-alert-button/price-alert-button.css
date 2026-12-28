@@ -7,6 +7,9 @@ button {
   align-items: center;
   gap: 8px;
   min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-brand);
   font-weight: 600;
 }

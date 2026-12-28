@@ -1,4 +1,4 @@
-import { render } from '@shared/testing/render';
+import { render, clickText } from '@shared/testing/render';
 import { SAMPLE_PRODUCTS } from '../../../../testing/sample-catalog';
 import { ProductGallery } from './product-gallery';
 
@@ -11,12 +11,15 @@ describe('ProductGallery', () => {
     };
     const { fixture, element } = await render(ProductGallery, { product, color: first.name });
     const main = () => element.querySelector('.main img')?.getAttribute('src');
-    element.querySelectorAll('button')[1].click();
+    clickText(element, '360');
+    await fixture.whenStable();
+    expect(element.querySelector('app-spin-viewer')).not.toBeNull();
+    element.querySelector<HTMLElement>('[aria-label="Show picture 2"]')!.click();
     await fixture.whenStable();
     expect(main()).toBe('/b.jpg');
     fixture.componentRef.setInput('color', second.name);
     await fixture.whenStable();
     expect(main()).toBeUndefined();
-    expect(element.querySelectorAll('button').length).toBe(0);
+    expect(element.querySelector('[aria-label="Show picture 2"]')).toBeNull();
   });
 });

@@ -3,17 +3,19 @@
   @if (cart.items().length) {
     <div class="stack">
       <app-delivery-address
+        class="panel"
         [customerId]="customerId()"
         [selectedId]="address()?.id"
         (chosen)="chooseAddress($event)"
       />
       <app-payment-method
+        class="panel"
         [method]="method()"
         [cashProblem]="cashProblem()"
         (chosen)="choosePayment($event)"
       />
     </div>
-    <aside class="stack">
+    <aside class="panel stack">
       <h2>Your order</h2>
       <app-checkout-items [items]="cart.items()" />
       <app-coupon-form [check]="couponCheck()" (applied)="applyCoupon($event)" />
@@ -70,7 +72,7 @@
       (failed)="paymentFailed()"
     />
   } @else {
-    <app-empty-state heading="Your bag is empty">
+    <app-empty-state class="panel" heading="Your bag is empty">
       <a class="button" routerLink="/products">Shop all products</a>
     </app-empty-state>
   }

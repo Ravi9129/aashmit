@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+  padding-block: 16px 24px;
+}
+
+li {
+  position: relative;
+}
+
+app-product-picture {
+  --artwork-height: 176px;
+  height: 210px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+
+h2 {
+  margin-bottom: 6px;
+  font-size: 1.375rem;
+}
+
+h2 a {
+  text-decoration: none;
+}
+
+h2 a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+li:hover h2 a {
+  color: var(--color-brand);
+}

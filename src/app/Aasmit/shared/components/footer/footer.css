@@ -3,11 +3,39 @@
 }
 
 footer {
-  padding-top: 28px;
+  position: relative;
+  overflow: hidden;
   background:
-    radial-gradient(ellipse at 0% 0%, #7a0f2e 0%, transparent 50%), var(--color-brand-deep);
+    radial-gradient(ellipse at 0% 0%, #7a0f2e 0%, transparent 55%), var(--color-brand-deep);
   color: #fbeee9;
   font-size: 0.875rem;
+}
+
+/* Silk folds from the logo, fading into the maroon. */
+footer::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 260px;
+  aspect-ratio: 0.93;
+  background: url('/images/silk-end.jpg') 100% 100% / cover;
+  content: '';
+  mask-image: radial-gradient(
+    ellipse farthest-side at 100% 100%,
+    rgb(0 0 0 / 0.55) 15%,
+    transparent 95%
+  );
+  pointer-events: none;
+}
+
+.ornament {
+  margin-top: 36px;
+}
+
+.main,
+.base {
+  position: relative;
+  z-index: 1;
 }
 
 .main {
@@ -24,10 +52,8 @@ footer {
   gap: 12px;
 }
 
-.brand img {
-  display: block;
-  width: 136px;
-  height: auto;
+app-brand-logo {
+  --logo-height: 42px;
 }
 
 .brand p {
@@ -46,11 +72,20 @@ footer {
 }
 
 h2 {
-  margin-bottom: 6px;
+  margin-bottom: 10px;
   color: var(--color-accent);
-  font-family: var(--font-base);
-  font-size: 0.875rem;
-  font-weight: 650;
+  font-size: 1.1875rem;
+}
+
+/* A long list uses two columns. */
+@media (min-width: 768px) {
+  .long ul {
+    columns: 2;
+  }
+}
+
+li {
+  break-inside: avoid;
 }
 
 li a {
@@ -83,15 +118,15 @@ li a:hover {
 
 @media (min-width: 768px) {
   .main {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1100px) {
   .main {
-    grid-template-columns: 1.7fr repeat(4, 1fr);
+    grid-template-columns: 1.5fr 1.5fr 0.8fr 1.1fr 1.1fr;
     gap: 40px;
-    padding-block: 32px 40px;
+    padding-block: 36px 48px;
   }
 
   .brand {

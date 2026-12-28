@@ -12,8 +12,8 @@ describe('MegaMenu', () => {
     await fixture.whenStable();
     const links: HTMLAnchorElement[] = [...fixture.nativeElement.querySelectorAll('a')];
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      jewellery.path,
       ...jewellery.links.map((link) => link.path),
+      jewellery.path,
     ]);
   });
 });

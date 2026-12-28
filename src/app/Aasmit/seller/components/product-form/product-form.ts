@@ -84,11 +84,14 @@ export class ProductForm {
     if (!this.problem()) this.saved.emit({ ...this.form.getRawValue(), colors });
   }
 
-  private colorGroup(color: ColorDraft = { name: '', color: '#7a0f2e', photos: '' }): ColorGroup {
+  private colorGroup(
+    color: ColorDraft = { name: '', color: '#7a0f2e', photos: '', spinPhotos: '' },
+  ): ColorGroup {
     return this.fb.group({
       name: [color.name, [Validators.required, Validators.pattern(/[a-z0-9]/i)]],
       color: [color.color],
       photos: [color.photos],
+      spinPhotos: [color.spinPhotos],
     });
   }
 }

@@ -15,20 +15,27 @@ All store code is in `src/app/Aasmit`. Each component has its own folder with `.
 
 ### Pages
 
-| Address                          | What it shows                    | Folder in `src/app/Aasmit`                        |
-| -------------------------------- | -------------------------------- | ------------------------------------------------- |
-| `/`                              | Home page                        | `pages/components/home-page`                      |
-| `/dashboard`                     | Shopper's account                | `pages/components/dashboard-page`                 |
-| `/faq`                           | FAQs                             | `pages/components/faq-page`                       |
-| `/privacy-policy`                | Privacy policy                   | `pages/components/privacy-policy-page`            |
-| `/terms-and-conditions`          | Terms                            | `pages/components/terms-conditions-page`          |
-| `/products`, `/products?q=ring`  | All products and search          | `modules/products/components/product-list-page`   |
-| `/products/zip-travel-hoodie`    | One product                      | `modules/products/components/product-detail-page` |
-| `/brands/aasmit`                 | One brand                        | `modules/brands/components/brand-page`            |
-| `/clothing`, `/clothing/hoodies` | Clothing                         | `modules/clothing/components/clothing-page`       |
-| `/jewellery`, `/jewellery/rings` | Jewellery                        | `modules/jewellery/components/jewellery-page`     |
-| `/compare`                       | Up to four products side by side | `modules/compare/components/compare-page`         |
-| Anything else                    | Page not found                   | `pages/components/not-found-page`                 |
+| Address                          | What it shows                    | Folder in `src/app/Aasmit`                           |
+| -------------------------------- | -------------------------------- | ---------------------------------------------------- |
+| `/`                              | Home page                        | `pages/components/home-page`                         |
+| `/dashboard`                     | Shopper's account                | `pages/components/dashboard-page`                    |
+| `/faq`                           | FAQs                             | `pages/components/faq-page`                          |
+| `/privacy-policy`                | Privacy policy                   | `pages/components/privacy-policy-page`               |
+| `/terms-and-conditions`          | Terms                            | `pages/components/terms-conditions-page`             |
+| `/products`, `/products?q=ring`  | All products and search          | `modules/products/components/product-list-page`      |
+| `/products/zip-travel-hoodie`    | One product                      | `modules/products/components/product-detail-page`    |
+| `/brands/aasmit`                 | One brand                        | `modules/brands/components/brand-page`               |
+| `/clothing`, `/clothing/hoodies` | Clothing                         | `modules/clothing/components/clothing-page`          |
+| `/jewellery`, `/jewellery/rings` | Jewellery                        | `modules/jewellery/components/jewellery-page`        |
+| `/compare`                       | Up to four products side by side | `modules/compare/components/compare-page`            |
+| `/offers`                        | Coupons and savings              | `modules/offers/components/offers-page`              |
+| `/brands`                        | All brands                       | `modules/brands/components/brand-list-page`          |
+| `/stores/aasmit`                 | One store, with a follow button  | `modules/stores/components/store-page`               |
+| `/style-guide`                   | Articles with products           | `modules/articles/components/article-list-page`      |
+| `/track-order`                   | Tracking without signing in      | `modules/order-tracking/components/track-order-page` |
+| `/contact`                       | Contact                          | `pages/components/contact-page`                      |
+| `/sitemap`                       | Links to all pages               | `pages/components/sitemap-page`                      |
+| Anything else                    | Page not found                   | `pages/components/not-found-page`                    |
 
 ### Shopping and account
 
@@ -41,6 +48,7 @@ All store code is in `src/app/Aasmit`. Each component has its own folder with `.
 | `/orders/.../receipt`                      | Receipt to print or save as PDF           | `modules/orders/components/order-receipt-page`                       |
 | `/rewards`                                 | Reward points                             | `modules/rewards/components/rewards-page`                            |
 | `/notifications`                           | News about orders, refunds and stock      | `modules/notifications/components/notifications-page`                |
+| `/followed-stores`                         | Stores the shopper follows                | `modules/stores/components/followed-stores-page`                     |
 | `/addresses`, `/profile`                   | Addresses and details                     | `users/components/addresses-page`, `users/components/profile-page`   |
 | `/payments`, `/support`                    | Payments and refunds, questions to Aasmit | `users/components/payments-page`, `users/components/support-page`    |
 | `/seller/register`                         | Register a store                          | `seller/components/seller-register-page`                             |
@@ -101,24 +109,26 @@ On `/sign-in`, choose **Add test orders** first. It adds orders in every stage, 
 
 ### Product page, top to bottom
 
-| Section                      | Folder in `src/app/Aasmit`                                                     |
-| ---------------------------- | ------------------------------------------------------------------------------ |
-| Pictures                     | `modules/products/components/product-detail-page/sections/product-gallery`     |
-| Brand, title, rating, price  | `modules/products/components/product-detail-page/sections/product-heading`     |
-| Colour and size              | `modules/products/components/product-detail-page/sections/product-options`     |
-| Compare                      | `modules/compare`                                                              |
-| Share                        | `modules/products/components/product-detail-page/sections/product-share`       |
-| Time left of a deal          | `modules/deals/components/deal-countdown`                                      |
-| Delivery date by PIN code    | `modules/delivery/components/delivery-check`                                   |
-| Tell me when it is back      | `modules/products/components/product-detail-page/sections/stock-alert-button`  |
-| Goes well with this          | `modules/products/components/product-detail-page/sections/bought-together`     |
-| Stock, quantity, buy buttons | `modules/products/components/product-detail-page/sections/product-purchase`    |
-| Coupons                      | `modules/products/components/product-detail-page/sections/product-offers`      |
-| Delivery, returns, seller    | `modules/products/components/product-detail-page/sections/product-promises`    |
-| Description and details      | `modules/products/components/product-detail-page/sections/product-description` |
-| Size guide                   | `modules/clothing/components/size-guide`                                       |
-| Reviews                      | `modules/reviews/components/product-reviews`                                   |
-| Questions                    | `modules/reviews/components/product-questions`                                 |
+| Section                              | Folder in `src/app/Aasmit`                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------------ |
+| Bar that stays on top when scrolling | `modules/products/components/product-detail-page/sections/buy-bar`             |
+| Pictures                             | `modules/products/components/product-detail-page/sections/product-gallery`     |
+| Brand, title, rating, price          | `modules/products/components/product-detail-page/sections/product-heading`     |
+| Colour and size                      | `modules/products/components/product-detail-page/sections/product-options`     |
+| Compare                              | `modules/compare`                                                              |
+| Share                                | `modules/products/components/product-detail-page/sections/product-share`       |
+| Time left of a deal                  | `modules/deals/components/deal-countdown`                                      |
+| Delivery date by PIN code            | `modules/delivery/components/delivery-check`                                   |
+| Tell me when it is back              | `modules/products/components/product-detail-page/sections/stock-alert-button`  |
+| Goes well with this                  | `modules/products/components/product-detail-page/sections/bought-together`     |
+| Stock, quantity, buy buttons         | `modules/products/components/product-detail-page/sections/product-purchase`    |
+| Buy more, save more                  | `modules/quantity-offers/components/quantity-offer-list`                       |
+| Coupons                              | `modules/products/components/product-detail-page/sections/product-offers`      |
+| Delivery, returns, seller            | `modules/products/components/product-detail-page/sections/product-promises`    |
+| Description and details              | `modules/products/components/product-detail-page/sections/product-description` |
+| Size guide                           | `modules/clothing/components/size-guide`                                       |
+| Reviews                              | `modules/reviews/components/product-reviews`                                   |
+| Questions                            | `modules/reviews/components/product-questions`                                 |
 
 ### Home page, top to bottom
 
@@ -131,23 +141,26 @@ On `/sign-in`, choose **Add test orders** first. It adds orders in every stage, 
 | Cards with four products each              | `pages/components/home-page/sections/shop-panels`      |
 | Biggest savings, Most bought, New arrivals | `modules/products/components/product-carousel`         |
 | Match the mood                             | `pages/components/home-page/sections/mood-collections` |
-| Cash on delivery, shipping, returns strip  | `pages/components/home-page/sections/trust-strip`      |
 | Shop the full look                         | `pages/components/home-page/sections/full-look-banner` |
 | Explore the range                          | `pages/components/home-page/sections/explore-products` |
 | Worn and reviewed                          | `pages/components/home-page/sections/customer-reviews` |
 
 ### On every page
 
-| Part                                   | Folder in `src/app/Aasmit`                                                                 |
-| -------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Top message                            | `shared/components/announcement-bar`                                                       |
-| Navbar, wide menu, mobile menu         | `shared/components/navbar`, `shared/components/mega-menu`, `shared/components/mobile-menu` |
-| Search box with suggestions            | `modules/search/components/search-form`                                                    |
-| Bar of products to compare             | `modules/compare/components/compare-bar`                                                   |
-| Footer                                 | `shared/components/footer`                                                                 |
-| Heading area of every page except home | `shared/components/page-header`                                                            |
-| Shopping bag panel                     | `modules/products/components/cart-drawer`                                                  |
-| Product card                           | `modules/products/components/product-card`                                                 |
+| Part                                      | Folder in `src/app/Aasmit`                                                                 |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Top message                               | `shared/components/announcement-bar`                                                       |
+| Navbar, wide menu, mobile menu            | `shared/components/navbar`, `shared/components/mega-menu`, `shared/components/mobile-menu` |
+| Search box with suggestions               | `modules/search/components/search-form`                                                    |
+| Bar of products to compare                | `modules/compare/components/compare-bar`                                                   |
+| Quick view of a product                   | `modules/quick-view/components/quick-view-dialog`                                          |
+| Cash on delivery, shipping, returns strip | `pages/components/store-layout/sections/trust-strip`                                       |
+| News by email                             | `modules/newsletter/components/newsletter-form`                                            |
+| Logo                                      | `shared/components/brand-logo`, pictures in `public/images`                                |
+| Footer                                    | `shared/components/footer`                                                                 |
+| Heading area of every page except home    | `shared/components/page-header`                                                            |
+| Shopping bag panel                        | `modules/products/components/cart-drawer`                                                  |
+| Product card                              | `modules/products/components/product-card`                                                 |
 
 ## How the marketplace works
 
@@ -182,25 +195,35 @@ Each colour and size of a product has its own stock (`variants` in `shared/model
 
 Every feature has its own folder in `src/app/Aasmit/modules`.
 
-| Feature                                                                      | Module              | Who controls it                     |
-| ---------------------------------------------------------------------------- | ------------------- | ----------------------------------- |
-| Limited-time deals. The old price comes back by itself                       | `deals`             | `/seller/deals`, `/master/deals`    |
-| Search that forgives spelling mistakes, with suggestions and recent searches | `search`            |                                     |
-| Compare products                                                             | `compare`           |                                     |
-| Expected delivery date, and areas without delivery                           | `delivery`          | `/logistic/areas`, `/master/areas`  |
-| Reward points, ready after the return days                                   | `rewards`           | `/master/control`                   |
-| Notifications, made from orders, refunds and stock                           | `notifications`     |                                     |
-| Home page banners and the top message                                        | `banners`           | `/master/banners`                   |
-| Reviews with photos, "verified buyer" and filters                            | `reviews`           | `/master/reviews`                   |
-| Who changed what in the master area                                          | `activity`          | `/master/activity`                  |
-| Gift packing, receipts, buy again, returns and exchanges                     | `orders`            | `/master/control`, return pages     |
-| Filters, save for later, stock alerts, recently viewed                       | `products`          |                                     |
-| Find my size, from the size guide                                            | `size-finder`       |                                     |
-| Message when the price drops                                                 | `price-alerts`      |                                     |
-| Up to three delivery tries, then back to the seller                          | `failed-deliveries` | Order page in `/logistic/shipments` |
-| Parcel label with barcode                                                    | `shipping-label`    | Order page of every team            |
-| Orders as a file for Excel                                                   | `order-export`      | Order list of every team            |
-| What to order again, from the sales                                          | `stock-planning`    | `/master/stock-planning`            |
+| Feature                                                                      | Module              | Who controls it                            |
+| ---------------------------------------------------------------------------- | ------------------- | ------------------------------------------ |
+| Limited-time deals. The old price comes back by itself                       | `deals`             | `/seller/deals`, `/master/deals`           |
+| Search that forgives spelling mistakes, with suggestions and recent searches | `search`            |                                            |
+| Compare products                                                             | `compare`           |                                            |
+| Expected delivery date, and areas without delivery                           | `delivery`          | `/logistic/areas`, `/master/areas`         |
+| Reward points, ready after the return days                                   | `rewards`           | `/master/control`                          |
+| Notifications, made from orders, refunds and stock                           | `notifications`     |                                            |
+| Home page banners and the top message                                        | `banners`           | `/master/banners`                          |
+| Reviews with photos, "verified buyer" and filters                            | `reviews`           | `/master/reviews`                          |
+| Who changed what in the master area                                          | `activity`          | `/master/activity`                         |
+| Gift packing, receipts, buy again, returns and exchanges                     | `orders`            | `/master/control`, return pages            |
+| Filters, save for later, stock alerts, recently viewed                       | `products`          |                                            |
+| Find my size, from the size guide                                            | `size-finder`       |                                            |
+| Message when the price drops                                                 | `price-alerts`      |                                            |
+| Up to three delivery tries, then back to the seller                          | `failed-deliveries` | Order page in `/logistic/shipments`        |
+| Parcel label with barcode                                                    | `shipping-label`    | Order page of every team                   |
+| Orders as a file for Excel                                                   | `order-export`      | Order list of every team                   |
+| What to order again, from the sales                                          | `stock-planning`    | `/master/stock-planning`                   |
+| 360° view, zoom and full-screen pictures                                     | `product-viewer`    | "360° photo addresses" in the product form |
+| Look at a product without leaving the list                                   | `quick-view`        |                                            |
+| Buy more, save more, for the whole bag                                       | `quantity-offers`   | `/master/quantity-offers`                  |
+| Products shown first as "Sponsored"                                          | `promotions`        | `/seller/promotions`, `/master/promotions` |
+| Page with all offers                                                         | `offers`            | `/master/coupons`                          |
+| Tracking with order number and phone                                         | `order-tracking`    |                                            |
+| Store pages and followed stores                                              | `stores`            |                                            |
+| Style guide articles                                                         | `articles`          | `/master/articles`                         |
+| News by email                                                                | `newsletter`        | `/master/newsletter`                       |
+| Same names, strange prices, sold out products, many returns                  | `store-checks`      | `/master/checks`                           |
 
 A seller can take the whole store off sale for a while with holiday mode in `/seller/store` (`seller/components/holiday-mode`).
 

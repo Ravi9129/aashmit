@@ -1,0 +1,20 @@
+:host {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+}
+
+.bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-line);
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--color-saving);
+  transition: width 0.3s;
+}

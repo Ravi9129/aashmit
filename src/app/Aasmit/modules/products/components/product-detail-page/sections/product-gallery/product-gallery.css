@@ -1,37 +1,85 @@
 :host {
   display: grid;
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 12px;
 }
 
 .main {
+  position: relative;
   aspect-ratio: 1 / 1;
-  max-height: 72vh;
   width: 100%;
+  max-height: 68vh;
+}
+
+.main app-picture-zoom,
+.main app-spin-viewer,
+app-viewer-dialog app-picture-zoom,
+app-viewer-dialog app-spin-viewer,
+app-picture-zoom app-product-picture {
+  height: 100%;
+}
+
+.main app-picture-zoom,
+.main app-spin-viewer {
   border-radius: var(--radius-md);
-  overflow: hidden;
+}
+
+/* The drawing keeps clear of the edges when the space is wide. */
+app-product-picture {
+  --artwork-height: 80%;
+}
+
+.full-screen {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: var(--shadow-card);
 }
 
 ul {
   display: flex;
-  gap: 8px;
+  gap: 10px;
+  margin: -4px;
+  padding: 4px;
   overflow-x: auto;
 }
 
-button {
-  width: 68px;
+li button {
+  width: 72px;
   height: 80px;
   padding: 0;
   overflow: hidden;
-  border: 2px solid transparent;
-  border-radius: var(--radius-md);
+  border: 2px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
 }
 
-button[aria-pressed='true'] {
+li button[aria-pressed='true'] {
   border-color: var(--color-brand);
 }
 
-img {
-  width: 100%;
+li app-product-picture {
   height: 100%;
-  object-fit: cover;
+}
+
+.spin {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  width: 92px;
+  color: var(--color-brand);
+  font-size: 0.8125rem;
+  font-weight: 650;
+}
+
+.spin app-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.spin[aria-pressed='true'] {
+  background: var(--color-surface-muted);
 }

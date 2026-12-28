@@ -9,6 +9,10 @@
   padding-block: 16px 40px;
 }
 
+.panel {
+  gap: 14px;
+}
+
 .more {
   justify-self: center;
 }

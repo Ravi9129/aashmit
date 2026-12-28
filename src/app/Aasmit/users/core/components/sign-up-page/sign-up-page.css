@@ -3,11 +3,14 @@
 }
 
 .container {
-  padding-block: 24px 48px;
+  padding-block: 20px 24px;
 }
 
 form,
 app-otp-form {
   display: grid;
-  max-width: 420px;
+}
+
+.narrow {
+  max-width: 520px;
 }

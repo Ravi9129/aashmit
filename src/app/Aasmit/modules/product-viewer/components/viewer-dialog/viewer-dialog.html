@@ -1,0 +1,9 @@
+<dialog #dialog aria-labelledby="viewer-heading" (close)="closed.emit()">
+  <header>
+    <h2 id="viewer-heading">{{ heading() }}</h2>
+    <button type="button" class="icon-button" aria-label="Close" (click)="dialog.close()">
+      <app-icon name="close" />
+    </button>
+  </header>
+  <div class="content"><ng-content /></div>
+</dialog>

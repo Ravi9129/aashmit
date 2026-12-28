@@ -29,7 +29,7 @@ header::before {
 header::after {
   right: 0;
   bottom: 0;
-  width: 150px;
+  width: 84px;
   aspect-ratio: 0.93;
   background-image: url('/images/silk-end.jpg');
   background-position: 100% 100%;
@@ -39,7 +39,7 @@ header::after {
 .container {
   position: relative;
   z-index: 1;
-  padding-block: 8px 20px;
+  padding-block: 6px 14px;
 }
 
 h1 {
@@ -55,9 +55,17 @@ p {
   font-size: 1rem;
 }
 
+/* Keeps the words off the silk on a phone. */
+@media (max-width: 767px) {
+  h1,
+  p {
+    padding-right: 72px;
+  }
+}
+
 @media (min-width: 768px) {
   .container {
-    padding-block: 10px 20px;
+    padding-block: 8px 16px;
   }
 
   header::after {

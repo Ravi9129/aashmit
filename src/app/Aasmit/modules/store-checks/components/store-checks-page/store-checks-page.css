@@ -1,0 +1,17 @@
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 12px;
+}
+
+li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+a {
+  padding-block: 8px;
+  color: var(--color-brand);
+  font-weight: 600;
+}

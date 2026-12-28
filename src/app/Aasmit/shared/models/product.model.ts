@@ -34,6 +34,8 @@ export interface ProductColor {
   artwork: ProductArtwork;
   /** Photos of this colour. The first one is the main picture. */
   imageUrls?: string[];
+  /** Photos taken around the product in even steps, starting at the front, for the 360° view. */
+  spinImageUrls?: string[];
 }
 
 /** One colour and size that can be bought, with its own stock. */

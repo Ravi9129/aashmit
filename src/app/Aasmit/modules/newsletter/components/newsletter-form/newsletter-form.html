@@ -1,0 +1,28 @@
+<div class="container">
+  <div>
+    <h2>New arrivals and offers by email</h2>
+    <p>You can stop at any time.</p>
+  </div>
+  @if (subscribedEmail(); as address) {
+    <p role="status">
+      {{ address }} is on the list.
+      <button type="button" (click)="undo()">Remove it</button>
+    </p>
+  } @else {
+    <form novalidate (submit)="subscribe($event, field)">
+      <label class="visually-hidden" for="newsletter-email">Email address</label>
+      <input
+        #field
+        id="newsletter-email"
+        type="email"
+        autocomplete="email"
+        placeholder="Email address"
+        [attr.aria-describedby]="isWrong() ? 'newsletter-problem' : null"
+      />
+      <button type="submit" class="button">Subscribe</button>
+      @if (isWrong()) {
+        <p id="newsletter-problem" role="alert">Enter an address like name@example.com.</p>
+      }
+    </form>
+  }
+</div>

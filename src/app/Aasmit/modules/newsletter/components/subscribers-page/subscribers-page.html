@@ -1,0 +1,41 @@
+<app-console-page
+  heading="Newsletter"
+  description="People who asked for news by email. Sending needs an email service, which comes with the backend."
+>
+  @if (newsletter.subscribers().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Email</th>
+            <th scope="col">Since</th>
+            <th scope="col"><span class="visually-hidden">Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (person of newsletter.subscribers(); track person.id) {
+            <tr>
+              <td>{{ person.id }}</td>
+              <td>{{ person.subscribedOn | date: 'd MMM y' }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="text-button"
+                  [attr.aria-label]="'Remove ' + person.id"
+                  (click)="newsletter.unsubscribe(person.id)"
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <button type="button" class="button button--outline" (click)="download()">
+      Download for Excel
+    </button>
+  } @else {
+    <app-empty-state heading="Nobody has subscribed yet" />
+  }
+</app-console-page>

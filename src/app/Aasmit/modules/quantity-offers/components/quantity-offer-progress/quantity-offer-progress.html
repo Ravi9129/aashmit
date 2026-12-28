@@ -1,0 +1,9 @@
+@if (reached(); as offer) {
+  <p class="reached">{{ offer.percent }}% off for {{ offer.pieces }} or more pieces is included.</p>
+}
+@if (next(); as offer) {
+  <p>
+    Add {{ offer.pieces - pieces() }} more
+    {{ offer.pieces - pieces() === 1 ? 'piece' : 'pieces' }} for {{ offer.percent }}% off.
+  </p>
+}

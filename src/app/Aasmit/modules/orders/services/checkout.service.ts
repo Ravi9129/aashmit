@@ -4,6 +4,7 @@ import { MarketplaceSettingsService } from '@master/services/marketplace-setting
 import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
 import { CartItem } from '@modules/products/models/cart-item.model';
 import { CartService } from '@modules/products/services/cart.service';
+import { QuantityOfferService } from '@modules/quantity-offers/services/quantity-offer.service';
 import { RewardPointService } from '@modules/rewards/services/reward-point.service';
 import { createId } from '@shared/utils/create-id';
 import { pictureOf } from '@shared/utils/product-variants';
@@ -31,6 +32,7 @@ export class CheckoutService {
   private readonly settings = inject(MarketplaceSettingsService);
   private readonly deliveryArea = inject(DeliveryAreaService);
   private readonly rewardPoint = inject(RewardPointService);
+  private readonly quantityOffer = inject(QuantityOfferService);
   private readonly customerId = inject(SessionService).customerId;
 
   private readonly couponCode = signal('');
@@ -47,26 +49,43 @@ export class CheckoutService {
 
   private readonly chosenMethod = signal<PaymentMethodId>('cash-on-delivery');
 
-  /** Bag, coupon, points, delivery and gift packing, without the cash charge. */
+  /** Share of "Buy more, save more" for each line of the bag. */
+  private readonly offerShares = computed(() => {
+    const items = this.cart.items();
+    const amounts = items.map(({ product, quantity }) => product.price * quantity);
+    return this.share(
+      this.quantityOffer.discount(this.cart.count(), this.cart.subtotal()),
+      amounts,
+    );
+  });
+
+  /** Bag, offers, coupon, points, delivery and gift packing, without the cash charge. */
   private readonly amounts = computed(() => {
     const check = this.couponCheck();
     const subtotal = this.cart.subtotal();
-    const discount = check?.coupon ? check.discount : 0;
+    const offerDiscount = this.offerShares().reduce((sum, part) => sum + part, 0);
+    // A coupon can never take more than what is left of the products it covers.
+    const covered = this.couponAmounts(this.cart.items()).reduce((sum, amount) => sum + amount, 0);
+    const discount = check?.coupon ? Math.min(check.discount, covered) : 0;
     const shipping = this.cart.shipping();
     const pointsDiscount = this.isUsingPoints()
-      ? Math.min(this.pointBalance(), Math.floor((subtotal - discount) * MAX_POINTS_SHARE))
+      ? Math.min(
+          this.pointBalance(),
+          Math.floor((subtotal - offerDiscount - discount) * MAX_POINTS_SHARE),
+        )
       : 0;
     const { giftWrap, giftWrapFee } = this.settings.settings();
     const isGift = giftWrap && this.giftMessage() !== null;
     const giftFee = isGift ? giftWrapFee : 0;
     return {
       subtotal,
+      offerDiscount,
       discount,
       pointsDiscount,
       shipping,
       giftFee,
       isGift,
-      total: subtotal - discount - pointsDiscount + shipping + giftFee,
+      total: subtotal - offerDiscount - discount - pointsDiscount + shipping + giftFee,
     };
   });
 
@@ -126,10 +145,13 @@ export class CheckoutService {
     const { rewardPoints, rewardPercent, sellerOrderFee } = this.settings.settings();
     const isGift = this.amounts().isGift;
     const giftMessage = this.giftMessage()?.trim() ?? '';
+    const offers = this.offerShares();
     const coupons = this.share(discount, this.couponAmounts(items));
     const points = this.share(
       pointsDiscount,
-      items.map(({ product, quantity }, index) => product.price * quantity - coupons[index]),
+      items.map(
+        ({ product, quantity }, index) => product.price * quantity - offers[index] - coupons[index],
+      ),
     );
     const sellerIds = [...new Set(items.map(({ product }) => product.sellerId))];
     const couponCode = discount ? this.couponCheck()?.coupon?.id : undefined;
@@ -152,7 +174,7 @@ export class CheckoutService {
                 ...pictureOf(product, variant.color),
                 price: product.price,
                 quantity,
-                discount: coupons[position] + points[position],
+                discount: offers[position] + coupons[position] + points[position],
                 commissionPercent: this.settings.commissionPercent(product.categorySlug),
               },
             ]
@@ -161,6 +183,11 @@ export class CheckoutService {
       // One delivery charge for the whole bag, shown on the first order.
       shipping: index === 0 ? shipping : 0,
       couponCode,
+      offerDiscount: items.reduce(
+        (sum, { product }, position) =>
+          product.sellerId === sellerId ? sum + offers[position] : sum,
+        0,
+      ),
       pointsUsed: items.reduce(
         (sum, { product }, position) =>
           product.sellerId === sellerId ? sum + points[position] : sum,
@@ -185,11 +212,13 @@ export class CheckoutService {
     return checkoutId;
   }
 
-  /** Price of each line that the coupon covers, or 0. */
+  /** What is left to pay for each line that the coupon covers, or 0. */
   private couponAmounts(items: readonly CartItem[]): number[] {
     const coupon = this.couponCheck()?.coupon;
-    return items.map(({ product, quantity }) =>
-      coupon && this.coupon.covers(coupon, product.department) ? product.price * quantity : 0,
+    return items.map(({ product, quantity }, index) =>
+      coupon && this.coupon.covers(coupon, product.department)
+        ? product.price * quantity - this.offerShares()[index]
+        : 0,
     );
   }
 

@@ -3,10 +3,17 @@
 }
 
 .container {
+  padding-block: 32px 24px;
+}
+
+.placed {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 14px;
-  padding-block: 56px;
+  max-width: 640px;
+  margin-inline: auto;
+  padding-block: 40px;
+  text-align: center;
 }
 
 app-icon {

@@ -1,14 +1,18 @@
 import { Routes } from '@angular/router';
 import { LOGISTIC_ROUTES } from '@logistic/logistic.routes';
 import { MASTER_ROUTES } from '@master/master.routes';
+import { ARTICLE_ROUTES } from '@modules/articles/articles.routes';
 import { BRAND_ROUTES } from '@modules/brands/brands.routes';
 import { CLOTHING_ROUTES } from '@modules/clothing/clothing.routes';
 import { COMPARE_ROUTES } from '@modules/compare/compare.routes';
 import { JEWELLERY_ROUTES } from '@modules/jewellery/jewellery.routes';
 import { NOTIFICATION_ROUTES } from '@modules/notifications/notifications.routes';
+import { OFFER_ROUTES } from '@modules/offers/offers.routes';
+import { ORDER_TRACKING_ROUTES } from '@modules/order-tracking/order-tracking.routes';
 import { ORDER_ROUTES } from '@modules/orders/orders.routes';
 import { PRODUCT_ROUTES } from '@modules/products/products.routes';
 import { REWARD_ROUTES } from '@modules/rewards/rewards.routes';
+import { STORE_ROUTES } from '@modules/stores/stores.routes';
 import { StoreLayout } from '@pages/components/store-layout/store-layout';
 import { PAGE_ROUTES } from '@pages/pages.routes';
 import { SELLER_REGISTER_ROUTES, SELLER_ROUTES } from '@seller/seller.routes';
@@ -34,6 +38,10 @@ export const routes: Routes = [
       ...CLOTHING_ROUTES,
       ...JEWELLERY_ROUTES,
       ...COMPARE_ROUTES,
+      ...STORE_ROUTES,
+      ...ORDER_TRACKING_ROUTES,
+      ...OFFER_ROUTES,
+      ...ARTICLE_ROUTES,
       ...ORDER_ROUTES,
       ...REWARD_ROUTES,
       ...NOTIFICATION_ROUTES,

@@ -1,1 +1,10 @@
-<p>{{ message() }}</p>
+<div class="container">
+  <p>{{ message() }}</p>
+  <ul aria-label="Quick links">
+    @for (link of links; track link.path) {
+      <li>
+        <a [routerLink]="link.path">{{ link.label }}</a>
+      </li>
+    }
+  </ul>
+</div>

@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { PromotionService } from '@modules/promotions/services/promotion.service';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { NavLink } from '@shared/models/navigation.model';
 import { Category, Product } from '@shared/models/product.model';
@@ -32,6 +33,7 @@ const PAGE_SIZE = 24;
 export class ProductListing {
   private readonly productFilter = inject(ProductFilterService);
   private readonly productFacet = inject(ProductFacetService);
+  private readonly promotion = inject(PromotionService);
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
 
   readonly heading = input.required<string>();
@@ -66,7 +68,13 @@ export class ProductListing {
     source: this.visibleProducts,
     computation: () => PAGE_SIZE,
   });
-  protected readonly shownProducts = computed(() => this.visibleProducts().slice(0, this.limit()));
+  /** Promoted products come first only when the shopper has not chosen an order. */
+  private readonly orderedProducts = computed(() =>
+    this.activeSort() === 'featured'
+      ? this.promotion.putFirst(this.visibleProducts())
+      : this.visibleProducts(),
+  );
+  protected readonly shownProducts = computed(() => this.orderedProducts().slice(0, this.limit()));
   protected readonly hasMore = computed(() => this.visibleProducts().length > this.limit());
 
   constructor() {

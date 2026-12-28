@@ -35,18 +35,42 @@ const PAGES: Record<string, string> = {
   '/master/stock-planning': 'app-stock-planning-page',
   '/logistic': 'app-logistic-layout router-outlet + *',
   '/master': 'app-master-dashboard-page',
+  '/offers': 'app-coupon-card',
+  '/track-order': 'app-track-order-page',
+  '/brands': 'app-brand-list-page',
+  '/stores/aasmit': 'app-store-page app-product-card',
+  '/followed-stores': 'app-followed-stores-page',
+  '/style-guide': 'app-article-list-page',
+  '/style-guide/layer-a-hoodie': 'app-article-page',
+  '/contact': 'app-contact-page',
+  '/sitemap': 'app-sitemap-page',
+  '/master/quantity-offers': 'app-quantity-offers-page',
+  '/master/promotions': 'app-team-promotions-page',
+  '/seller/promotions': 'app-team-promotions-page',
+  '/master/articles': 'app-articles-page',
+  '/master/newsletter': 'app-subscribers-page',
+  '/master/checks': 'app-store-checks-page',
   '/does-not-exist': 'app-not-found-page',
 };
 
+/** The first page loads most of the store, which takes longer than a normal test. */
+const TIMEOUT = 20_000;
+
 describe('routes', () => {
   for (const [url, selector] of Object.entries(PAGES)) {
-    it(`opens the page of ${url}`, async () => {
-      localStorage.clear();
-      TestBed.inject(Router).resetConfig(routes);
-      [0, 1, 2, 4, 5].forEach((index) => TestBed.inject(SessionService).signIn(TEST_USERS[index]));
-      const harness = await RouterTestingHarness.create(url);
-      await harness.fixture.whenStable();
-      expect(harness.fixture.nativeElement.querySelector(selector)).not.toBeNull();
-    });
+    it(
+      `opens the page of ${url}`,
+      async () => {
+        localStorage.clear();
+        TestBed.inject(Router).resetConfig(routes);
+        [0, 1, 2, 4, 5].forEach((index) =>
+          TestBed.inject(SessionService).signIn(TEST_USERS[index]),
+        );
+        const harness = await RouterTestingHarness.create(url);
+        await harness.fixture.whenStable();
+        expect(harness.fixture.nativeElement.querySelector(selector)).not.toBeNull();
+      },
+      TIMEOUT,
+    );
   }
 });

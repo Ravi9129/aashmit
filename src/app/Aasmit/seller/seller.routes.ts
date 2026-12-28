@@ -62,6 +62,14 @@ export const SELLER_ROUTES: Routes = [
         loadComponent: () => import('./components/stock-page/stock-page').then((m) => m.StockPage),
       },
       {
+        path: 'promotions',
+        data: { scope: 'own' },
+        loadComponent: () =>
+          import('@modules/promotions/components/team-promotions-page/team-promotions-page').then(
+            (m) => m.TeamPromotionsPage,
+          ),
+      },
+      {
         path: 'deals',
         data: { scope: 'own' },
         loadComponent: () =>

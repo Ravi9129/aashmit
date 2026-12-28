@@ -134,6 +134,42 @@ export const MASTER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'quantity-offers',
+        loadComponent: () =>
+          import('@modules/quantity-offers/components/quantity-offers-page/quantity-offers-page').then(
+            (m) => m.QuantityOffersPage,
+          ),
+      },
+      {
+        path: 'promotions',
+        data: { scope: 'all' },
+        loadComponent: () =>
+          import('@modules/promotions/components/team-promotions-page/team-promotions-page').then(
+            (m) => m.TeamPromotionsPage,
+          ),
+      },
+      {
+        path: 'articles',
+        loadComponent: () =>
+          import('@modules/articles/components/articles-page/articles-page').then(
+            (m) => m.ArticlesPage,
+          ),
+      },
+      {
+        path: 'newsletter',
+        loadComponent: () =>
+          import('@modules/newsletter/components/subscribers-page/subscribers-page').then(
+            (m) => m.SubscribersPage,
+          ),
+      },
+      {
+        path: 'checks',
+        loadComponent: () =>
+          import('@modules/store-checks/components/store-checks-page/store-checks-page').then(
+            (m) => m.StoreChecksPage,
+          ),
+      },
+      {
         path: 'deals',
         data: { scope: 'all' },
         loadComponent: () =>

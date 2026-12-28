@@ -1,0 +1,23 @@
+<h2>How it works</h2>
+<ol>
+  <li><strong>Apply.</strong> Fill in this form and confirm your email.</li>
+  <li><strong>Wait for approval.</strong> The status is in your seller area.</li>
+  <li><strong>Add products.</strong> One by one, or many at once from a file.</li>
+  <li><strong>Pack orders.</strong> Print the label. The courier picks the parcel up.</li>
+</ol>
+<h2>What it costs</h2>
+<dl>
+  <div>
+    <dt>Commission</dt>
+    <dd>{{ settings().defaultCommissionPercent }}%</dd>
+  </div>
+  <div>
+    <dt>Fee for each order</dt>
+    <dd>₹{{ settings().sellerOrderFee | number }}</dd>
+  </div>
+  <div>
+    <dt>Paid after delivery</dt>
+    <dd>{{ settings().payoutHoldDays }} days</dd>
+  </div>
+</dl>
+<p class="muted">Some categories can have another commission.</p>

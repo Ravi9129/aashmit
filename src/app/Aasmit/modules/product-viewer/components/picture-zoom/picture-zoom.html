@@ -1,0 +1,8 @@
+<div
+  class="frame"
+  [class.zoomed]="origin()"
+  (pointermove)="follow($event)"
+  (pointerleave)="origin.set(null)"
+>
+  <div class="picture" [style.transform-origin]="origin()"><ng-content /></div>
+</div>

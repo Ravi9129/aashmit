@@ -24,10 +24,11 @@ export class ProductDraftService {
       highlights: product.highlights.join('\n'),
       details: product.details.map(({ label, value }) => `${label}: ${value}`).join('\n'),
       sizes: sizesOf(product).join(', '),
-      colors: product.colors.map(({ name, artwork, imageUrls }) => ({
+      colors: product.colors.map(({ name, artwork, imageUrls, spinImageUrls }) => ({
         name,
         color: artwork.color,
         photos: (imageUrls ?? []).join('\n'),
+        spinPhotos: (spinImageUrls ?? []).join('\n'),
       })),
       startingStock: 0,
       cashOnDelivery: product.cashOnDelivery !== false,
@@ -38,6 +39,7 @@ export class ProductDraftService {
     const colors = draft.colors.map((item): ProductColor => {
       const earlier = product?.colors.find(({ name }) => name === item.name.trim());
       const imageUrls = lines(item.photos);
+      const spinImageUrls = lines(item.spinPhotos);
       return {
         name: item.name.trim(),
         artwork: {
@@ -46,6 +48,7 @@ export class ProductDraftService {
           color: item.color,
         },
         ...(imageUrls.length && { imageUrls }),
+        ...(spinImageUrls.length && { spinImageUrls }),
       };
     });
     const sizes = [

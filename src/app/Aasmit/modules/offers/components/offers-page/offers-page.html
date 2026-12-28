@@ -1,0 +1,29 @@
+<app-page-header
+  heading="Offers and coupons"
+  description="Choose a code here and enter it at checkout."
+/>
+<div class="container layout">
+  @if (coupons().length) {
+    <section aria-labelledby="coupons">
+      <h2 class="visually-hidden" id="coupons">Coupons</h2>
+      <ul>
+        @for (coupon of coupons(); track coupon.id) {
+          <li class="panel"><app-coupon-card [coupon]="coupon" /></li>
+        }
+      </ul>
+    </section>
+  }
+  <app-quantity-offer-list class="panel" />
+  @if (timedDeals().length) {
+    <section class="panel" aria-labelledby="timed">
+      <app-section-heading heading="Ending soon" headingId="timed" />
+      <app-product-grid [products]="timedDeals()" />
+    </section>
+  }
+  @if (discounted().length) {
+    <section class="panel" aria-labelledby="discounted">
+      <app-section-heading heading="Biggest savings" headingId="discounted" />
+      <app-product-grid [products]="discounted()" />
+    </section>
+  }
+</div>

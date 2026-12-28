@@ -1,0 +1,38 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: var(--text-section);
+}
+
+ol {
+  display: grid;
+  gap: 10px;
+  padding-left: 20px;
+  margin-bottom: 24px;
+  list-style: decimal;
+}
+
+li::marker {
+  color: var(--color-brand);
+  font-weight: 700;
+}
+
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 10px;
+  border-top: 1px solid var(--color-line);
+}
+
+dd {
+  font-weight: 650;
+}
+
+p {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}

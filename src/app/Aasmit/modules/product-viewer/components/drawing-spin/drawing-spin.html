@@ -1,0 +1,5 @@
+@if (isFlat()) {
+  <app-product-artwork [artwork]="artwork()" [style.transform]="'rotateY(' + angle() + 'deg)'" />
+} @else {
+  <canvas #canvas aria-hidden="true"></canvas>
+}

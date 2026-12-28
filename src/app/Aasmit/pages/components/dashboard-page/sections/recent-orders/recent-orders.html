@@ -1,4 +1,4 @@
-<section id="orders" aria-labelledby="orders-heading">
+<section class="panel" id="orders" aria-labelledby="orders-heading">
   <app-section-heading heading="Recent orders" headingId="orders-heading" />
   @for (order of newest(); track order.id) {
     <app-order-card [order]="order" />

@@ -13,6 +13,7 @@ import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { DeliveryCheck } from '@modules/delivery/components/delivery-check/delivery-check';
 import { PriceAlertButton } from '@modules/price-alerts/components/price-alert-button/price-alert-button';
+import { QuantityOfferList } from '@modules/quantity-offers/components/quantity-offer-list/quantity-offer-list';
 import { ProductQuestions } from '@modules/reviews/components/product-questions/product-questions';
 import { ProductReviews } from '@modules/reviews/components/product-reviews/product-reviews';
 import { Breadcrumb } from '@shared/components/breadcrumb/breadcrumb';
@@ -24,6 +25,7 @@ import { RecentlyViewedService } from '../../services/recently-viewed.service';
 import { productStructuredData } from '../../utils/product-structured-data';
 import { ProductCarousel } from '../product-carousel/product-carousel';
 import { BoughtTogether } from './sections/bought-together/bought-together';
+import { BuyBar } from './sections/buy-bar/buy-bar';
 import { ProductDescription } from './sections/product-description/product-description';
 import { ProductGallery } from './sections/product-gallery/product-gallery';
 import { ProductHeading } from './sections/product-heading/product-heading';
@@ -39,6 +41,7 @@ import { ProductShare } from './sections/product-share/product-share';
   imports: [
     BoughtTogether,
     Breadcrumb,
+    BuyBar,
     DeliveryCheck,
     EmptyState,
     PriceAlertButton,
@@ -52,6 +55,7 @@ import { ProductShare } from './sections/product-share/product-share';
     ProductQuestions,
     ProductReviews,
     ProductShare,
+    QuantityOfferList,
     RouterLink,
   ],
   templateUrl: './product-detail-page.html',

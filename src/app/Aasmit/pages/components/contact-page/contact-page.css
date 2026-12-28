@@ -1,0 +1,46 @@
+:host {
+  display: block;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 16px;
+  padding-block: 16px 24px;
+}
+
+li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  justify-items: start;
+  gap: 4px 14px;
+}
+
+/* The words stay in the column next to the icon. */
+li > * {
+  grid-column: 2;
+}
+
+li > app-icon {
+  grid-row: 1 / span 3;
+  grid-column: 1;
+  width: 24px;
+  height: 24px;
+  padding: 10px;
+  box-sizing: content-box;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-brand);
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+a {
+  padding-block: 8px;
+  color: var(--color-brand);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}

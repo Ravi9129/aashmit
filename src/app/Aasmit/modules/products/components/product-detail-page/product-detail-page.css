@@ -5,33 +5,52 @@
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
-  padding-block: 8px 48px;
+  gap: 12px;
+  padding-block: 6px 24px;
 }
 
 .main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: 12px;
+}
+
+.tools {
+  gap: 4px 24px;
+  padding-block: 4px;
+  border-block: 1px solid var(--color-line);
 }
 
 .missing {
   padding-block: 56px;
 }
 
+/* The details fill the space below the pictures, next to the long column with the options. */
 @media (min-width: 900px) {
-  .layout {
-    gap: 40px;
+  .layout,
+  .main {
+    gap: 16px;
   }
 
   .main {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    gap: 48px;
-    align-items: start;
+    grid-template-areas:
+      'gallery info'
+      'details info';
+    grid-template-rows: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 
-  app-product-gallery {
-    position: sticky;
-    top: calc(var(--header-height) + 16px);
+  .gallery {
+    grid-area: gallery;
+  }
+
+  .info {
+    grid-area: info;
+    align-content: start;
+    padding: 28px;
+  }
+
+  .details {
+    grid-area: details;
   }
 }

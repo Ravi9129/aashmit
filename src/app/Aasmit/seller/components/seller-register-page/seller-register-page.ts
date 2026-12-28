@@ -13,13 +13,22 @@ import { createPasswordGroup } from '@users/core/utils/password-group';
 import { testUserId } from '@users/core/utils/test-user-id';
 import { SellerDetails } from '../../models/seller-account.model';
 import { SellerAccountService } from '../../services/seller-account.service';
+import { RegisterSteps } from './sections/register-steps/register-steps';
 import { SellerForm } from '../seller-form/seller-form';
 
 /** Registers a store: details, code, confirmation. The master team approves it afterwards. */
 
 @Component({
   selector: 'app-seller-register-page',
-  imports: [AccountConfirmation, OtpForm, PageHeader, PasswordFields, RouterLink, SellerForm],
+  imports: [
+    AccountConfirmation,
+    OtpForm,
+    PageHeader,
+    PasswordFields,
+    RegisterSteps,
+    RouterLink,
+    SellerForm,
+  ],
   templateUrl: './seller-register-page.html',
   styleUrl: './seller-register-page.css',
 })

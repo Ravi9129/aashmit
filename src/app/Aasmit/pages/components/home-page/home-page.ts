@@ -11,7 +11,6 @@ import { HeroBanner } from './sections/hero-banner/hero-banner';
 import { MoodCollections } from './sections/mood-collections/mood-collections';
 import { OfferCards } from './sections/offer-cards/offer-cards';
 import { ShopPanels } from './sections/shop-panels/shop-panels';
-import { TrustStrip } from './sections/trust-strip/trust-strip';
 
 /** Reads the data and hands it to the sections, which only display it. */
 @Component({
@@ -26,7 +25,6 @@ import { TrustStrip } from './sections/trust-strip/trust-strip';
     OfferCards,
     ProductCarousel,
     ShopPanels,
-    TrustStrip,
   ],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css',

@@ -1,0 +1,9 @@
+<button
+  type="button"
+  class="button button--small"
+  [class.button--outline]="isFollowing()"
+  [attr.aria-pressed]="isFollowing()"
+  (click)="toggle()"
+>
+  {{ isFollowing() ? 'Following' : 'Follow store' }}
+</button>

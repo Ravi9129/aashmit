@@ -1,0 +1,8 @@
+<p>
+  @if (missing()) {
+    Add <strong>₹{{ missing() | number: '1.0-2' }}</strong> more for free shipping.
+  } @else {
+    Your order has free shipping.
+  }
+</p>
+<div class="bar" aria-hidden="true"><span [style.width.%]="percent()"></span></div>

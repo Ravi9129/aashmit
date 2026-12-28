@@ -1,0 +1,43 @@
+:host {
+  display: block;
+}
+
+.container {
+  gap: 16px;
+  padding-block: 16px 24px;
+}
+
+article p {
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+article p + p {
+  margin-top: 16px;
+}
+
+article .muted {
+  font-size: 0.875rem;
+}
+
+/* The picture belongs to the wide screen only. The products below show the same things. */
+app-product-picture {
+  display: none;
+}
+
+@media (min-width: 1000px) {
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: center;
+    gap: 48px;
+  }
+
+  app-product-picture {
+    --artwork-height: 220px;
+    display: block;
+    height: 270px;
+    border-radius: var(--radius-md);
+  }
+}

@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 8px;
+  font-size: 1.25rem;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+li {
+  display: grid;
+  padding: 10px 14px;
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-accent-soft) 45%, #fff);
+}
+
+strong {
+  color: var(--color-brand);
+}
+
+span {
+  font-size: 0.875rem;
+}
+
+p {
+  margin-top: 6px;
+  font-size: 0.875rem;
+}

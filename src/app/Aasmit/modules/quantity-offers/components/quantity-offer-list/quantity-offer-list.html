@@ -1,0 +1,12 @@
+@if (offers().length) {
+  <h2>Buy more, save more</h2>
+  <ul>
+    @for (offer of offers(); track offer.id) {
+      <li>
+        <strong>{{ offer.percent }}% off</strong>
+        <span>{{ offer.pieces }} or more pieces</span>
+      </li>
+    }
+  </ul>
+  <p class="muted">Any products together. Taken off in your bag.</p>
+}

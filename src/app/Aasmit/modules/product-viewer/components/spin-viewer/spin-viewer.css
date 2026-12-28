@@ -1,0 +1,63 @@
+:host {
+  position: relative;
+  display: block;
+  overflow: hidden;
+}
+
+.stage {
+  height: 100%;
+  padding: 3% 3% 52px;
+  border-radius: inherit;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.stage:focus-visible {
+  outline-offset: -4px;
+}
+
+.controls {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 18px 0 4px;
+  border-radius: 22px;
+  background: rgb(255 255 255 / 0.94);
+  box-shadow: var(--shadow-card);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.controls app-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.track {
+  position: relative;
+  width: 92px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--color-line);
+}
+
+.track span {
+  position: absolute;
+  top: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-brand);
+  transform: translateX(-50%);
+}

@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+.container {
+  padding-block: 16px 24px;
+}
+
+.actions {
+  margin-top: 10px;
+}

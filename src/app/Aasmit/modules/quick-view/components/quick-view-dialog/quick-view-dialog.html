@@ -1,0 +1,19 @@
+@if (product(); as item) {
+  <dialog #dialog [attr.aria-label]="'Quick view: ' + item.name" (close)="close()">
+    <button type="button" class="icon-button" aria-label="Close" (click)="dialog.close()">
+      <app-icon name="close" />
+    </button>
+    <div class="layout">
+      <app-product-gallery [product]="item" [color]="color()" />
+      <div class="stack">
+        <app-product-heading [product]="item" />
+        <app-product-purchase
+          [product]="item"
+          [color]="color()"
+          (colorChanged)="color.set($event)"
+        />
+        <a [routerLink]="['/products', item.id]">See all details</a>
+      </div>
+    </div>
+  </dialog>
+}

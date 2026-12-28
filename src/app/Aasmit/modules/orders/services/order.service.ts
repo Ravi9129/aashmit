@@ -100,17 +100,21 @@ export class OrderService {
   totals(order: Order): OrderTotals {
     const subtotal = order.lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
     const pointsDiscount = order.pointsUsed ?? 0;
-    const discount = order.lines.reduce((sum, line) => sum + line.discount, 0) - pointsDiscount;
+    const offerDiscount = order.offerDiscount ?? 0;
+    const discount =
+      order.lines.reduce((sum, line) => sum + line.discount, 0) - pointsDiscount - offerDiscount;
     const giftFee = order.gift?.fee ?? 0;
     const cashFee = order.cashFee ?? 0;
     return {
       subtotal,
       discount,
+      offerDiscount,
       pointsDiscount,
       shipping: order.shipping,
       giftFee,
       cashFee,
-      total: subtotal - discount - pointsDiscount + order.shipping + giftFee + cashFee,
+      total:
+        subtotal - offerDiscount - discount - pointsDiscount + order.shipping + giftFee + cashFee,
     };
   }
 

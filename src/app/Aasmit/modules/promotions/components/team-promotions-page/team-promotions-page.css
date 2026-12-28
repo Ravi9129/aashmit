@@ -1,0 +1,8 @@
+h2 {
+  margin-block: 20px 12px;
+  font-size: var(--text-section);
+}
+
+form {
+  max-width: 420px;
+}

@@ -16,7 +16,10 @@ describe('ProductDraftService', () => {
   it('keeps the stock of old options and starts new ones', () => {
     const draft = service().toDraft(product);
     draft.sizes = 'M, 3XL';
-    draft.colors = [draft.colors[0], { name: 'White', color: '#ffffff', photos: '/w.jpg\n' }];
+    draft.colors = [
+      draft.colors[0],
+      { name: 'White', color: '#ffffff', photos: '/w.jpg\n', spinPhotos: '/1.jpg\n/2.jpg' },
+    ];
     draft.startingStock = 7;
     const changed = service().toProduct(draft, { sellerId: 'x', category, product });
     const stock = Object.fromEntries(changed.variants.map(({ id, stock }) => [id, stock]));
@@ -27,5 +30,6 @@ describe('ProductDraftService', () => {
       'white-3xl': 7,
     });
     expect(changed.colors[1].imageUrls).toEqual(['/w.jpg']);
+    expect(changed.colors[1].spinImageUrls).toEqual(['/1.jpg', '/2.jpg']);
   });
 });

@@ -1,7 +1,4 @@
-<app-page-header
-  heading="My account"
-  description="Your orders, bag and saved products in one place."
->
+<app-page-header heading="My account">
   <div class="actions">
     @if (customerId()) {
       <span>Signed in as {{ session()?.name }}</span>
@@ -12,14 +9,8 @@
   </div>
 </app-page-header>
 
-<div class="container layout">
-  <app-account-summary
-    [orderCount]="orders().length"
-    [bagCount]="cart.count()"
-    [savedCount]="wishlist.count()"
-    (bagOpened)="cart.isOpen.set(true)"
-  />
-  <app-account-links />
+<div class="container layout" [class.short]="!orders().length && !wishlist.count()">
+  <app-account-links [links]="links()" />
   <app-recent-orders [orders]="orders()" />
   <app-saved-products [products]="wishlist.products()" />
 </div>

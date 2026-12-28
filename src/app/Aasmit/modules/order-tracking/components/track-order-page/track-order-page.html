@@ -1,0 +1,46 @@
+<app-page-header heading="Track your order" description="No sign in needed." />
+<div class="container layout">
+  <form class="panel stack" [formGroup]="form" (ngSubmit)="track()">
+    <app-form-field
+      label="Order number"
+      hint="From your order page or receipt"
+      [control]="form.controls.orderId"
+    />
+    <app-form-field
+      label="Mobile number"
+      type="tel"
+      hint="10 digits, as in the delivery address"
+      [control]="form.controls.phone"
+    />
+    @if (isMissing()) {
+      <p class="problem" role="alert">
+        No order fits this number and phone. Check both and try again.
+      </p>
+    }
+    <button type="submit" class="button">Track order</button>
+    <p class="muted">Signed in? <a routerLink="/orders">See all your orders</a></p>
+  </form>
+  @if (order(); as item) {
+    <section class="panel stack" aria-labelledby="tracking">
+      <div class="actions">
+        <h2 id="tracking">Order {{ item.id }}</h2>
+        <app-order-status [status]="item.status" />
+      </div>
+      @if (item.expectedBy && !['delivered', 'cancelled'].includes(item.status)) {
+        <p>
+          Arrives by <strong>{{ item.expectedBy | date: 'EEEE, d MMMM' }}</strong>
+        </p>
+      }
+      <app-order-timeline [order]="item" />
+    </section>
+  } @else {
+    <section class="panel tips">
+      <h2>What the steps mean</h2>
+      <ul>
+        <li><strong>Packed:</strong> the seller has your parcel ready.</li>
+        <li><strong>Shipped:</strong> the courier has it and it has a tracking number.</li>
+        <li><strong>Out for delivery:</strong> it reaches you today. Keep your phone near.</li>
+      </ul>
+    </section>
+  }
+</div>

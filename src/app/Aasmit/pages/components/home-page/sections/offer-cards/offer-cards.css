@@ -24,15 +24,15 @@ a {
   height: 100%;
   min-height: 72px;
   padding: 12px 44px 12px 18px;
-  border: 1px solid #e5c58c;
   border-radius: var(--radius-md);
-  background: var(--color-surface);
+  background: linear-gradient(110deg, var(--color-surface) 55%, var(--color-accent-soft));
+  box-shadow: var(--shadow-card);
   text-decoration: none;
-  transition: background-color 0.15s;
+  transition: box-shadow 0.2s;
 }
 
 a:hover {
-  background: var(--color-accent-soft);
+  box-shadow: var(--shadow-raised);
 }
 
 a:focus-visible {
@@ -40,7 +40,6 @@ a:focus-visible {
 }
 
 li:first-child a {
-  border-color: transparent;
   background: linear-gradient(110deg, var(--color-brand-deep), #8f1b3d);
   color: #fff6ee;
 }

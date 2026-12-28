@@ -5,4 +5,5 @@ export type ColorGroup = FormGroup<{
   name: FormControl<string>;
   color: FormControl<string>;
   photos: FormControl<string>;
+  spinPhotos: FormControl<string>;
 }>;

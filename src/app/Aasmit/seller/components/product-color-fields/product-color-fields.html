@@ -10,6 +10,12 @@
     hint="One on each line. Uploading comes with the backend"
     [control]="group().controls.photos"
   />
+  <app-form-field
+    label="360° photo addresses"
+    type="textarea"
+    hint="24 to 36 photos taken around the product, starting at the front. One on each line"
+    [control]="group().controls.spinPhotos"
+  />
 </div>
 @if (canRemove()) {
   <button type="button" class="text-button" (click)="removed.emit()">Remove colour</button>

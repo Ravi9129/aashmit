@@ -1,3 +1,9 @@
-<a routerLink="/" [attr.aria-label]="brandName + ' home'"
-  ><img src="images/aasmit-wordmark.png" alt="" width="485" height="118"
-/></a>
+<a routerLink="/" [attr.aria-label]="brandName + ' home'">
+  <img class="emblem" [src]="emblem()" alt="" width="339" height="243" />
+  <span class="name">
+    <img [src]="wordmark()" alt="" width="485" height="118" />
+    @if (withTagline()) {
+      <span class="tagline" aria-hidden="true">{{ tagline }}</span>
+    }
+  </span>
+</a>

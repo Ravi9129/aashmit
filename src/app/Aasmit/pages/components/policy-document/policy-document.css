@@ -6,8 +6,8 @@
 
 .layout {
   display: grid;
-  gap: 40px;
-  padding-block: 32px;
+  gap: 12px;
+  padding-block: 16px 24px;
 }
 
 nav h2 {
@@ -35,15 +35,18 @@ nav a:hover {
 
 .sections {
   display: grid;
-  gap: 44px;
-  max-width: 68ch;
-  font-size: 1.0625rem;
+  gap: 32px;
   line-height: 1.65;
 }
 
 section h2 {
   margin-bottom: 14px;
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  font-size: 1.5rem;
+}
+
+section p,
+section ul {
+  max-width: 72ch;
 }
 
 section p + p,
@@ -67,13 +70,12 @@ section li + li {
 @media (min-width: 1024px) {
   .layout {
     grid-template-columns: 300px minmax(0, 1fr);
-    gap: 96px;
-    padding-block: 72px;
+    gap: 16px;
   }
 
   nav {
     position: sticky;
-    top: calc(var(--header-height) + 32px);
+    top: calc(var(--header-height) + 16px);
     align-self: start;
   }
 }

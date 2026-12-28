@@ -11,9 +11,9 @@ li {
   display: grid;
   grid-template-rows: auto auto 1fr auto;
   gap: 6px;
-  padding: 16px;
-  border: 1px solid var(--color-line);
+  padding: 20px;
   border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
 }
 
 h3 {

@@ -3,6 +3,12 @@
     <dt>Products</dt>
     <dd>₹{{ totals().subtotal | number }}</dd>
   </div>
+  @if (totals().offerDiscount) {
+    <div>
+      <dt>Buy more, save more</dt>
+      <dd class="saving">-₹{{ totals().offerDiscount | number }}</dd>
+    </div>
+  }
   @if (totals().discount) {
     <div>
       <dt>Coupon {{ couponCode() }}</dt>

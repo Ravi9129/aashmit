@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  overflow: hidden;
+}
+
+.frame,
+.picture {
+  height: 100%;
+}
+
+.picture {
+  transition: transform 0.25s ease-out;
+}
+
+.zoomed .picture {
+  transform: scale(2.1);
+}

@@ -6,7 +6,7 @@
   }
 </p>
 <div class="layout">
-  <div class="stack">
+  <div class="stack panel">
     <app-order-lines [lines]="order().lines" />
     @if (order().gift; as gift) {
       <section>
@@ -17,16 +17,16 @@
     <ng-content />
   </div>
   <div class="stack">
-    <section>
+    <section class="panel">
       <h2>Tracking</h2>
       <app-order-timeline [order]="order()" />
       <app-failed-delivery-list [order]="order()" />
     </section>
-    <section>
+    <section class="panel">
       <h2>Deliver to</h2>
       <app-address-card [address]="order().address" />
     </section>
-    <section>
+    <section class="panel">
       <h2>Payment</h2>
       <app-price-summary [totals]="totals()" [couponCode]="order().couponCode" />
       <p class="muted">{{ paymentText() }}</p>

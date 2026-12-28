@@ -17,7 +17,7 @@
     }
   </p>
   @if (entries().length) {
-    <div class="table-scroll">
+    <div class="panel table-scroll">
       <table class="data-table">
         <thead>
           <tr>
@@ -45,7 +45,11 @@
       </table>
     </div>
   } @else {
-    <app-empty-state heading="No points yet" text="Your next order brings the first ones.">
+    <app-empty-state
+      class="panel"
+      heading="No points yet"
+      text="Your next order brings the first ones."
+    >
       <a class="button" routerLink="/products">Shop all products</a>
     </app-empty-state>
   }

@@ -42,7 +42,7 @@ export interface OrderLine {
   /** Price of one when it was ordered. */
   price: number;
   quantity: number;
-  /** This line's share of the coupon and the reward points. */
+  /** This line's share of the quantity offer, the coupon and the reward points. */
   discount: number;
   /** Rate when it was ordered, so later changes do not touch old orders. */
   commissionPercent: number;
@@ -74,6 +74,8 @@ export interface Order {
   lines: OrderLine[];
   shipping: number;
   couponCode?: string;
+  /** Saved with "Buy more, save more". */
+  offerDiscount?: number;
   /** Reward points paid with this order. */
   pointsUsed?: number;
   /** Points percent when it was ordered, so later changes do not touch old orders. */
@@ -103,6 +105,8 @@ export interface OrderTotals {
   subtotal: number;
   /** Coupon only. */
   discount: number;
+  /** Saved with "Buy more, save more". */
+  offerDiscount: number;
   pointsDiscount: number;
   shipping: number;
   giftFee: number;

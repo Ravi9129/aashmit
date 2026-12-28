@@ -4,7 +4,8 @@
 
 ul {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px 16px;
   padding: 16px;
   border-radius: var(--radius-md);
   background: var(--color-surface-muted);

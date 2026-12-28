@@ -4,14 +4,21 @@
   [bagCount]="cart.count()"
   [savedCount]="wishlist.count()"
   [unreadCount]="unreadCount()"
+  [linkPicture]="linkPicture"
   (bagOpened)="cart.isOpen.set(true)"
 >
   <app-search-form search inputId="navbar-search" />
 </app-navbar>
+<ng-template #linkPicture let-link>
+  @if (categoryArtworks().get(link.path); as artwork) {
+    <app-product-picture [artwork]="artwork" />
+  }
+</ng-template>
 <main #main id="main-content" tabindex="-1">
   <router-outlet />
 </main>
-<app-footer />
+<app-footer><app-trust-strip promises /><app-newsletter-form promises /></app-footer>
 <app-scroll-to-top />
 <app-compare-bar />
 <app-cart-drawer />
+<app-quick-view-dialog />

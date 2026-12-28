@@ -1,0 +1,30 @@
+<app-page-header
+  heading="Contact us"
+  description="Tell us your order number and we can help faster."
+/>
+<ul class="container">
+  <li class="panel">
+    <app-icon name="user" />
+    <h2>Ask our support team</h2>
+    <p>Write from your account and follow the answer there.</p>
+    <a routerLink="/support">Open support</a>
+  </li>
+  <li class="panel">
+    <app-icon name="truck" />
+    <h2>Where is my order?</h2>
+    <p>See every step with your order number and phone.</p>
+    <a routerLink="/track-order">Track your order</a>
+  </li>
+  <li class="panel">
+    <app-icon name="bell" />
+    <h2>Email</h2>
+    <p>For everything else, or when you have no account.</p>
+    <a [href]="'mailto:' + site.supportEmail">{{ site.supportEmail }}</a>
+  </li>
+  <li class="panel">
+    <app-icon name="store" />
+    <h2>Office and complaints</h2>
+    <p>{{ site.legalName }}<br />{{ site.address }}</p>
+    <p>Grievance officer: {{ site.grievanceOfficer }}</p>
+  </li>
+</ul>

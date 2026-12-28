@@ -73,7 +73,7 @@ export class BulkProductService {
         details: split(cell('details')).join('\n'),
         sizes: split(cell('sizes')).join(', '),
         colors: colors.flatMap((match) =>
-          match ? [{ name: match[1], color: match[2], photos: '' }] : [],
+          match ? [{ name: match[1], color: match[2], photos: '', spinPhotos: '' }] : [],
         ),
         startingStock: stock,
         cashOnDelivery: !isSame(cell('cash on delivery'), 'no'),

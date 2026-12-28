@@ -1,5 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
 import { CashOnDeliveryService } from '@modules/orders/services/cash-on-delivery.service';
 import { SellerAccountService } from '@seller/services/seller-account.service';
@@ -10,7 +11,7 @@ import { Product } from '@shared/models/product.model';
 
 @Component({
   selector: 'app-product-promises',
-  imports: [DecimalPipe, Icon],
+  imports: [DecimalPipe, Icon, RouterLink],
   templateUrl: './product-promises.html',
   styleUrl: './product-promises.css',
 })

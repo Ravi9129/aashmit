@@ -14,6 +14,18 @@ export const PAGE_ROUTES: Routes = [
       import('./components/dashboard-page/dashboard-page').then((m) => m.DashboardPage),
   },
   {
+    path: 'contact',
+    title: 'Contact us | Aasmit',
+    loadComponent: () =>
+      import('./components/contact-page/contact-page').then((m) => m.ContactPage),
+  },
+  {
+    path: 'sitemap',
+    title: 'All pages | Aasmit',
+    loadComponent: () =>
+      import('./components/sitemap-page/sitemap-page').then((m) => m.SitemapPage),
+  },
+  {
     path: 'faq',
     title: 'FAQs | Aasmit',
     loadComponent: () => import('./components/faq-page/faq-page').then((m) => m.FaqPage),

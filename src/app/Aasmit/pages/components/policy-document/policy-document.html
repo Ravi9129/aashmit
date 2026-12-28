@@ -6,7 +6,7 @@
 </app-page-header>
 
 <div class="container layout">
-  <nav aria-label="On this page">
+  <nav class="panel" aria-label="On this page">
     <h2>On this page</h2>
     <ol>
       @for (section of content().sections; track section.id) {
@@ -17,7 +17,7 @@
     </ol>
   </nav>
 
-  <div class="sections">
+  <div class="panel sections">
     @for (section of content().sections; track section.id; let index = $index) {
       <section [id]="section.id">
         <h2>{{ index + 1 }}. {{ section.heading }}</h2>

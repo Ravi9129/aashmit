@@ -45,6 +45,7 @@ describe('OrderService', () => {
     expect(service.totals(order)).toEqual({
       subtotal: 1398,
       discount: 98,
+      offerDiscount: 0,
       pointsDiscount: 0,
       giftFee: 0,
       shipping: 0,

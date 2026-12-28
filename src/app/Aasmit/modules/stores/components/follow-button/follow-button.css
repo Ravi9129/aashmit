@@ -1,0 +1,7 @@
+:host {
+  display: inline-block;
+}
+
+.button {
+  min-height: 44px;
+}

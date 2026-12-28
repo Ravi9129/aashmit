@@ -1,6 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrandService } from '@modules/brands/services/brand.service';
+import { PromotionService } from '@modules/promotions/services/promotion.service';
+import { QuickViewService } from '@modules/quick-view/services/quick-view.service';
 import { StarRating } from '@modules/reviews/components/star-rating/star-rating';
 import { ReviewService } from '@modules/reviews/services/review.service';
 import { Icon } from '@shared/components/icon/icon';
@@ -23,11 +25,15 @@ export class ProductCard {
   private readonly brand = inject(BrandService);
   private readonly review = inject(ReviewService);
 
+  protected readonly quickView = inject(QuickViewService);
+
   readonly product = input.required<Product>();
   protected readonly isSaved = computed(() => this.wishlist.has(this.product().id));
   protected readonly brandName = computed(
     () => this.brand.brandById(this.product().brandId)?.name ?? '',
   );
+  private readonly promotion = inject(PromotionService);
+  protected readonly isSponsored = computed(() => this.promotion.isActive(this.product().id));
   protected readonly rating = computed(() => this.review.summary(this.product().id));
   protected readonly isSoldOut = computed(() => !totalStock(this.product()));
   /** With several colours or sizes the shopper chooses on the product page. */

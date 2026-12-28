@@ -17,7 +17,7 @@
 
 <div class="container layout">
   @for (topic of topics(); track topic.id) {
-    <section [id]="topic.id" [attr.aria-labelledby]="topic.id + '-heading'">
+    <section class="panel" [id]="topic.id" [attr.aria-labelledby]="topic.id + '-heading'">
       <h2 [id]="topic.id + '-heading'">{{ topic.title }}</h2>
       <div>
         @for (item of topic.items; track item.question) {

@@ -1,0 +1,59 @@
+<app-console-page
+  heading="Promoted products"
+  description="Shown first in lists with the word Sponsored, two at most. There is no charge yet."
+>
+  @if (rows().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Asked on</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Action</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.promotion.id) {
+            <tr>
+              <td>{{ row.name }}</td>
+              <td>{{ row.promotion.requestedOn | date: 'd MMM y' }}</td>
+              <td>{{ statusLabels[row.promotion.status] }}</td>
+              <td class="actions">
+                @if (scope() === 'all' && row.promotion.status === 'in-review') {
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="promotion.approve(row.promotion.id)"
+                  >
+                    Approve
+                  </button>
+                }
+                @if (row.promotion.status !== 'stopped') {
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="promotion.stop(row.promotion.id)"
+                  >
+                    Stop
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No promoted products" />
+  }
+  <h2>Promote a product</h2>
+  <form class="stack" (submit)="$event.preventDefault(); request()">
+    <app-form-field label="Product" type="select" [options]="options()" [control]="choice" />
+    <div>
+      <button type="submit" class="button">
+        {{ scope() === 'all' ? 'Show it first' : 'Ask to promote' }}
+      </button>
+    </div>
+  </form>
+</app-console-page>

@@ -1,0 +1,66 @@
+:host {
+  display: block;
+  border-bottom: 1px solid rgb(255 246 238 / 0.16);
+  background: rgb(255 246 238 / 0.05);
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: 20px;
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 6px;
+  text-align: center;
+}
+
+app-icon {
+  width: 24px;
+  height: 24px;
+  padding: 9px;
+  box-sizing: content-box;
+  border: 1px solid var(--color-accent);
+  border-radius: 50%;
+  color: var(--color-accent);
+}
+
+strong,
+span {
+  display: block;
+}
+
+strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+span {
+  color: #ecd3d0;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 768px) {
+  li {
+    flex-direction: row;
+    justify-content: center;
+    gap: 14px;
+    text-align: left;
+  }
+
+  li:first-child {
+    justify-content: start;
+  }
+
+  li:last-child {
+    justify-content: end;
+  }
+
+  strong {
+    font-size: 1rem;
+  }
+}

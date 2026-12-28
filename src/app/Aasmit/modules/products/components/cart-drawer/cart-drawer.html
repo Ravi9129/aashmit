@@ -30,13 +30,11 @@
         <span>Subtotal</span>
         <strong>₹{{ cart.subtotal() | number: '1.0-2' }}</strong>
       </p>
-      <p class="note">
-        @if (amountToFreeShipping()) {
-          Add ₹{{ amountToFreeShipping() | number: '1.0-2' }} more for free shipping.
-        } @else {
-          Your order has free shipping.
-        }
-      </p>
+      <app-quantity-offer-progress [pieces]="cart.count()" />
+      <app-free-delivery-bar
+        [subtotal]="cart.subtotal()"
+        [freeFrom]="settings().freeShippingAbove"
+      />
       <a class="button" routerLink="/checkout" (click)="close()">Go to checkout</a>
     </div>
   } @else {

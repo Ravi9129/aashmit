@@ -24,9 +24,8 @@ main {
   color: #fbeee9;
 }
 
-.intro img {
-  width: 150px;
-  height: auto;
+app-brand-logo {
+  --logo-height: 34px;
 }
 
 .intro p {

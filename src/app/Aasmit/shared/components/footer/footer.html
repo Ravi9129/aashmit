@@ -1,16 +1,9 @@
 <footer>
+  <ng-content select="[promises]" />
   <div class="container ornament" aria-hidden="true"></div>
   <div class="container main">
     <section class="brand" aria-label="Contact">
-      <a routerLink="/" [attr.aria-label]="site.brandName + ' home'">
-        <img
-          src="images/aasmit-wordmark-light.png"
-          alt=""
-          width="485"
-          height="118"
-          loading="lazy"
-        />
-      </a>
+      <app-brand-logo [light]="true" [withTagline]="true" />
       <p>Everyday clothing and artificial jewellery, made to be worn together.</p>
       <p>
         Need help?
@@ -18,7 +11,7 @@
       </p>
     </section>
     @for (group of groups; track group.heading) {
-      <nav [attr.aria-label]="group.heading">
+      <nav [attr.aria-label]="group.heading" [class.long]="group.links.length > 6">
         <h2>{{ group.heading }}</h2>
         <ul>
           @for (link of group.links; track link.label) {

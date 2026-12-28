@@ -2,11 +2,16 @@
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+  background: var(--color-page);
 }
 
 main {
   flex: 1;
   outline: none;
+}
+
+app-footer {
+  margin-top: 24px;
 }
 
 .skip-link {
@@ -22,4 +27,9 @@ main {
 
 .skip-link:focus {
   transform: none;
+}
+
+/* Small pictures in the navbar menus. */
+app-product-picture {
+  height: 100%;
 }

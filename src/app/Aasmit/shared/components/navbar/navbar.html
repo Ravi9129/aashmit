@@ -26,6 +26,13 @@
                 {{ menu.label }}
                 <app-icon name="chevron-down" />
               </button>
+              @if (openLabel() === menu.label) {
+                <app-mega-menu
+                  [menu]="menu"
+                  [linkPicture]="linkPicture()"
+                  (navigated)="closeMenu()"
+                />
+              }
             </li>
           }
           @for (link of links; track link.path) {
@@ -49,6 +56,7 @@
     <div class="end">
       <a class="icon-button" routerLink="/dashboard" aria-label="My account">
         <app-icon name="user" />
+        <span class="label">Account</span>
       </a>
       <a
         class="icon-button"
@@ -56,6 +64,7 @@
         [attr.aria-label]="'Notifications, ' + unreadCount() + ' new'"
       >
         <app-icon name="bell" />
+        <span class="label" aria-hidden="true">Alerts</span>
         @if (unreadCount()) {
           <span class="count" aria-hidden="true">{{ unreadCount() }}</span>
         }
@@ -67,6 +76,7 @@
         [attr.aria-label]="'Saved products, ' + savedCount()"
       >
         <app-icon name="heart" />
+        <span class="label">Saved</span>
         @if (savedCount()) {
           <span class="count" aria-hidden="true">{{ savedCount() }}</span>
         }
@@ -78,16 +88,13 @@
         (click)="bagOpened.emit()"
       >
         <app-icon name="bag" />
+        <span class="label">Bag</span>
         @if (bagCount()) {
           <span class="count" aria-hidden="true">{{ bagCount() }}</span>
         }
       </button>
     </div>
   </div>
-
-  @if (openMenu(); as menu) {
-    <app-mega-menu [menu]="menu" (navigated)="closeMenu()" />
-  }
 </header>
 
 <app-mobile-menu [open]="isMobileMenuOpen()" (closed)="isMobileMenuOpen.set(false)" />

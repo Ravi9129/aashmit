@@ -1,4 +1,4 @@
-/* Height comes from the parent through --logo-height. */
+/* The parent sets the size of the letters through --logo-height. */
 :host {
   display: inline-flex;
 }
@@ -6,10 +6,30 @@
 a {
   display: inline-flex;
   align-items: center;
+  gap: calc(var(--logo-height, 28px) * 0.3);
   min-height: 44px;
+  text-decoration: none;
 }
 
 img {
+  display: block;
   width: auto;
-  height: var(--logo-height, 32px);
+  height: var(--logo-height, 28px);
+}
+
+.emblem {
+  height: calc(var(--logo-height, 28px) * 1.6);
+}
+
+.name {
+  display: grid;
+  gap: calc(var(--logo-height, 28px) * 0.2);
+}
+
+.tagline {
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
 }

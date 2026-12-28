@@ -4,6 +4,7 @@ export const SELLER_LINKS: ConsoleLink[] = [
   { icon: 'chart', label: 'Overview', path: '/seller' },
   { icon: 'tag', label: 'Products', path: '/seller/products' },
   { icon: 'cash', label: 'Deals', path: '/seller/deals' },
+  { icon: 'star', label: 'Promoted products', path: '/seller/promotions' },
   { icon: 'box', label: 'Stock', path: '/seller/stock' },
   { icon: 'bag', label: 'Orders', path: '/seller/orders' },
   { icon: 'returns', label: 'Returns', path: '/seller/returns' },

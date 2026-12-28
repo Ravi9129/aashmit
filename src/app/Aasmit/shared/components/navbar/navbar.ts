@@ -1,6 +1,7 @@
-import { Component, computed, ElementRef, inject, input, output, signal } from '@angular/core';
+import { Component, ElementRef, inject, input, output, signal, TemplateRef } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { NAV_MENUS, PRIMARY_LINKS } from '@shared/data/navigation.data';
+import { NavLink } from '@shared/models/navigation.model';
 import { BrandLogo } from '../brand-logo/brand-logo';
 import { Icon } from '../icon/icon';
 import { MegaMenu } from '../mega-menu/mega-menu';
@@ -24,15 +25,14 @@ export class Navbar {
   readonly bagCount = input.required<number>();
   readonly savedCount = input.required<number>();
   readonly unreadCount = input(0);
+  /** Draws the small picture of a menu link. */
+  readonly linkPicture = input<TemplateRef<{ $implicit: NavLink }>>();
   readonly bagOpened = output<void>();
 
   protected readonly menus = NAV_MENUS;
   protected readonly links = PRIMARY_LINKS;
   protected readonly isMobileMenuOpen = signal(false);
   protected readonly openLabel = signal<string | null>(null);
-  protected readonly openMenu = computed(
-    () => this.menus.find((menu) => menu.label === this.openLabel()) ?? null,
-  );
   private openedByHover = false;
 
   protected openOnHover(label: string, event: PointerEvent): void {

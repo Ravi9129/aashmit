@@ -41,6 +41,19 @@ describe('CheckoutService', () => {
     expect(TestBed.inject(CartService).count()).toBe(0);
   });
 
+  it('takes off the quantity offer, then the coupon, and saves both with the order', () => {
+    add('zip-travel-hoodie', 'midnight-m');
+    add('zip-travel-hoodie', 'midnight-m');
+    add('blue-stone-ring');
+    const { subtotal, offerDiscount } = checkout.totals();
+    expect(offerDiscount).toBe(Math.round(subtotal * 0.05));
+    checkout.applyCoupon('AASMIT10');
+    const totals = checkout.totals();
+    expect(totals.total).toBe(subtotal - offerDiscount - totals.discount);
+    const [order] = orders.ordersByCheckout(checkout.placeOrders('me', address)!);
+    expect(orders.totals(order)).toEqual(totals);
+  });
+
   it('does not place an empty bag or one above the cash limit', () => {
     expect(checkout.placeOrders('me', address)).toBeNull();
     add('blue-stone-ring');

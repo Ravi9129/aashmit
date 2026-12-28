@@ -1,21 +1,23 @@
-<nav aria-label="Categories">
-  <ul class="categories">
-    @for (category of categories(); track category.slug) {
-      <li>
-        <a
-          [routerLink]="['/', category.department, category.slug]"
-          routerLinkActive="active"
-          ariaCurrentWhenActive="page"
-        >
-          <span class="product-stage" [style.--stage-tint]="category.artwork.backdrop">
-            <app-product-artwork [artwork]="category.artwork" />
-          </span>
-          {{ category.label }}
-        </a>
-      </li>
-    }
-  </ul>
-</nav>
+@if (categories().length) {
+  <nav aria-label="Categories">
+    <ul class="categories">
+      @for (category of categories(); track category.slug) {
+        <li>
+          <a
+            [routerLink]="['/', category.department, category.slug]"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            <span class="product-stage" [style.--stage-tint]="category.artwork.backdrop">
+              <app-product-artwork [artwork]="category.artwork" />
+            </span>
+            {{ category.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+}
 
 <div class="toolbar">
   <nav aria-label="Departments">

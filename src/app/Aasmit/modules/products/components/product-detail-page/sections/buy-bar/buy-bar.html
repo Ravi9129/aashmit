@@ -1,0 +1,19 @@
+<div class="bar" [class.visible]="isVisible()" [attr.inert]="isVisible() ? null : ''">
+  <div class="container">
+    <app-product-picture
+      [artwork]="product().artwork"
+      [imageUrl]="product().imageUrl"
+      aria-hidden="true"
+    />
+    <div class="text">
+      <strong>{{ product().name }}</strong>
+      <app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />
+    </div>
+    <nav aria-label="On this page">
+      @for (link of links; track link.fragment) {
+        <a [routerLink]="[]" [fragment]="link.fragment">{{ link.label }}</a>
+      }
+    </nav>
+    <button type="button" class="button" (click)="backToOptions()">Choose and buy</button>
+  </div>
+</div>

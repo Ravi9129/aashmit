@@ -22,6 +22,14 @@
     >
       <app-icon name="heart" />
     </button>
+    <button
+      type="button"
+      class="quick"
+      [attr.aria-label]="'Quick view: ' + product().name"
+      (click)="quickView.productId.set(product().id)"
+    >
+      <app-icon name="eye" />
+    </button>
     @if (hasOptions()) {
       <a
         class="add"
@@ -41,19 +49,28 @@
       </button>
     }
   </div>
-  <p class="brand">{{ brandName() }}</p>
-  <h3>
-    <a [routerLink]="['/products', product().id]">{{ product().name }}</a>
-  </h3>
-  @if (rating().count) {
-    <app-star-rating [rating]="rating().average" [count]="rating().count" />
-  }
-  <app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />
-  @if (product().colors.length > 1) {
-    <ul [attr.aria-label]="product().colors.length + ' colours'">
-      @for (color of product().colors; track color.name) {
-        <li [style.background-color]="color.artwork.color" [title]="color.name"></li>
+  <div class="text">
+    <p class="brand">
+      {{ brandName() }}
+      @if (isSponsored()) {
+        <span>Sponsored</span>
       }
-    </ul>
-  }
+    </p>
+    <h3>
+      <a [routerLink]="['/products', product().id]">{{ product().name }}</a>
+    </h3>
+    <div class="rating">
+      @if (rating().count) {
+        <app-star-rating [rating]="rating().average" [count]="rating().count" />
+      }
+    </div>
+    <app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />
+    @if (product().colors.length > 1) {
+      <ul [attr.aria-label]="product().colors.length + ' colours'">
+        @for (color of product().colors; track color.name) {
+          <li [style.background-color]="color.artwork.color" [title]="color.name"></li>
+        }
+      </ul>
+    }
+  </div>
 </article>

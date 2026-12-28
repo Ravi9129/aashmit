@@ -19,6 +19,8 @@
   }
   <li>
     <app-icon name="store" />
-    <span>Sold by {{ sellerName() }}</span>
+    <span
+      >Sold by <a [routerLink]="['/stores', product().sellerId]">{{ sellerName() }}</a></span
+    >
   </li>
 </ul>

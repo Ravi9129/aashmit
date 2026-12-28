@@ -6,6 +6,7 @@ export interface ColorDraft {
   color: string;
   /** One photo address on each line. */
   photos: string;
+  spinPhotos: string;
 }
 
 /** Values of the product form, before they become a Product. */
