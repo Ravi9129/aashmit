@@ -1,3 +1,4 @@
+import { rupees } from '@shared/utils/rupees';
 import { Component, inject } from '@angular/core';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { ToggleField } from '@shared/components/toggle-field/toggle-field';
@@ -18,9 +19,9 @@ export class CouponsPage {
   protected describe(coupon: Coupon): string {
     const { kind, value, minimumOrder, maximumDiscount, department, expiresOn } = coupon;
     return [
-      kind === 'percent' ? `${value}% off` : `₹${value} off`,
-      minimumOrder && `orders from ₹${minimumOrder}`,
-      kind === 'percent' && maximumDiscount && `up to ₹${maximumDiscount}`,
+      kind === 'percent' ? `${value}% off` : `${rupees(value)} off`,
+      minimumOrder && `orders from ${rupees(minimumOrder)}`,
+      kind === 'percent' && maximumDiscount && `up to ${rupees(maximumDiscount)}`,
       department && `only ${department}`,
       expiresOn && `last day ${expiresOn}`,
     ]

@@ -19,6 +19,8 @@ export class MarketplaceAmounts {
   protected readonly form = this.fb.group({
     shippingFee: [0, [Validators.required, Validators.min(0)]],
     freeShippingAbove: [0, [Validators.required, Validators.min(0)]],
+    giftWrapFee: [0, [Validators.required, Validators.min(0)]],
+    rewardPercent: [0, [Validators.required, Validators.min(0), Validators.max(50)]],
     cashOnDeliveryMinimum: [0, [Validators.required, Validators.min(0)]],
     cashOnDeliveryFee: [0, [Validators.required, Validators.min(0)]],
     sellerOrderFee: [0, [Validators.required, Validators.min(0)]],

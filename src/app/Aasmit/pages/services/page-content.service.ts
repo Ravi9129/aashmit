@@ -1,14 +1,8 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { BannerService } from '@modules/banners/services/banner.service';
 import { faqTopics } from '../data/faq.data';
-import {
-  FULL_LOOK,
-  HERO_SLIDES,
-  MOODS,
-  OFFERS,
-  SAMPLE_REVIEWS,
-  SHOP_PANELS,
-} from '../data/home.data';
+import { FULL_LOOK, MOODS, OFFERS, SAMPLE_REVIEWS, SHOP_PANELS } from '../data/home.data';
 import { PRIVACY_POLICY } from '../data/privacy-policy.data';
 import { termsConditions } from '../data/terms-conditions.data';
 
@@ -17,7 +11,7 @@ import { termsConditions } from '../data/terms-conditions.data';
 export class PageContentService {
   private readonly settings = inject(MarketplaceSettingsService).settings;
 
-  readonly heroSlides = signal(HERO_SLIDES).asReadonly();
+  readonly heroSlides = inject(BannerService).activeBanners;
   readonly offers = signal(OFFERS).asReadonly();
   readonly shopPanels = signal(SHOP_PANELS).asReadonly();
   readonly moods = signal(MOODS).asReadonly();

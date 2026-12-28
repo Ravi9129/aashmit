@@ -8,6 +8,8 @@ describe('AccountLinks', () => {
     expect(paths).toEqual([
       '/orders',
       '/payments',
+      '/rewards',
+      '/notifications',
       '/addresses',
       '/profile',
       '/support',

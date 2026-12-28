@@ -39,7 +39,7 @@ app-brand-logo {
   --logo-height: 30px;
 }
 
-app-search-form {
+.search {
   grid-row: 2;
   grid-column: 1 / -1;
 }
@@ -73,7 +73,7 @@ nav,
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
 
-  app-search-form {
+  .search {
     grid-row: auto;
     grid-column: auto;
   }

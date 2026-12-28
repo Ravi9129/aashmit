@@ -17,7 +17,33 @@
       <h2>Your order</h2>
       <app-checkout-items [items]="cart.items()" />
       <app-coupon-form [check]="couponCheck()" (applied)="applyCoupon($event)" />
+      <app-coupon-list
+        [items]="cart.items()"
+        [appliedCode]="couponCheck()?.coupon?.id"
+        (chosen)="applyCoupon($event)"
+      />
+      <app-points-option
+        [balance]="pointBalance()"
+        [used]="totals().pointsDiscount"
+        (changed)="usePoints($event)"
+      />
+      @if (settings().giftWrap) {
+        <app-gift-option
+          [message]="giftMessage()"
+          [fee]="settings().giftWrapFee"
+          (changed)="changeGift($event)"
+        />
+      }
       <app-price-summary [totals]="totals()" [couponCode]="couponCheck()?.coupon?.id" />
+      @if (delivery(); as check) {
+        @if (check.arrivesOn) {
+          <p>
+            Arrives by <strong>{{ check.arrivesOn | date: 'EEEE, d MMMM' }}</strong>
+          </p>
+        } @else {
+          <p class="problem" role="alert">{{ check.problem }}</p>
+        }
+      }
       @if (isAddressMissing()) {
         <p class="problem" role="alert">Add a delivery address first.</p>
       }

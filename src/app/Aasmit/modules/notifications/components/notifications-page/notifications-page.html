@@ -1,0 +1,25 @@
+<app-page-header heading="Notifications" [parents]="parents" />
+<div class="container">
+  @if (items().length) {
+    <ul>
+      @for (item of items(); track item.id) {
+        <li>
+          <div>
+            <a [routerLink]="item.path">{{ item.title }}</a>
+            <p>{{ item.text }}</p>
+          </div>
+          @if (item.stockAlertId; as alertId) {
+            <button type="button" class="text-button" (click)="remove(alertId)">Remove</button>
+          } @else {
+            <time class="muted">{{ item.on | date: 'd MMM, h:mm a' }}</time>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-empty-state
+      heading="Nothing new"
+      text="Order updates, refunds and stock alerts appear here."
+    />
+  }
+</div>

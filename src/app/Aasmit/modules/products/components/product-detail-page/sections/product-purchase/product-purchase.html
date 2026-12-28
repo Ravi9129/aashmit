@@ -9,6 +9,9 @@
   <p class="problem" role="alert">Choose a size first.</p>
 }
 <p class="stock" role="status" [class.sold-out]="isSoldOut()">{{ stockText() }}</p>
+@if (soldOutVariantId(); as variantId) {
+  <app-stock-alert-button [productId]="product().id" [variantId]="variantId" />
+}
 @if (!isSoldOut()) {
   <div class="quantity">
     <span>Quantity</span>

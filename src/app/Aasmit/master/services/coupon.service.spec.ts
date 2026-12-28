@@ -27,7 +27,7 @@ describe('CouponService', () => {
     expect(service.check('SHINE150', [item('zip-travel-hoodie')]).problem).toContain('jewellery');
     expect(
       service.check('SHINE150', [item('zip-travel-hoodie'), item('blue-stone-ring')]).problem,
-    ).toContain('₹1299');
+    ).toContain('₹1,299');
     expect(service.check('SHINE150', [item('temple-pendant-necklace')])).toMatchObject({
       discount: 150,
     });

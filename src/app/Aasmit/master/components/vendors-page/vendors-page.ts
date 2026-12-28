@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { ListedProductService } from '@modules/products/services/listed-product.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { OWN_SELLER_ID } from '@shared/data/own-store.data';
@@ -26,6 +26,17 @@ export class VendorsPage {
   private readonly listed = inject(ListedProductService);
 
   private readonly testUser = inject(TestUserService);
+
+  /** From the address, when it was opened by the stock planning page. */
+  readonly product = input<string>();
+  readonly option = input<string>();
+  readonly pieces = input<string>();
+  protected readonly draft = computed(() => {
+    const [productId, variantId] = [this.product(), this.option()];
+    return productId && variantId
+      ? { productId, variantId, quantity: Number(this.pieces()) || 1 }
+      : undefined;
+  });
 
   protected readonly vendors = this.vendorService.vendors;
   protected readonly orders = this.purchaseOrder.purchaseOrders;

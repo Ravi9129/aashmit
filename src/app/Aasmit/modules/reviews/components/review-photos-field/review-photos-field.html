@@ -1,0 +1,26 @@
+<fieldset>
+  <legend>Photos (optional, up to {{ maximum }})</legend>
+  @if (photoUrls().length) {
+    <ul>
+      @for (url of photoUrls(); track url) {
+        <li>
+          <img [src]="url" [alt]="'Your photo ' + ($index + 1)" />
+          <button type="button" class="text-button" (click)="remove(url)">Remove</button>
+        </li>
+      }
+    </ul>
+  }
+  @if (photoUrls().length < maximum) {
+    <input
+      #field
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+      aria-label="Add photos"
+      (change)="add(field)"
+    />
+  }
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
+</fieldset>

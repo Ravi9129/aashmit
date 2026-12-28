@@ -9,6 +9,12 @@
       <dd class="saving">-₹{{ totals().discount | number }}</dd>
     </div>
   }
+  @if (totals().pointsDiscount) {
+    <div>
+      <dt>Reward points</dt>
+      <dd class="saving">-₹{{ totals().pointsDiscount | number }}</dd>
+    </div>
+  }
   <div>
     <dt>Delivery</dt>
     <dd>
@@ -19,6 +25,12 @@
       }
     </dd>
   </div>
+  @if (totals().giftFee) {
+    <div>
+      <dt>Gift packing</dt>
+      <dd>₹{{ totals().giftFee | number }}</dd>
+    </div>
+  }
   @if (totals().cashFee) {
     <div>
       <dt>Cash on delivery charge</dt>

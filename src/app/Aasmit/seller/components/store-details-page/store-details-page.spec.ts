@@ -11,7 +11,7 @@ describe('StoreDetailsPage', () => {
     TestBed.inject(SessionService).signIn(TEST_USERS[3]);
     const fixture = TestBed.createComponent(StoreDetailsPage);
     await fixture.whenStable();
-    fill(fixture.nativeElement, 'input', 'Meera Studio');
+    fill(fixture.nativeElement, 'app-seller-form input', 'Meera Studio');
     clickText(fixture.nativeElement, 'Save details');
     await fixture.whenStable();
     expect(fixture.nativeElement.textContent).toContain('Saved.');

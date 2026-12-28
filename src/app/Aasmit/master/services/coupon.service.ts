@@ -1,3 +1,4 @@
+import { rupees } from '@shared/utils/rupees';
 import { computed, inject, Injectable } from '@angular/core';
 import { CartItem } from '@modules/products/models/cart-item.model';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
@@ -38,7 +39,9 @@ export class CouponService {
     if (!eligible) return { problem: `This code is only for ${coupon.department}.` };
     if (eligible < coupon.minimumOrder) {
       const kind = coupon.department ? `${coupon.department} products` : 'products';
-      return { problem: `Add ${kind} worth ₹${coupon.minimumOrder} or more to use this code.` };
+      return {
+        problem: `Add ${kind} worth ${rupees(coupon.minimumOrder)} or more to use this code.`,
+      };
     }
     const amount =
       coupon.kind === 'percent' ? Math.round((eligible * coupon.value) / 100) : coupon.value;

@@ -9,4 +9,7 @@
   </a>
 }
 <app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />
+@if (product().dealEndsOn; as endsOn) {
+  <app-deal-countdown [endsOn]="endsOn" />
+}
 <p class="muted">Price includes all taxes.</p>

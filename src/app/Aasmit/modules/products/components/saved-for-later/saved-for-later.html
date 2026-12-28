@@ -1,0 +1,27 @@
+@if (later.items().length) {
+  <section aria-labelledby="saved-for-later">
+    <h3 id="saved-for-later">Saved for later</h3>
+    <ul>
+      @for (item of later.items(); track item.product.id + item.variant.id) {
+        @let picture = pictureOf(item.product, item.variant.color);
+        <li>
+          <app-product-picture [artwork]="picture.artwork" [imageUrl]="picture.imageUrl" />
+          <div>
+            <p>{{ item.product.name }}</p>
+            <p class="muted">{{ optionLabel(item.variant) }}, ₹{{ item.product.price | number }}</p>
+            <p class="actions">
+              @if (item.variant.stock) {
+                <button type="button" class="text-button" (click)="later.moveToBag(item)">
+                  Move to bag
+                </button>
+              } @else {
+                <span class="problem">Sold out</span>
+              }
+              <button type="button" class="text-button" (click)="later.remove(item)">Remove</button>
+            </p>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

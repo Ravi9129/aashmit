@@ -51,6 +51,14 @@ export const LOGISTIC_ROUTES: Routes = [
           ),
       },
       {
+        path: 'shipments/:orderId/label',
+        data: shipmentPages,
+        loadComponent: () =>
+          import('@modules/shipping-label/components/shipping-label-page/shipping-label-page').then(
+            (m) => m.ShippingLabelPage,
+          ),
+      },
+      {
         path: 'pickups',
         data: { scope: 'delivery', heading: 'Return pickups', allowedSteps: ['picked-up'] },
         loadComponent: () =>
@@ -63,6 +71,13 @@ export const LOGISTIC_ROUTES: Routes = [
         loadComponent: () =>
           import('./components/cash-on-delivery-page/cash-on-delivery-page').then(
             (m) => m.CashOnDeliveryPage,
+          ),
+      },
+      {
+        path: 'areas',
+        loadComponent: () =>
+          import('./components/delivery-areas-page/delivery-areas-page').then(
+            (m) => m.DeliveryAreasPage,
           ),
       },
       {

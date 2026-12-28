@@ -1,5 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
 import { SizeGuide } from '@modules/clothing/components/size-guide/size-guide';
+import { SizeFinder } from '@modules/size-finder/components/size-finder/size-finder';
 import { Product } from '@shared/models/product.model';
 import { sizesOf } from '@shared/utils/product-variants';
 import { ProductPicture } from '../../../product-picture/product-picture';
@@ -8,7 +9,7 @@ import { ProductPicture } from '../../../product-picture/product-picture';
 
 @Component({
   selector: 'app-product-options',
-  imports: [ProductPicture, SizeGuide],
+  imports: [ProductPicture, SizeFinder, SizeGuide],
   templateUrl: './product-options.html',
   styleUrl: './product-options.css',
 })

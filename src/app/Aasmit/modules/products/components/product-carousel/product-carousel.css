@@ -34,8 +34,8 @@ li {
   }
 
   ul {
-    /* Short rows stretch to fill the panel; longer rows scroll. */
-    grid-auto-columns: minmax(204px, 1fr);
+    /* Cards grow a little in a short row; longer rows scroll. */
+    grid-auto-columns: minmax(204px, 300px);
     gap: 16px;
   }
 }

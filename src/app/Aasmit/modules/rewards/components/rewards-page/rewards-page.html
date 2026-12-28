@@ -1,0 +1,52 @@
+<app-page-header
+  heading="Reward points"
+  description="One point is one rupee off at checkout."
+  [parents]="parents"
+/>
+<div class="container stack">
+  <div class="tiles">
+    <app-stat-tile label="Ready to use" [value]="balance()" path="/products" />
+    <app-stat-tile label="Coming soon" [value]="waiting()" path="/orders" />
+  </div>
+  <p class="muted">
+    @if (settings().rewardPoints) {
+      You earn {{ settings().rewardPercent }}% of what you pay for products. Points are ready when
+      the return days of an order are over.
+    } @else {
+      New orders do not earn points now. You can still see your old points here.
+    }
+  </p>
+  @if (entries().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Order</th>
+            <th scope="col">Earned</th>
+            <th scope="col">Used</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries(); track entry.order.id) {
+            <tr>
+              <td>
+                <a [routerLink]="['/orders', entry.order.id]">{{ entry.order.id }}</a>
+              </td>
+              <td>
+                {{ entry.earned | number }}
+                @if (entry.isWaiting) {
+                  <span class="muted">(not ready yet)</span>
+                }
+              </td>
+              <td>{{ entry.used | number }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No points yet" text="Your next order brings the first ones.">
+      <a class="button" routerLink="/products">Shop all products</a>
+    </app-empty-state>
+  }
+</div>

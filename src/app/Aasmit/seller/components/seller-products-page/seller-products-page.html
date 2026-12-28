@@ -2,7 +2,10 @@
   heading="Products"
   description="New and changed products wait for approval when the Aasmit team has asked for it."
 >
-  <a actions class="button" routerLink="/seller/products/new">Add a product</a>
+  <div actions class="actions">
+    <a routerLink="/seller/products/upload">Add many from a file</a>
+    <a class="button" routerLink="/seller/products/new">Add a product</a>
+  </div>
   @for (product of products(); track product.id) {
     <app-listed-product-row [product]="product">
       <a [routerLink]="['/seller/products', product.id]">Edit</a>

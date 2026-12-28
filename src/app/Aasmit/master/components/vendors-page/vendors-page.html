@@ -3,10 +3,11 @@
   description="Order stock for the Aasmit store. Marking an order as received adds it to the stock."
 >
   <app-purchase-order-table [orders]="orders()" [allowedSteps]="allowedSteps" />
-  <h2>Order stock</h2>
+  <h2 id="order-stock">Order stock</h2>
   <app-purchase-order-form
     [vendors]="vendors()"
     [products]="products()"
+    [draft]="draft()"
     (saved)="createOrder($event)"
   />
   <h2>Vendors</h2>

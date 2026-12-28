@@ -20,6 +20,8 @@ export interface SellerAccount extends SellerDetails {
   statusReason?: string;
   /** The master team stopped cash on delivery for this seller. */
   cashOnDeliveryBlocked?: boolean;
+  /** The seller took the store off sale for a while. */
+  isAway?: boolean;
   /** ISO date. */
   appliedOn: string;
 }

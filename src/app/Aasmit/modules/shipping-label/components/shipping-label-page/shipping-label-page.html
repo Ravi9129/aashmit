@@ -1,0 +1,43 @@
+<app-console-page [heading]="'Label for ' + orderId()">
+  <a actions class="no-print" [routerLink]="[basePath(), orderId()]">Back to the order</a>
+  @if (label(); as item) {
+    <article>
+      <app-parcel-barcode [text]="item.order.id" />
+      <section>
+        <h2>Deliver to</h2>
+        <app-address-card [address]="item.order.address" />
+      </section>
+      <p class="payment">
+        @if (item.toCollect) {
+          Collect ₹{{ item.toCollect | number }}
+        } @else {
+          Paid. Collect nothing.
+        }
+      </p>
+      <section>
+        <h2>From</h2>
+        <p>{{ item.seller?.storeName }}</p>
+        <p>{{ item.seller?.pickupAddress }}</p>
+      </section>
+      <section>
+        <h2>In the parcel</h2>
+        <ul>
+          @for (line of item.order.lines; track line.productId + line.variantId) {
+            <li>{{ line.quantity }} x {{ line.name }}, {{ optionLabel(line) }}</li>
+          }
+        </ul>
+        @if (item.order.gift) {
+          <p><strong>Gift: pack it as a gift, without a receipt.</strong></p>
+        }
+      </section>
+      @if (item.order.shipment; as shipment) {
+        <p>{{ shipment.courierName }}, {{ shipment.trackingNumber }}</p>
+      }
+    </article>
+    <p class="no-print">
+      <button type="button" class="button" (click)="print()">Print label</button>
+    </p>
+  } @else {
+    <app-empty-state heading="No label for this order" />
+  }
+</app-console-page>

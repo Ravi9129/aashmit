@@ -32,6 +32,11 @@ app-product-picture {
   font-weight: 600;
 }
 
+.badge--deal {
+  background: var(--color-accent);
+  color: var(--color-brand-deep);
+}
+
 .save,
 .add {
   position: absolute;

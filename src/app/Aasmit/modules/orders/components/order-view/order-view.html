@@ -1,16 +1,26 @@
 <p class="meta">
   <app-order-status [status]="order().status" />
   <span class="muted">Placed on {{ placedOn() | date: 'd MMM y, h:mm a' }}</span>
+  @if (order().expectedBy && !['delivered', 'cancelled'].includes(order().status)) {
+    <strong>Arrives by {{ order().expectedBy | date: 'EEEE, d MMMM' }}</strong>
+  }
 </p>
 <div class="layout">
   <div class="stack">
     <app-order-lines [lines]="order().lines" />
+    @if (order().gift; as gift) {
+      <section>
+        <h2>Gift packing</h2>
+        <p>{{ gift.message ? 'Message for the card: ' + gift.message : 'No message.' }}</p>
+      </section>
+    }
     <ng-content />
   </div>
   <div class="stack">
     <section>
       <h2>Tracking</h2>
       <app-order-timeline [order]="order()" />
+      <app-failed-delivery-list [order]="order()" />
     </section>
     <section>
       <h2>Deliver to</h2>

@@ -1,0 +1,3 @@
+<button type="button" [attr.aria-pressed]="isOn()" (click)="toggle()">
+  <app-icon name="bell" /> {{ isOn() ? 'Price alert is on' : 'Tell me if the price drops' }}
+</button>

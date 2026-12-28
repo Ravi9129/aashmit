@@ -1,3 +1,4 @@
+import { rupees } from '@shared/utils/rupees';
 import { StorePolicy } from '@master/models/marketplace-settings.model';
 import { SITE_CONFIG } from '@shared/data/site.config';
 import { PolicyContent } from '@pages/models/policy.model';
@@ -41,7 +42,7 @@ export const termsConditions = ({
       id: 'shipping',
       heading: 'Shipping',
       paragraphs: [
-        `Shipping is free on orders above ₹${freeShippingAbove}. Delivery dates are estimates and can change because of weather, holidays or courier delays.`,
+        `Shipping is free on orders above ${rupees(freeShippingAbove)}. Delivery dates are estimates and can change because of weather, holidays or courier delays.`,
       ],
     },
     {

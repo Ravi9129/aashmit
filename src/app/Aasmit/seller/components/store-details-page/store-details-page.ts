@@ -3,11 +3,12 @@ import { ConsolePage } from '@shared/components/console-page/console-page';
 import { SessionService } from '@users/core/services/session.service';
 import { SellerDetails } from '../../models/seller-account.model';
 import { SellerAccountService } from '../../services/seller-account.service';
+import { HolidayMode } from '../holiday-mode/holiday-mode';
 import { SellerForm } from '../seller-form/seller-form';
 
 @Component({
   selector: 'app-store-details-page',
-  imports: [ConsolePage, SellerForm],
+  imports: [ConsolePage, HolidayMode, SellerForm],
   templateUrl: './store-details-page.html',
   styleUrl: './store-details-page.css',
 })

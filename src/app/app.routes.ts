@@ -3,9 +3,12 @@ import { LOGISTIC_ROUTES } from '@logistic/logistic.routes';
 import { MASTER_ROUTES } from '@master/master.routes';
 import { BRAND_ROUTES } from '@modules/brands/brands.routes';
 import { CLOTHING_ROUTES } from '@modules/clothing/clothing.routes';
+import { COMPARE_ROUTES } from '@modules/compare/compare.routes';
 import { JEWELLERY_ROUTES } from '@modules/jewellery/jewellery.routes';
+import { NOTIFICATION_ROUTES } from '@modules/notifications/notifications.routes';
 import { ORDER_ROUTES } from '@modules/orders/orders.routes';
 import { PRODUCT_ROUTES } from '@modules/products/products.routes';
+import { REWARD_ROUTES } from '@modules/rewards/rewards.routes';
 import { StoreLayout } from '@pages/components/store-layout/store-layout';
 import { PAGE_ROUTES } from '@pages/pages.routes';
 import { SELLER_REGISTER_ROUTES, SELLER_ROUTES } from '@seller/seller.routes';
@@ -30,7 +33,10 @@ export const routes: Routes = [
       ...BRAND_ROUTES,
       ...CLOTHING_ROUTES,
       ...JEWELLERY_ROUTES,
+      ...COMPARE_ROUTES,
       ...ORDER_ROUTES,
+      ...REWARD_ROUTES,
+      ...NOTIFICATION_ROUTES,
       ...USER_ROUTES,
       // Keep last: the page routes end with the "not found" page.
       ...PAGE_ROUTES,

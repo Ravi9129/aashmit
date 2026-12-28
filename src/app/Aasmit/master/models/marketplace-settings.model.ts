@@ -18,6 +18,15 @@ export interface MarketplaceSettings {
   cashOnDeliveryLimit: number;
   shippingFee: number;
   freeShippingAbove: number;
+  /** Gift packing can be chosen at checkout. */
+  giftWrap: boolean;
+  giftWrapFee: number;
+  /** New orders earn points. */
+  rewardPoints: boolean;
+  /** Part of the paid price that comes back as points. */
+  rewardPercent: number;
+  /** Message above the navbar. Empty shows the free shipping amount. */
+  announcement: string;
   returnWindowDays: number;
   /** Days after delivery before a seller can be paid. */
   payoutHoldDays: number;

@@ -17,10 +17,14 @@
               [name]="item.product.name"
               (changed)="cart.setQuantity(item.product.id, item.variant.id, $event)"
             />
+            <button type="button" class="text-button" (click)="later.save(item)">
+              Save for later
+            </button>
           </div>
         </li>
       }
     </ul>
+    <app-saved-for-later />
     <div class="summary">
       <p class="subtotal">
         <span>Subtotal</span>
@@ -40,5 +44,6 @@
       <p>Your bag is empty.</p>
       <button type="button" class="button" (click)="close()">Keep shopping</button>
     </div>
+    <app-saved-for-later />
   }
 </app-drawer>

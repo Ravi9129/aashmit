@@ -2,11 +2,10 @@ import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SITE_GROUPS } from '@shared/data/navigation.data';
 import { Drawer } from '../drawer/drawer';
-import { SearchForm } from '../search-form/search-form';
 
 @Component({
   selector: 'app-mobile-menu',
-  imports: [Drawer, RouterLink, SearchForm],
+  imports: [Drawer, RouterLink],
   templateUrl: './mobile-menu.html',
   styleUrl: './mobile-menu.css',
 })

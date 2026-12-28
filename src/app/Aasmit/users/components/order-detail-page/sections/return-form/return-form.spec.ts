@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { ReturnRequestService } from '@modules/orders/services/return-request.service';
-import { sampleOrder } from '@modules/orders/testing/sample-order';
-import { clickText, render } from '@shared/testing/render';
+import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { OrderService } from '@modules/orders/services/order.service';
+import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { deliver, sampleOrder } from '@modules/orders/testing/sample-order';
+import { clickText, fill, render } from '@shared/testing/render';
 import { ReturnForm } from './return-form';
 
 describe('ReturnForm', () => {
@@ -12,5 +15,33 @@ describe('ReturnForm', () => {
     await fixture.whenStable();
     expect(element.textContent).toContain('Choose at least one piece.');
     expect(TestBed.inject(ReturnRequestService).requests()).toEqual([]);
+  });
+
+  it('asks for the new option of an exchange, and keeps that piece when it is accepted', async () => {
+    localStorage.clear();
+    const [product] = SAMPLE_PRODUCTS;
+    const [bought, other] = product.variants;
+    const orders = TestBed.inject(OrderService);
+    const line = { ...sampleOrder().lines[0], productId: product.id, variantId: bought.id };
+    orders.place(sampleOrder({ lines: [line] }));
+    deliver(orders);
+    const order = orders.orderById('AAS-TEST')!;
+    const { fixture, element } = await render(ReturnForm, { order });
+    fill(element, 'fieldset select', '1');
+    fill(element, '.field-grid app-form-field:last-child select', 'exchange');
+    await fixture.whenStable();
+    clickText(element, 'Send request');
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Choose what we should send instead.');
+    fill(element, 'app-exchange-options select', other.id);
+    clickText(element, 'Send request');
+    const returns = TestBed.inject(ReturnRequestService);
+    const stock = () =>
+      TestBed.inject(ListedProductService)
+        .productById(product.id)!
+        .variants.find(({ id }) => id === other.id)!.stock;
+    const before = stock();
+    returns.setStatus(returns.requests()[0].id, 'approved');
+    expect(stock()).toBe(before - 1);
   });
 });

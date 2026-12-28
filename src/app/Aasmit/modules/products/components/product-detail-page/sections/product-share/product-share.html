@@ -1,0 +1,6 @@
+<button type="button" [attr.aria-pressed]="isCompared()" (click)="toggleCompare()">
+  <app-icon name="compare" />
+  {{ isCompared() ? 'Remove from compare' : 'Compare' }}
+</button>
+<button type="button" (click)="share()"><app-icon name="share" /> Share</button>
+<span role="status">{{ message() }}</span>

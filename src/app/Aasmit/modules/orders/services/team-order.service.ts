@@ -22,13 +22,14 @@ export class TeamOrderService {
   private readonly sellerId = inject(SessionService).sellerId;
 
   orders(scope: TeamScope): Order[] {
-    return this.order
-      .orders()
-      .filter((order) =>
-        scope === 'own'
-          ? order.sellerId === this.sellerId()
-          : scope === 'all' || DELIVERY_ORDERS.includes(order.status),
-      );
+    return this.order.orders().filter((order) =>
+      scope === 'own'
+        ? order.sellerId === this.sellerId()
+        : scope === 'all' ||
+          DELIVERY_ORDERS.includes(order.status) ||
+          // Cancelled after the last try. The parcel still has to go back.
+          !!order.failedDeliveries?.length,
+    );
   }
 
   returns(scope: TeamScope): ReturnRequest[] {

@@ -11,6 +11,10 @@
   }
   @if (request().resolution === 'refund') {
     <p>Refund amount: ₹{{ request().refundAmount | number }}</p>
+  } @else if (request().resolution === 'exchange') {
+    @for (line of request().lines; track line.productId + line.variantId) {
+      <p>You will get {{ line.name }} in {{ line.exchange?.option }}.</p>
+    }
   } @else {
     <p>You asked for a replacement.</p>
   }

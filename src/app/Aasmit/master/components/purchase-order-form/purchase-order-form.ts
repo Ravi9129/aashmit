@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
@@ -16,6 +16,8 @@ import { Vendor } from '@vendor/models/vendor.model';
 export class PurchaseOrderForm {
   readonly vendors = input.required<readonly Vendor[]>();
   readonly products = input.required<readonly Product[]>();
+  /** Filled in from the stock planning page. */
+  readonly draft = input<Pick<PurchaseOrderDetails, 'productId' | 'variantId' | 'quantity'>>();
   readonly saved = output<PurchaseOrderDetails>();
 
   private readonly fb = inject(NonNullableFormBuilder);
@@ -53,6 +55,10 @@ export class PurchaseOrderForm {
     this.form.controls.productId.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.form.controls.variantId.reset());
+    effect(() => {
+      const draft = this.draft();
+      if (draft) this.form.patchValue(draft);
+    });
   }
 
   protected save(): void {

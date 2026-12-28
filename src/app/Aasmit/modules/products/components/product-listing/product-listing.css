@@ -9,6 +9,10 @@
   padding-block: 16px 40px;
 }
 
+.more {
+  justify-self: center;
+}
+
 .empty {
   display: grid;
   justify-items: center;

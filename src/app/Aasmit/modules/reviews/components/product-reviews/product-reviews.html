@@ -26,6 +26,9 @@
       @if (isWriting()) {
         <app-review-form [review]="ownReview()" (saved)="save($event)" />
       }
+      @if (summary().count) {
+        <app-review-filters [filter]="filter()" (changed)="filter.set($event)" />
+      }
       @if (visibleReviews().length) {
         <label class="sort">
           Sort by
@@ -44,8 +47,10 @@
         }
       } @else {
         <app-empty-state
-          heading="No reviews yet"
-          text="Be the first to review it after delivery."
+          [heading]="summary().count ? 'No review matches these filters' : 'No reviews yet'"
+          [text]="
+            summary().count ? 'Choose fewer filters.' : 'Be the first to review it after delivery.'
+          "
         />
       }
     </div>

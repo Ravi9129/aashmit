@@ -1,0 +1,21 @@
+:host {
+  display: contents;
+}
+
+div {
+  position: fixed;
+  z-index: 9;
+  bottom: 16px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 18px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: 0 12px 28px rgb(74 7 25 / 0.2);
+  font-weight: 600;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}

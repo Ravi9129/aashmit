@@ -1,6 +1,9 @@
 <app-console-page [heading]="'Order ' + orderId()">
   <a actions [routerLink]="basePath()">All orders</a>
   @if (order(); as item) {
+    @if (item.status !== 'cancelled') {
+      <p><a [routerLink]="[basePath(), item.id, 'label']">Shipping label</a></p>
+    }
     <app-order-view [order]="item">
       <app-order-actions [order]="item" [allowedSteps]="allowedSteps()" [mayCancel]="mayCancel()" />
     </app-order-view>

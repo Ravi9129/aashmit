@@ -1,0 +1,52 @@
+<div class="container">
+  @if (receipt(); as item) {
+    <article>
+      <header>
+        <div>
+          <h1>Receipt</h1>
+          <p>Order {{ item.order.id }}</p>
+          <p>{{ item.placedOn | date: 'd MMMM y' }}</p>
+        </div>
+        <div>
+          <strong>{{ site.legalName }}</strong>
+          <p>{{ site.address }}</p>
+          <p>Sold by {{ item.sellerName }}</p>
+        </div>
+      </header>
+      <app-address-card [address]="item.order.address" />
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Product</th>
+              <th scope="col">Price</th>
+              <th scope="col">Quantity</th>
+              <th scope="col">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of item.order.lines; track line.productId + line.variantId) {
+              <tr>
+                <td>{{ line.name }}, {{ optionLabel(line) }}</td>
+                <td>₹{{ line.price | number }}</td>
+                <td>{{ line.quantity }}</td>
+                <td>₹{{ line.price * line.quantity | number }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <app-price-summary [totals]="item.totals" [couponCode]="item.order.couponCode" />
+      <p>{{ paymentText(item.order) }}</p>
+      <p class="muted">This receipt is not a GST tax invoice.</p>
+    </article>
+    <p class="actions no-print">
+      <button type="button" class="button" (click)="print()">Print or save as PDF</button>
+      <a [routerLink]="['/orders', item.order.id]">Back to the order</a>
+    </p>
+  } @else {
+    <app-empty-state heading="No receipt for this order">
+      <a class="button" routerLink="/orders">See your orders</a>
+    </app-empty-state>
+  }
+</div>

@@ -1,3 +1,4 @@
+import { rupees } from '@shared/utils/rupees';
 import { inject, Injectable } from '@angular/core';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
 import { SellerAccountService } from '@seller/services/seller-account.service';
@@ -29,10 +30,10 @@ export class CashOnDeliveryService {
       return `No cash on delivery for ${blocked.map(({ name }) => name).join(', ')}.`;
     }
     if (amount < cashOnDeliveryMinimum) {
-      return `Cash on delivery is available from ₹${cashOnDeliveryMinimum}.`;
+      return `Cash on delivery is available from ${rupees(cashOnDeliveryMinimum)}.`;
     }
     if (cashOnDeliveryLimit && amount > cashOnDeliveryLimit) {
-      return `Cash on delivery is available up to ₹${cashOnDeliveryLimit}.`;
+      return `Cash on delivery is available up to ${rupees(cashOnDeliveryLimit)}.`;
     }
     return null;
   }

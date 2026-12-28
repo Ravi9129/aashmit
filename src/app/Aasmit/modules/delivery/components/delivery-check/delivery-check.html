@@ -1,0 +1,23 @@
+<form (submit)="check($event, field.value)">
+  <label for="delivery-pin">Delivery to PIN code</label>
+  <div>
+    <input
+      #field
+      id="delivery-pin"
+      inputmode="numeric"
+      maxlength="6"
+      autocomplete="postal-code"
+      [value]="pinCode()"
+    />
+    <button type="submit" class="button button--outline button--small">Check</button>
+  </div>
+</form>
+<p role="status">
+  @if (result(); as item) {
+    @if (item.arrivesOn) {
+      Arrives by <strong>{{ item.arrivesOn | date: 'EEEE, d MMMM' }}</strong>
+    } @else {
+      <span class="problem">{{ item.problem }}</span>
+    }
+  }
+</p>

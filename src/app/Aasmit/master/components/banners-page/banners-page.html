@@ -1,0 +1,39 @@
+<app-console-page heading="Banners" description="What shoppers see first on the home page.">
+  <h2>Message above the navbar</h2>
+  <form
+    class="stack"
+    (submit)="$event.preventDefault(); saveAnnouncement()"
+    (input)="isSaved.set(false)"
+  >
+    <app-form-field
+      label="Message"
+      hint="Up to 90 letters. Empty shows the free shipping amount."
+      [control]="announcement"
+    />
+    <div class="actions">
+      <button type="submit" class="button">Save message</button>
+      <span role="status">{{ isSaved() ? 'Saved.' : '' }}</span>
+    </div>
+  </form>
+  <h2>Banners</h2>
+  @for (item of banners(); track item.id) {
+    <div class="row">
+      <app-toggle-field
+        [label]="item.heading"
+        [hint]="item.text"
+        [checked]="item.isActive"
+        (changed)="setActive(item.id, $event)"
+      />
+      <button
+        type="button"
+        class="text-button"
+        [attr.aria-label]="'Delete banner ' + item.heading"
+        (click)="remove(item.id)"
+      >
+        Delete
+      </button>
+    </div>
+  }
+  <h2>Add a banner</h2>
+  <app-banner-editor [categories]="categories()" (saved)="add($event)" />
+</app-console-page>

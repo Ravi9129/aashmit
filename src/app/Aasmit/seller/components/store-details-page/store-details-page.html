@@ -1,4 +1,7 @@
 <app-console-page heading="Store details">
+  @if (seller(); as account) {
+    <app-holiday-mode [seller]="account" />
+  }
   <app-seller-form [seller]="seller()" actionLabel="Save details" (saved)="save($event)" />
   <p role="status">{{ isSaved() ? 'Saved.' : '' }}</p>
 </app-console-page>

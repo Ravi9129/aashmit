@@ -1,0 +1,16 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="start()">
+  <div class="field-grid">
+    <app-form-field
+      label="Product"
+      type="select"
+      [options]="options()"
+      [control]="form.controls.productId"
+    />
+    <app-form-field label="Deal price (₹)" type="number" [control]="form.controls.price" />
+    <app-form-field label="Ends on" type="datetime-local" [control]="form.controls.endsOn" />
+  </div>
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
+  <div><button type="submit" class="button">Start the deal</button></div>
+</form>

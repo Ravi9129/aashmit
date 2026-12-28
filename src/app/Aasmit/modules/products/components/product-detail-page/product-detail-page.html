@@ -5,15 +5,19 @@
       <app-product-gallery [product]="item" [color]="color()" />
       <div class="stack">
         <app-product-heading [product]="item" />
+        <app-product-share [product]="item" />
+        <app-price-alert-button [product]="item" />
         <app-product-purchase
           [product]="item"
           [color]="color()"
           (colorChanged)="color.set($event)"
         />
+        <app-delivery-check />
         <app-product-offers [product]="item" />
         <app-product-promises [product]="item" />
       </div>
     </div>
+    <app-bought-together [product]="item" />
     <app-product-description [product]="item" />
     <app-product-reviews [productId]="item.id" />
     <app-product-questions [productId]="item.id" />
@@ -22,6 +26,13 @@
       headingId="related-products"
       [products]="related()"
     />
+    @if (viewed().length) {
+      <app-product-carousel
+        heading="Recently viewed"
+        headingId="recently-viewed"
+        [products]="viewed()"
+      />
+    }
   </div>
 } @else {
   <div class="container missing">

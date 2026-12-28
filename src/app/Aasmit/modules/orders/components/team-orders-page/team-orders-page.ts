@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
+import { OrderExportButton } from '@modules/order-export/components/order-export-button/order-export-button';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { TeamScope } from '../../models/team-scope.model';
 import { TeamOrderService } from '../../services/team-order.service';
@@ -8,7 +9,7 @@ import { OrderList } from '../order-list/order-list';
 
 @Component({
   selector: 'app-team-orders-page',
-  imports: [ConsolePage, OrderList],
+  imports: [ConsolePage, OrderExportButton, OrderList],
   templateUrl: './team-orders-page.html',
   styleUrl: './team-orders-page.css',
 })

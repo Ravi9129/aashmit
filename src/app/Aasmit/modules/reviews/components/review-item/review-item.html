@@ -2,7 +2,17 @@
   <app-star-rating [rating]="review().rating" />
   <h3>{{ review().title }}</h3>
   <p class="text">{{ review().text }}</p>
+  @if (review().photoUrls?.length) {
+    <ul>
+      @for (url of review().photoUrls; track url) {
+        <li><img [src]="url" [alt]="'Photo by ' + review().author" loading="lazy" /></li>
+      }
+    </ul>
+  }
   <p class="muted">
+    @if (review().isVerified) {
+      <strong class="verified">Verified buyer</strong>
+    }
     {{ review().author }}, {{ review().createdOn | date: 'd MMM y' }}. Bought: {{ review().option }}
   </p>
   @if (review().sellerReply; as reply) {

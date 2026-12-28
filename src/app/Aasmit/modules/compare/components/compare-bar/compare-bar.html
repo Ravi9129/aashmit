@@ -1,0 +1,14 @@
+@if (isVisible()) {
+  <div role="region" aria-label="Compare products">
+    <span>{{ compare.products().length }} to compare</span>
+    <a class="button button--small" routerLink="/compare">Compare</a>
+    <button
+      type="button"
+      class="icon-button"
+      aria-label="Clear compare list"
+      (click)="compare.clear()"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+}

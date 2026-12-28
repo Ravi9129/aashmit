@@ -28,6 +28,13 @@ export const VENDOR_ROUTES: Routes = [
       {
         path: '',
         loadComponent: () =>
+          import('./components/vendor-dashboard-page/vendor-dashboard-page').then(
+            (m) => m.VendorDashboardPage,
+          ),
+      },
+      {
+        path: 'orders',
+        loadComponent: () =>
           import('./components/vendor-orders-page/vendor-orders-page').then(
             (m) => m.VendorOrdersPage,
           ),

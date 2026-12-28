@@ -5,11 +5,10 @@ import { BrandLogo } from '../brand-logo/brand-logo';
 import { Icon } from '../icon/icon';
 import { MegaMenu } from '../mega-menu/mega-menu';
 import { MobileMenu } from '../mobile-menu/mobile-menu';
-import { SearchForm } from '../search-form/search-form';
 
 @Component({
   selector: 'app-navbar',
-  imports: [BrandLogo, Icon, MegaMenu, MobileMenu, RouterLink, RouterLinkActive, SearchForm],
+  imports: [BrandLogo, Icon, MegaMenu, MobileMenu, RouterLink, RouterLinkActive],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
   host: {
@@ -24,6 +23,7 @@ export class Navbar {
 
   readonly bagCount = input.required<number>();
   readonly savedCount = input.required<number>();
+  readonly unreadCount = input(0);
   readonly bagOpened = output<void>();
 
   protected readonly menus = NAV_MENUS;

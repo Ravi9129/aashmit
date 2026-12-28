@@ -1,0 +1,39 @@
+:host {
+  display: block;
+}
+
+fieldset {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+li {
+  display: grid;
+  justify-items: center;
+}
+
+img {
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+input {
+  max-width: 100%;
+}

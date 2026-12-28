@@ -45,6 +45,8 @@ describe('OrderService', () => {
     expect(service.totals(order)).toEqual({
       subtotal: 1398,
       discount: 98,
+      pointsDiscount: 0,
+      giftFee: 0,
       shipping: 0,
       cashFee: 0,
       total: 1300,
@@ -52,5 +54,20 @@ describe('OrderService', () => {
     expect(service.paidFor(order.lines[0], 1)).toBe(650);
     expect(order.events.length).toBe(6);
     expect(service.deliveredOn(order)).toBeTruthy();
+  });
+
+  it('sends the parcel back after three failed tries', () => {
+    localStorage.clear();
+    const service = TestBed.inject(OrderService);
+    service.place(sampleOrder({ status: 'out-for-delivery' }));
+    service.failDelivery('AAS-TEST', 'Nobody was at home');
+    service.failDelivery('AAS-TEST', 'Nobody was at home');
+    expect(service.orderById('AAS-TEST')!.status).toBe('out-for-delivery');
+    service.failDelivery('AAS-TEST', 'Nobody was at home');
+    const order = service.orderById('AAS-TEST')!;
+    expect(order.status).toBe('cancelled');
+    expect(order.failedDeliveries).toHaveLength(3);
+    service.failDelivery('AAS-TEST', 'Again');
+    expect(service.orderById('AAS-TEST')!.failedDeliveries).toHaveLength(3);
   });
 });

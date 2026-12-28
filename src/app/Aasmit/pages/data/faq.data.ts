@@ -1,3 +1,4 @@
+import { rupees } from '@shared/utils/rupees';
 import { SITE_CONFIG } from '@shared/data/site.config';
 import { StorePolicy } from '@master/models/marketplace-settings.model';
 import { FaqTopic } from '../models/faq.model';
@@ -32,7 +33,7 @@ export const faqTopics = ({ freeShippingAbove, returnWindowDays }: StorePolicy):
     items: [
       {
         question: 'How much is shipping?',
-        answer: `Shipping is free on orders above ₹${freeShippingAbove}. For smaller orders, the charge is shown at checkout.`,
+        answer: `Shipping is free on orders above ${rupees(freeShippingAbove)}. For smaller orders, the charge is shown at checkout.`,
       },
       {
         question: 'When will my order arrive?',

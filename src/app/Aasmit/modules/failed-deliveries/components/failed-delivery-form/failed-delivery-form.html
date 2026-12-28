@@ -1,0 +1,22 @@
+<details>
+  <summary>Could not deliver</summary>
+  <form (submit)="$event.preventDefault(); save(select.value); select.value = ''">
+    <p class="muted">
+      @if (triesLeft() > 1) {
+        {{ triesLeft() }} tries are left. After the last one the order goes back to the seller.
+      } @else {
+        This was the last try. The order will be cancelled and go back to the seller.
+      }
+    </p>
+    <label for="failed-reason">Reason</label>
+    <select #select id="failed-reason" required>
+      <option value="">Choose a reason</option>
+      @for (reason of reasons; track reason) {
+        <option [value]="reason">{{ reason }}</option>
+      }
+    </select>
+    <div>
+      <button type="submit" class="button button--outline button--small">Save this try</button>
+    </div>
+  </form>
+</details>

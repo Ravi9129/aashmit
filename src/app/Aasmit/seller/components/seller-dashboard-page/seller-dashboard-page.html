@@ -1,4 +1,10 @@
 <app-console-page heading="Overview">
+  @if (isAway()) {
+    <p>
+      <strong>Holiday mode is on.</strong> Shoppers cannot see your products.
+      <a routerLink="/seller/store">Change this</a>
+    </p>
+  }
   <div class="tiles">
     <app-stat-tile label="Orders to pack" [value]="newOrders().length" path="/seller/orders" />
     <app-stat-tile label="Returns to answer" [value]="openReturns()" path="/seller/returns" />

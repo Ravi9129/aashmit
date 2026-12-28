@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+label {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+
+input {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: var(--color-brand);
+}
+
+.muted {
+  display: block;
+  font-size: 0.875rem;
+}

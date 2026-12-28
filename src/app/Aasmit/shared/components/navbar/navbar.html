@@ -44,11 +44,21 @@
       </nav>
     </div>
 
-    <app-search-form inputId="navbar-search" />
+    <div class="search"><ng-content select="[search]" /></div>
 
     <div class="end">
       <a class="icon-button" routerLink="/dashboard" aria-label="My account">
         <app-icon name="user" />
+      </a>
+      <a
+        class="icon-button"
+        routerLink="/notifications"
+        [attr.aria-label]="'Notifications, ' + unreadCount() + ' new'"
+      >
+        <app-icon name="bell" />
+        @if (unreadCount()) {
+          <span class="count" aria-hidden="true">{{ unreadCount() }}</span>
+        }
       </a>
       <a
         class="icon-button saved-link"

@@ -1,0 +1,42 @@
+<app-console-page
+  heading="Activity log"
+  description="The last 300 changes made in the master area in this browser."
+>
+  @if (areas().length) {
+    <p class="actions">
+      <label for="activity-area">Part of the store</label>
+      <select #select id="activity-area" (change)="area.set(select.value)">
+        <option value="">All</option>
+        @for (name of areas(); track name) {
+          <option [value]="name">{{ name }}</option>
+        }
+      </select>
+    </p>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">When</th>
+            <th scope="col">Who</th>
+            <th scope="col">Where</th>
+            <th scope="col">Change</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of activities(); track item.id) {
+            <tr>
+              <td>{{ item.on | date: 'd MMM, h:mm a' }}</td>
+              <td>{{ item.person }}</td>
+              <td>
+                {{ item.area }}<br /><span class="muted">{{ item.recordId }}</span>
+              </td>
+              <td>{{ item.change }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No changes yet" />
+  }
+</app-console-page>

@@ -5,6 +5,14 @@ export interface StoredRecord {
   id: string;
 }
 
+/** One saved change. `after` is null when the record was removed. */
+export interface CollectionChange {
+  collection: string;
+  id: string;
+  before: object | undefined;
+  after: object | null;
+}
+
 /**
  * A list of records kept in the browser. Only records that differ from the starting data are
  * saved, so editing a data file still shows up. `null` marks a removed record.
@@ -18,6 +26,7 @@ export class LocalCollection<T extends StoredRecord> {
     private readonly key: string,
     private readonly seed: readonly T[],
     private readonly storage: StorageService,
+    private readonly report: (id: string, before: T | undefined, after: T | null) => void,
   ) {
     this.records = signal<readonly T[]>(seed);
     this.all = this.records.asReadonly();
@@ -50,9 +59,13 @@ export class LocalCollection<T extends StoredRecord> {
   }
 
   private change(id: string, record: T | null): void {
+    const before = this.find(id);
     this.changes = { ...this.changes, [id]: record };
+    // Only starting records need a mark that they were removed.
+    if (!record && !this.seed.some((item) => item.id === id)) delete this.changes[id];
     this.storage.write(this.key, this.changes);
     this.refresh();
+    this.report(id, before, record);
   }
 
   private refresh(): void {
@@ -72,13 +85,26 @@ export class LocalCollection<T extends StoredRecord> {
 export class LocalCollectionService {
   private readonly storage = inject(StorageService);
   private readonly collections: { restore(): void }[] = [];
+  private readonly listeners = new Set<(change: CollectionChange) => void>();
   private isRestored = false;
 
   open<T extends StoredRecord>(name: string, seed: readonly T[]): LocalCollection<T> {
-    const collection = new LocalCollection<T>(`aasmit.${name}`, seed, this.storage);
+    const collection = new LocalCollection<T>(
+      `aasmit.${name}`,
+      seed,
+      this.storage,
+      (id, before, after) =>
+        this.listeners.forEach((listen) => listen({ collection: name, id, before, after })),
+    );
     this.collections.push(collection);
     if (this.isRestored) collection.restore();
     return collection;
+  }
+
+  /** Hears about every saved change. Returns a function that stops it. */
+  onChange(listener: (change: CollectionChange) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
 
   /** Called after the first browser render, so server and browser markup match. */

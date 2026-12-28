@@ -1,0 +1,23 @@
+<label>
+  <input
+    #box
+    type="checkbox"
+    [checked]="message() !== null"
+    (change)="changed.emit(box.checked ? '' : null)"
+  />
+  <span>
+    Pack it as a gift
+    <span class="muted">{{ fee() ? '₹' + (fee() | number) + ' extra' : 'Free' }}</span>
+  </span>
+</label>
+@if (message() !== null) {
+  <textarea
+    #text
+    rows="2"
+    maxlength="200"
+    aria-label="Gift message"
+    placeholder="Message for the card (optional)"
+    [value]="message()"
+    (input)="changed.emit(text.value)"
+  ></textarea>
+}

@@ -1,24 +1,32 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { clickText, fill, render } from '@shared/testing/render';
-import { SAMPLE_PRODUCTS } from '../../testing/sample-catalog';
+import { clickText, render } from '@shared/testing/render';
 import { ProductFacets } from './product-facets';
 
 describe('ProductFacets', () => {
-  it('writes the choice in the address and clears it', async () => {
-    localStorage.clear();
-    const { fixture, element } = await render(ProductFacets, {
-      products: SAMPLE_PRODUCTS,
-      selected: {},
-    });
-    fill(element, '[aria-label="Colour"]', 'Maroon');
-    await fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/?color=Maroon');
+  const facet = (values: string[]) => ({
+    key: 'color',
+    label: 'Colour',
+    values,
+    options: ['Maroon', 'Navy'].map((value) => ({ value, label: value })),
+  });
 
-    fixture.componentRef.setInput('selected', { color: 'Maroon' });
+  it('writes the choices in the address, removes one and clears all', async () => {
+    const { fixture, element } = await render(ProductFacets, { facets: [facet(['Navy'])] });
+    const url = () => TestBed.inject(Router).url;
+    clickText(element, 'Colour');
     await fixture.whenStable();
+    element.querySelector<HTMLInputElement>('[value="Maroon"]')!.click();
+    await fixture.whenStable();
+    expect(url()).toBe('/?color=Navy,Maroon');
+
+    fixture.componentRef.setInput('facets', [facet(['Navy', 'Maroon'])]);
+    await fixture.whenStable();
+    element.querySelector<HTMLButtonElement>('[aria-label="Remove filter Navy"]')!.click();
+    await fixture.whenStable();
+    expect(url()).toBe('/?color=Maroon');
     clickText(element, 'Clear filters');
     await fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/');
+    expect(url()).toBe('/');
   });
 });

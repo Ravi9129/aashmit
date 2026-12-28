@@ -1,4 +1,12 @@
-import { afterNextRender, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HeroSlide } from '@pages/models/home-content.model';
 import { Icon } from '@shared/components/icon/icon';
@@ -19,7 +27,8 @@ const SLIDE_DURATION_MS = 6000;
 export class HeroBanner {
   readonly slides = input.required<readonly HeroSlide[]>();
 
-  protected readonly activeIndex = signal(0);
+  /** Starts again when the list of slides changes. */
+  protected readonly activeIndex = linkedSignal({ source: this.slides, computation: () => 0 });
   protected readonly isPaused = signal(false);
   protected readonly isHovered = signal(false);
 

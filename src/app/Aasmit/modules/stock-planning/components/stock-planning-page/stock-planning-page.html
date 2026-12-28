@@ -1,0 +1,50 @@
+<app-console-page
+  heading="Stock to order"
+  description="Worked out from the sales of the last 30 days, so that stock lasts 45 days."
+>
+  @if (needs().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">In stock</th>
+            <th scope="col">Sold in 30 days</th>
+            <th scope="col">Lasts</th>
+            <th scope="col">On the way</th>
+            <th scope="col">Order</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (need of needs(); track need.product.id + need.variant.id) {
+            <tr>
+              <td>
+                {{ need.product.name }}<br /><span class="muted">{{
+                  optionLabel(need.variant)
+                }}</span>
+              </td>
+              <td>{{ need.variant.stock }}</td>
+              <td>{{ need.sold }}</td>
+              <td>{{ need.daysLeft === undefined ? 'No sales yet' : need.daysLeft + ' days' }}</td>
+              <td>{{ need.onTheWay }}</td>
+              <td>
+                <a
+                  routerLink="/master/vendors"
+                  fragment="order-stock"
+                  [queryParams]="{
+                    product: need.product.id,
+                    option: need.variant.id,
+                    pieces: need.suggested,
+                  }"
+                  >Order {{ need.suggested }}</a
+                >
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="Enough stock of everything" />
+  }
+</app-console-page>

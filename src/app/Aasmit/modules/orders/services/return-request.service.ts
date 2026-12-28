@@ -1,5 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { ListedProductService } from '@modules/products/services/listed-product.service';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
 import { createId } from '@shared/utils/create-id';
 import { addDays } from '@shared/utils/dates';
@@ -18,6 +19,7 @@ const NEXT: Record<ReturnStatusId, readonly ReturnStatusId[]> = {
 @Injectable({ providedIn: 'root' })
 export class ReturnRequestService {
   private readonly order = inject(OrderService);
+  private readonly listed = inject(ListedProductService);
   private readonly settings = inject(MarketplaceSettingsService).settings;
   private readonly records = inject(LocalCollectionService).open<ReturnRequest>('returns', []);
 
@@ -50,6 +52,9 @@ export class ReturnRequestService {
     details: Pick<ReturnRequest, 'lines' | 'reason' | 'note' | 'resolution'>,
   ): void {
     if (!this.canRequest(order) || !details.lines.length) return;
+    if (details.resolution === 'exchange' && details.lines.some(({ exchange }) => !exchange)) {
+      return;
+    }
     const refundAmount = details.lines.reduce((sum, { productId, variantId, quantity }) => {
       const line = order.lines.find(
         (item) => item.productId === productId && item.variantId === variantId,
@@ -75,7 +80,16 @@ export class ReturnRequestService {
   setStatus(id: string, status: ReturnStatusId, statusReason?: string): void {
     const request = this.records.find(id);
     if (request && this.canMove(request, status)) {
-      this.records.update(id, { status, statusReason });
+      if (status === 'approved') this.takeNewPieces(request);
+      this.records.update(id, { status, statusReason, statusOn: new Date().toISOString() });
     }
+  }
+
+  /** Keeps the pieces that will be sent instead, so nobody else can buy them. */
+  private takeNewPieces({ resolution, lines }: ReturnRequest): void {
+    if (resolution === 'refund') return;
+    lines.forEach(({ productId, variantId, exchange, quantity }) =>
+      this.listed.changeStock(productId, exchange?.variantId ?? variantId, -quantity),
+    );
   }
 }

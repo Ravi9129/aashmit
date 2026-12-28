@@ -1,10 +1,12 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { SessionService } from '@users/core/services/session.service';
+import { ReviewFilter } from '../../models/review-filter.model';
 import { REVIEW_SORTS, ReviewSort } from '../../models/review-sort.model';
-import { ProductReview } from '../../models/review.model';
+import { ReviewDetails } from '../../models/review.model';
 import { ReviewService } from '../../services/review.service';
 import { RatingSummary } from '../rating-summary/rating-summary';
+import { ReviewFilters } from '../review-filters/review-filters';
 import { ReviewForm } from '../review-form/review-form';
 import { ReviewItem } from '../review-item/review-item';
 
@@ -12,7 +14,7 @@ import { ReviewItem } from '../review-item/review-item';
 
 @Component({
   selector: 'app-product-reviews',
-  imports: [EmptyState, RatingSummary, ReviewForm, ReviewItem],
+  imports: [EmptyState, RatingSummary, ReviewFilters, ReviewForm, ReviewItem],
   templateUrl: './product-reviews.html',
   styleUrl: './product-reviews.css',
 })
@@ -25,6 +27,7 @@ export class ProductReviews {
   protected readonly sorts = REVIEW_SORTS;
   protected readonly sort = signal<ReviewSort>('newest');
   protected readonly stars = signal(0);
+  protected readonly filter = signal<ReviewFilter>({ withPhotos: false, verifiedOnly: false });
   protected readonly isWriting = signal(false);
 
   protected readonly customerId = this.sessionService.customerId;
@@ -36,9 +39,15 @@ export class ProductReviews {
     this.reviewService.canReview(this.customerId(), this.productId()),
   );
   protected readonly visibleReviews = computed(() => {
+    const { withPhotos, verifiedOnly } = this.filter();
     const reviews = this.reviewService
       .reviewsFor(this.productId())
-      .filter(({ rating }) => !this.stars() || rating === this.stars());
+      .filter(
+        ({ rating, photoUrls, isVerified }) =>
+          (!this.stars() || rating === this.stars()) &&
+          (!withPhotos || !!photoUrls?.length) &&
+          (!verifiedOnly || !!isVerified),
+      );
     switch (this.sort()) {
       case 'helpful':
         return reviews.sort((a, b) => b.helpfulFor.length - a.helpfulFor.length);
@@ -55,7 +64,7 @@ export class ProductReviews {
     this.sort.set(value as ReviewSort);
   }
 
-  protected save(details: Pick<ProductReview, 'rating' | 'title' | 'text'>): void {
+  protected save(details: ReviewDetails): void {
     const author = this.sessionService.sessionOf('customer')?.name ?? '';
     this.reviewService.save(this.customerId(), author, this.productId(), details);
     this.isWriting.set(false);

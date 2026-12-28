@@ -33,8 +33,8 @@ describe('OrderDetailPage', () => {
     expect(element.textContent).toContain('Cancel order');
     deliver(TestBed.inject(OrderService));
     await fixture.whenStable();
-    expect(element.textContent).toContain('Return or replace');
-    clickText(element, 'Return or replace');
+    expect(element.textContent).toContain('Return or exchange');
+    clickText(element, 'Return or exchange');
     await fixture.whenStable();
     fill(element, 'app-return-form fieldset select', '1');
     clickText(element, 'Send request');

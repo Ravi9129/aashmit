@@ -1,0 +1,18 @@
+<label>
+  <input
+    #photos
+    type="checkbox"
+    [checked]="filter().withPhotos"
+    (change)="changed.emit({ verifiedOnly: filter().verifiedOnly, withPhotos: photos.checked })"
+  />
+  With photos
+</label>
+<label>
+  <input
+    #verified
+    type="checkbox"
+    [checked]="filter().verifiedOnly"
+    (change)="changed.emit({ withPhotos: filter().withPhotos, verifiedOnly: verified.checked })"
+  />
+  Verified buyers
+</label>

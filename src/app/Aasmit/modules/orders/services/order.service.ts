@@ -1,7 +1,14 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { ListedProductService } from '@modules/products/services/listed-product.service';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { Order, ORDER_STEPS, OrderLine, OrderStatusId, OrderTotals } from '../models/order.model';
+import {
+  MAX_DELIVERY_TRIES,
+  Order,
+  ORDER_STEPS,
+  OrderLine,
+  OrderStatusId,
+  OrderTotals,
+} from '../models/order.model';
 
 const CANCELLABLE: readonly OrderStatusId[] = ['placed', 'confirmed', 'packed'];
 
@@ -63,10 +70,27 @@ export class OrderService {
     return CANCELLABLE.includes(order.status);
   }
 
-  /** Puts the products back in stock. */
   cancel(id: string, note: string): void {
     const order = this.orderById(id);
-    if (!order || !this.canCancel(order)) return;
+    if (order && this.canCancel(order)) this.takeBack(order, note);
+  }
+
+  /** Saves a try to deliver that did not work. The last one sends the parcel back. */
+  failDelivery(id: string, reason: string): void {
+    const order = this.orderById(id);
+    if (order?.status !== 'out-for-delivery') return;
+    const failedDeliveries = [
+      ...(order.failedDeliveries ?? []),
+      { on: new Date().toISOString(), reason },
+    ];
+    this.records.update(id, { failedDeliveries });
+    if (failedDeliveries.length >= MAX_DELIVERY_TRIES) {
+      this.takeBack(order, `Could not be delivered after ${MAX_DELIVERY_TRIES} tries`);
+    }
+  }
+
+  /** Cancels the order and puts its products back in stock. */
+  private takeBack(order: Order, note: string): void {
     this.addEvent(order, 'cancelled', note);
     order.lines.forEach((line) =>
       this.listed.changeStock(line.productId, line.variantId, line.quantity),
@@ -75,14 +99,18 @@ export class OrderService {
 
   totals(order: Order): OrderTotals {
     const subtotal = order.lines.reduce((sum, line) => sum + line.price * line.quantity, 0);
-    const discount = order.lines.reduce((sum, line) => sum + line.discount, 0);
+    const pointsDiscount = order.pointsUsed ?? 0;
+    const discount = order.lines.reduce((sum, line) => sum + line.discount, 0) - pointsDiscount;
+    const giftFee = order.gift?.fee ?? 0;
     const cashFee = order.cashFee ?? 0;
     return {
       subtotal,
       discount,
+      pointsDiscount,
       shipping: order.shipping,
+      giftFee,
       cashFee,
-      total: subtotal - discount + order.shipping + cashFee,
+      total: subtotal - discount - pointsDiscount + order.shipping + giftFee + cashFee,
     };
   }
 

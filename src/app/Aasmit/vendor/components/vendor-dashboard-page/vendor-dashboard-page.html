@@ -1,0 +1,15 @@
+<app-console-page heading="Overview">
+  <div class="tiles">
+    <app-stat-tile label="Orders to answer" [value]="toAnswer()" path="/vendor/orders" />
+    <app-stat-tile label="Orders to send" [value]="toSend()" path="/vendor/orders" />
+    <app-stat-tile label="Late" [value]="late()" path="/vendor/orders" />
+    <app-stat-tile label="Bills to send" [value]="toBill()" path="/vendor/payments" />
+    <app-stat-tile
+      label="Waiting for payment"
+      [value]="'₹' + (unpaid() | number)"
+      path="/vendor/payments"
+    />
+  </div>
+  <h2>Your next steps</h2>
+  <app-purchase-order-table [orders]="toDo()" [allowedSteps]="allowedSteps" />
+</app-console-page>

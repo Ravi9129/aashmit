@@ -1,5 +1,5 @@
 <form class="stack" [formGroup]="form" (ngSubmit)="send()">
-  <h2>Return or replace</h2>
+  <h2>Return or exchange</h2>
   <fieldset>
     <legend>How many pieces?</legend>
     @for (line of order().lines; track line.productId + line.variantId) {
@@ -24,12 +24,22 @@
       [control]="form.controls.reason"
     />
     <app-form-field
-      label="You want a"
+      label="What should we do?"
       type="select"
       [options]="resolutions"
       [control]="form.controls.resolution"
     />
   </div>
+  @for (item of exchangeLines(); track item.index) {
+    <app-exchange-options
+      [line]="item.line"
+      [quantity]="item.quantity"
+      (chosen)="setExchange(item.index, $event)"
+    />
+  }
+  @if (isExchangeMissing()) {
+    <p class="problem" role="alert">Choose what we should send instead.</p>
+  }
   <app-form-field label="Details (optional)" type="textarea" [control]="form.controls.note" />
   <div><button type="submit" class="button">Send request</button></div>
 </form>

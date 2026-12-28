@@ -41,6 +41,19 @@
     [checked]="settings().onlinePayment"
     (changed)="change({ onlinePayment: $event })"
   />
+  <h2>Extras for shoppers</h2>
+  <app-toggle-field
+    label="Gift packing"
+    hint="Shoppers can add gift packing and a message at checkout."
+    [checked]="settings().giftWrap"
+    (changed)="change({ giftWrap: $event })"
+  />
+  <app-toggle-field
+    label="Reward points"
+    hint="Off: new orders earn no points. Points already earned can still be used."
+    [checked]="settings().rewardPoints"
+    (changed)="change({ rewardPoints: $event })"
+  />
   <h2>Amounts and days</h2>
   <app-marketplace-amounts [settings]="settings()" (saved)="change($event)" />
 </app-console-page>

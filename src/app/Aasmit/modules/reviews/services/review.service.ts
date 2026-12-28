@@ -5,9 +5,7 @@ import { LocalCollectionService } from '@shared/services/local-collection.servic
 import { optionLabel } from '@shared/utils/product-variants';
 import { ReviewSummary } from '../models/review.model';
 import { SAMPLE_PRODUCT_REVIEWS } from '../data/reviews.data';
-import { ProductReview } from '../models/review.model';
-
-type ReviewDetails = Pick<ProductReview, 'rating' | 'title' | 'text'>;
+import { ProductReview, ReviewDetails } from '../models/review.model';
 
 /** Reviews of products. Only someone who received the product can write one. */
 @Injectable({ providedIn: 'root' })
@@ -61,6 +59,7 @@ export class ReviewService {
       customerId,
       author,
       option: optionLabel(line),
+      isVerified: true,
       createdOn: new Date().toISOString(),
     });
   }

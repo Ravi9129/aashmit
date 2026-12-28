@@ -7,6 +7,8 @@
     />
     @if (isSoldOut()) {
       <span class="badge">Sold out</span>
+    } @else if (product().dealEndsOn) {
+      <span class="badge badge--deal">Deal</span>
     } @else if (product().badge) {
       <span class="badge">{{ product().badge }}</span>
     }

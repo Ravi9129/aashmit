@@ -48,6 +48,11 @@ export const SELLER_ROUTES: Routes = [
           import('./components/product-form-page/product-form-page').then((m) => m.ProductFormPage),
       },
       {
+        path: 'products/upload',
+        loadComponent: () =>
+          import('./components/bulk-upload-page/bulk-upload-page').then((m) => m.BulkUploadPage),
+      },
+      {
         path: 'products/:productId',
         loadComponent: () =>
           import('./components/product-form-page/product-form-page').then((m) => m.ProductFormPage),
@@ -55,6 +60,14 @@ export const SELLER_ROUTES: Routes = [
       {
         path: 'stock',
         loadComponent: () => import('./components/stock-page/stock-page').then((m) => m.StockPage),
+      },
+      {
+        path: 'deals',
+        data: { scope: 'own' },
+        loadComponent: () =>
+          import('@modules/deals/components/team-deals-page/team-deals-page').then(
+            (m) => m.TeamDealsPage,
+          ),
       },
       {
         path: 'orders',
@@ -70,6 +83,14 @@ export const SELLER_ROUTES: Routes = [
         loadComponent: () =>
           import('@modules/orders/components/team-order-page/team-order-page').then(
             (m) => m.TeamOrderPage,
+          ),
+      },
+      {
+        path: 'orders/:orderId/label',
+        data: orderPages,
+        loadComponent: () =>
+          import('@modules/shipping-label/components/shipping-label-page/shipping-label-page').then(
+            (m) => m.ShippingLabelPage,
           ),
       },
       {

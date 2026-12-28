@@ -10,12 +10,19 @@ export interface ProductReview {
   /** Colour and size that was bought, for example "Maroon, M". */
   option: string;
   createdOn: string;
+  /** Small photos from the shopper. */
+  photoUrls?: string[];
+  /** The product was delivered to this shopper. Sample reviews do not have it. */
+  isVerified?: boolean;
   /** Shoppers who marked it helpful. */
   helpfulFor: string[];
   sellerReply?: string;
   /** Hidden by the master team. */
   isHidden: boolean;
 }
+
+/** What the shopper fills in. */
+export type ReviewDetails = Pick<ProductReview, 'rating' | 'title' | 'text' | 'photoUrls'>;
 
 export interface ReviewSummary {
   average: number;

@@ -1,3 +1,4 @@
+import { rupees } from '@shared/utils/rupees';
 import { Component, computed, inject } from '@angular/core';
 import { Icon, IconName } from '@shared/components/icon/icon';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
@@ -17,7 +18,7 @@ export class TrustStrip {
       {
         icon: 'truck',
         label: 'Free shipping',
-        detail: `On orders above ₹${this.settings().freeShippingAbove}`,
+        detail: `On orders above ${rupees(this.settings().freeShippingAbove)}`,
       },
       {
         icon: 'returns',

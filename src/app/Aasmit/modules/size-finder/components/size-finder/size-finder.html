@@ -1,0 +1,22 @@
+<details>
+  <summary>Find my size</summary>
+  <form (submit)="$event.preventDefault(); find(field.value)">
+    <label for="body-measure">Measure around your {{ part() }}, in cm</label>
+    <div class="actions">
+      <input #field id="body-measure" type="number" inputmode="decimal" min="40" max="200" />
+      <button type="submit" class="button button--small">Find</button>
+    </div>
+  </form>
+  <div role="status">
+    @if (size(); as name) {
+      <p>
+        Your size is <strong>{{ name }}</strong>.
+        <button type="button" class="text-button" (click)="chosen.emit(name)">
+          Choose {{ name }}
+        </button>
+      </p>
+    } @else if (measure()) {
+      <p>We have no size for this measure.</p>
+    }
+  </div>
+</details>

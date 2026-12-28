@@ -1,0 +1,11 @@
+@if (offers().length) {
+  <ul aria-label="Coupons for your bag">
+    @for (offer of offers(); track offer.id) {
+      <li>
+        <button type="button" class="text-button" (click)="chosen.emit(offer.id)">
+          Use {{ offer.id }}, save ₹{{ offer.discount | number }}
+        </button>
+      </li>
+    }
+  </ul>
+}

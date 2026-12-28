@@ -1,14 +1,26 @@
-import { Component, computed, inject, input } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  effect,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { NavLink } from '@shared/models/navigation.model';
 import { Category, Product } from '@shared/models/product.model';
-import { PRODUCT_SORTS, ProductFilter, ProductSort } from '../../models/product-filter.model';
+import { PageSeoService } from '@shared/services/page-seo.service';
+import { PRODUCT_SORTS, ProductSort } from '../../models/product-filter.model';
+import { ProductFacetService } from '../../services/product-facet.service';
 import { ProductFilterService } from '../../services/product-filter.service';
 import { ProductFacets } from '../product-facets/product-facets';
 import { ProductFilters } from '../product-filters/product-filters';
 import { ProductGrid } from '../product-grid/product-grid';
+
+const PAGE_SIZE = 24;
 
 /** Heading, filters and product grid, used by the products, clothing, jewellery and brand pages. */
 @Component({
@@ -19,6 +31,7 @@ import { ProductGrid } from '../product-grid/product-grid';
 })
 export class ProductListing {
   private readonly productFilter = inject(ProductFilterService);
+  private readonly productFacet = inject(ProductFacetService);
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap);
 
   readonly heading = input.required<string>();
@@ -38,25 +51,36 @@ export class ProductListing {
       categorySlug: this.categorySlug(),
       query: this.query(),
       sort: this.activeSort(),
-      ...this.facets(),
+      ...this.productFacet.toFilter(this.facetValues()),
     }),
   );
 
   /** Every filter except category, search and sort, read from the address. */
-  protected readonly facets = computed<ProductFilter>(() => {
-    const params = this.params();
-    return {
-      brandId: params?.get('brand') ?? undefined,
-      color: params?.get('color') ?? undefined,
-      size: params?.get('size') ?? undefined,
-      priceUpTo: Number(params?.get('price')) || undefined,
-      minimumRating: Number(params?.get('rating')) || undefined,
-      inStockOnly: params?.get('stock') === 'in',
-    };
+  private readonly facetValues = computed(() => this.productFacet.read(this.params()));
+  protected readonly facets = computed(() =>
+    this.productFacet.facets(this.categoryProducts(), this.facetValues()),
+  );
+
+  /** More products appear with a button. Any other list starts from the top again. */
+  private readonly limit = linkedSignal({
+    source: this.visibleProducts,
+    computation: () => PAGE_SIZE,
   });
+  protected readonly shownProducts = computed(() => this.visibleProducts().slice(0, this.limit()));
+  protected readonly hasMore = computed(() => this.visibleProducts().length > this.limit());
+
+  constructor() {
+    const seo = inject(PageSeoService);
+    effect(() => seo.describe(`${this.title()} at Aasmit. ${this.description()}`.trim()));
+    inject(DestroyRef).onDestroy(() => seo.reset());
+  }
+
+  protected showMore(): void {
+    this.limit.update((limit) => limit + PAGE_SIZE);
+  }
 
   /** Choices come from the products of this page, before the other filters. */
-  protected readonly categoryProducts = computed(() =>
+  private readonly categoryProducts = computed(() =>
     this.productFilter.apply(this.products(), {
       categorySlug: this.categorySlug(),
       query: this.query(),

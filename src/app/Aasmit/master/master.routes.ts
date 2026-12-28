@@ -107,6 +107,21 @@ export const MASTER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'orders/:orderId/label',
+        data: { scope: 'all', basePath: '/master/orders' },
+        loadComponent: () =>
+          import('@modules/shipping-label/components/shipping-label-page/shipping-label-page').then(
+            (m) => m.ShippingLabelPage,
+          ),
+      },
+      {
+        path: 'stock-planning',
+        loadComponent: () =>
+          import('@modules/stock-planning/components/stock-planning-page/stock-planning-page').then(
+            (m) => m.StockPlanningPage,
+          ),
+      },
+      {
         path: 'returns',
         data: {
           scope: 'all',
@@ -116,6 +131,33 @@ export const MASTER_ROUTES: Routes = [
         loadComponent: () =>
           import('@modules/orders/components/team-returns-page/team-returns-page').then(
             (m) => m.TeamReturnsPage,
+          ),
+      },
+      {
+        path: 'deals',
+        data: { scope: 'all' },
+        loadComponent: () =>
+          import('@modules/deals/components/team-deals-page/team-deals-page').then(
+            (m) => m.TeamDealsPage,
+          ),
+      },
+      {
+        path: 'areas',
+        loadComponent: () =>
+          import('@logistic/components/delivery-areas-page/delivery-areas-page').then(
+            (m) => m.DeliveryAreasPage,
+          ),
+      },
+      {
+        path: 'banners',
+        loadComponent: () =>
+          import('./components/banners-page/banners-page').then((m) => m.BannersPage),
+      },
+      {
+        path: 'activity',
+        loadComponent: () =>
+          import('@modules/activity/components/activity-page/activity-page').then(
+            (m) => m.ActivityPage,
           ),
       },
       {

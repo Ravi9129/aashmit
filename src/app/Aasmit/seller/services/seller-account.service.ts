@@ -45,6 +45,10 @@ export class SellerAccountService {
     this.records.update(id, { cashOnDeliveryBlocked: !isAllowed });
   }
 
+  setAway(id: string, isAway: boolean): void {
+    this.records.update(id, { isAway });
+  }
+
   setStatus(id: string, status: SellerStatus, statusReason?: string): void {
     if (id !== OWN_SELLER_ID) this.records.update(id, { status, statusReason });
   }

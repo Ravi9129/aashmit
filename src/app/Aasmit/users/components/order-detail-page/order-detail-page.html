@@ -3,6 +3,12 @@
   @if (order(); as item) {
     <app-order-view [order]="item">
       <app-order-actions [order]="item" [allowedSteps]="noSteps" [mayCancel]="true" />
+      <div class="actions">
+        <app-buy-again-button [order]="item" />
+        @if (item.status !== 'cancelled') {
+          <a [routerLink]="['/orders', item.id, 'receipt']">Receipt</a>
+        }
+      </div>
       @if (item.status === 'delivered') {
         <div class="actions">
           @for (line of item.lines; track line.productId + line.variantId) {
@@ -20,7 +26,7 @@
         } @else {
           <div class="actions">
             <button type="button" class="button button--outline" (click)="isReturning.set(true)">
-              Return or replace
+              Return or exchange
             </button>
             <span class="muted">Until {{ returnableUntil() | date: 'd MMM y' }}</span>
           </div>

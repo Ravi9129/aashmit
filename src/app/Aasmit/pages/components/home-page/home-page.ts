@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
-import { PageContentService } from '@pages/services/page-content.service';
 import { ProductCarousel } from '@modules/products/components/product-carousel/product-carousel';
-import { TrustStrip } from './sections/trust-strip/trust-strip';
 import { CatalogService } from '@modules/products/services/catalog.service';
+import { RecentlyViewedService } from '@modules/products/services/recently-viewed.service';
+import { PageContentService } from '@pages/services/page-content.service';
 import { CategoryStrip } from './sections/category-strip/category-strip';
 import { CustomerReviews } from './sections/customer-reviews/customer-reviews';
 import { ExploreProducts } from './sections/explore-products/explore-products';
@@ -11,6 +11,7 @@ import { HeroBanner } from './sections/hero-banner/hero-banner';
 import { MoodCollections } from './sections/mood-collections/mood-collections';
 import { OfferCards } from './sections/offer-cards/offer-cards';
 import { ShopPanels } from './sections/shop-panels/shop-panels';
+import { TrustStrip } from './sections/trust-strip/trust-strip';
 
 /** Reads the data and hands it to the sections, which only display it. */
 @Component({
@@ -34,6 +35,8 @@ export class HomePage {
   protected readonly content = inject(PageContentService);
   protected readonly catalog = inject(CatalogService);
 
+  protected readonly viewed = inject(RecentlyViewedService).products;
+  protected readonly timedDeals = computed(() => this.catalog.timedDeals());
   protected readonly deals = computed(() => this.catalog.topDeals(10));
   protected readonly newArrivals = computed(() => this.catalog.productsByBadge('New'));
   protected readonly bestsellers = computed(() => this.catalog.productsByBadge('Bestseller'));

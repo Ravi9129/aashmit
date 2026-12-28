@@ -1,10 +1,13 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { CouponService } from '@master/services/coupon.service';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
 import { CartItem } from '@modules/products/models/cart-item.model';
 import { CartService } from '@modules/products/services/cart.service';
+import { RewardPointService } from '@modules/rewards/services/reward-point.service';
 import { createId } from '@shared/utils/create-id';
 import { pictureOf } from '@shared/utils/product-variants';
+import { SessionService } from '@users/core/services/session.service';
 import {
   OnlinePayment,
   Order,
@@ -15,6 +18,9 @@ import {
 import { CashOnDeliveryService } from './cash-on-delivery.service';
 import { OrderService } from './order.service';
 
+/** Points can pay up to half of the products. */
+const MAX_POINTS_SHARE = 0.5;
+
 /** Turns the bag into orders, one for each seller. */
 @Injectable({ providedIn: 'root' })
 export class CheckoutService {
@@ -23,6 +29,9 @@ export class CheckoutService {
   private readonly cashOnDelivery = inject(CashOnDeliveryService);
   private readonly order = inject(OrderService);
   private readonly settings = inject(MarketplaceSettingsService);
+  private readonly deliveryArea = inject(DeliveryAreaService);
+  private readonly rewardPoint = inject(RewardPointService);
+  private readonly customerId = inject(SessionService).customerId;
 
   private readonly couponCode = signal('');
   /** Checked again whenever the bag changes. */
@@ -31,15 +40,34 @@ export class CheckoutService {
     return code ? this.coupon.check(code, this.cart.items()) : null;
   });
 
+  /** Message for the gift card, or null when it is not a gift. */
+  readonly giftMessage = signal<string | null>(null);
+  readonly isUsingPoints = signal(false);
+  readonly pointBalance = computed(() => this.rewardPoint.balance(this.customerId()));
+
   private readonly chosenMethod = signal<PaymentMethodId>('cash-on-delivery');
 
-  /** Bag, coupon and delivery, without the cash charge. */
+  /** Bag, coupon, points, delivery and gift packing, without the cash charge. */
   private readonly amounts = computed(() => {
     const check = this.couponCheck();
     const subtotal = this.cart.subtotal();
     const discount = check?.coupon ? check.discount : 0;
     const shipping = this.cart.shipping();
-    return { subtotal, discount, shipping, total: subtotal - discount + shipping };
+    const pointsDiscount = this.isUsingPoints()
+      ? Math.min(this.pointBalance(), Math.floor((subtotal - discount) * MAX_POINTS_SHARE))
+      : 0;
+    const { giftWrap, giftWrapFee } = this.settings.settings();
+    const isGift = giftWrap && this.giftMessage() !== null;
+    const giftFee = isGift ? giftWrapFee : 0;
+    return {
+      subtotal,
+      discount,
+      pointsDiscount,
+      shipping,
+      giftFee,
+      isGift,
+      total: subtotal - discount - pointsDiscount + shipping + giftFee,
+    };
   });
 
   /** Why cash on delivery is not possible for this bag, or null. */
@@ -58,7 +86,7 @@ export class CheckoutService {
   });
 
   readonly totals = computed<OrderTotals>(() => {
-    const amounts = this.amounts();
+    const { isGift: _isGift, ...amounts } = this.amounts();
     const cashFee =
       this.paymentMethod() === 'cash-on-delivery' ? this.settings.settings().cashOnDeliveryFee : 0;
     return { ...amounts, cashFee, total: amounts.total + cashFee };
@@ -89,13 +117,22 @@ export class CheckoutService {
   ): string | null {
     const paymentMethod = this.paymentMethod();
     if (this.problem() || (paymentMethod === 'online') !== !!onlinePayment) return null;
+    const delivery = this.deliveryArea.check(address.pinCode);
+    if (!delivery.arrivesOn) return null;
     const checkoutId = createId('CHK');
     const placed = new Date().toISOString();
     const items = this.cart.items();
-    const discounts = this.shareDiscount(items);
+    const { shipping, cashFee, discount, pointsDiscount, giftFee } = this.totals();
+    const { rewardPoints, rewardPercent, sellerOrderFee } = this.settings.settings();
+    const isGift = this.amounts().isGift;
+    const giftMessage = this.giftMessage()?.trim() ?? '';
+    const coupons = this.share(discount, this.couponAmounts(items));
+    const points = this.share(
+      pointsDiscount,
+      items.map(({ product, quantity }, index) => product.price * quantity - coupons[index]),
+    );
     const sellerIds = [...new Set(items.map(({ product }) => product.sellerId))];
-    const { shipping, cashFee } = this.totals();
-    const couponCode = this.totals().discount ? this.couponCheck()?.coupon?.id : undefined;
+    const couponCode = discount ? this.couponCheck()?.coupon?.id : undefined;
 
     const orders = sellerIds.map((sellerId, index): Order => ({
       id: createId('AAS'),
@@ -115,7 +152,7 @@ export class CheckoutService {
                 ...pictureOf(product, variant.color),
                 price: product.price,
                 quantity,
-                discount: discounts[position],
+                discount: coupons[position] + points[position],
                 commissionPercent: this.settings.commissionPercent(product.categorySlug),
               },
             ]
@@ -124,8 +161,16 @@ export class CheckoutService {
       // One delivery charge for the whole bag, shown on the first order.
       shipping: index === 0 ? shipping : 0,
       couponCode,
+      pointsUsed: items.reduce(
+        (sum, { product }, position) =>
+          product.sellerId === sellerId ? sum + points[position] : sum,
+        0,
+      ),
+      rewardPercent: rewardPoints ? rewardPercent : 0,
+      ...(isGift && { gift: { message: giftMessage, fee: index === 0 ? giftFee : 0 } }),
+      expectedBy: delivery.arrivesOn.toISOString(),
       cashFee: index === 0 ? cashFee : 0,
-      sellerFee: this.settings.settings().sellerOrderFee,
+      sellerFee: sellerOrderFee,
       paymentMethod,
       onlinePayment,
       status: 'placed',
@@ -135,25 +180,29 @@ export class CheckoutService {
     orders.forEach((order) => this.order.place(order));
     this.cart.clear();
     this.couponCode.set('');
+    this.giftMessage.set(null);
+    this.isUsingPoints.set(false);
     return checkoutId;
   }
 
-  /** Splits the coupon over the lines it covers, by price. The last line takes the rounding. */
-  private shareDiscount(items: readonly CartItem[]): number[] {
-    const check = this.couponCheck();
-    const amounts = items.map(({ product, quantity }) =>
-      check?.coupon && this.coupon.covers(check.coupon, product.department)
-        ? product.price * quantity
-        : 0,
+  /** Price of each line that the coupon covers, or 0. */
+  private couponAmounts(items: readonly CartItem[]): number[] {
+    const coupon = this.couponCheck()?.coupon;
+    return items.map(({ product, quantity }) =>
+      coupon && this.coupon.covers(coupon, product.department) ? product.price * quantity : 0,
     );
+  }
+
+  /** Splits a discount over the lines by their price. The last line takes the rounding. */
+  private share(discount: number, amounts: readonly number[]): number[] {
     const total = amounts.reduce((sum, amount) => sum + amount, 0);
     const last = amounts.reduce((found, amount, index) => (amount > 0 ? index : found), -1);
-    let left = this.totals().discount;
+    let left = discount;
     return amounts.map((amount, index) => {
       if (!amount) return 0;
-      const share = index === last ? left : Math.floor((this.totals().discount * amount) / total);
-      left -= share;
-      return share;
+      const part = index === last ? left : Math.floor((discount * amount) / total);
+      left -= part;
+      return part;
     });
   }
 }

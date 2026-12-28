@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BuyAgainButton } from '@modules/orders/components/buy-again-button/buy-again-button';
 import { OrderActions } from '@modules/orders/components/order-actions/order-actions';
 import { OrderView } from '@modules/orders/components/order-view/order-view';
 import { OrderService } from '@modules/orders/services/order.service';
@@ -16,6 +17,7 @@ import { ReturnSummary } from './sections/return-summary/return-summary';
 @Component({
   selector: 'app-order-detail-page',
   imports: [
+    BuyAgainButton,
     DatePipe,
     EmptyState,
     OrderActions,

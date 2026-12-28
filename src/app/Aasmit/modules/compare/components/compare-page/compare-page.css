@@ -1,0 +1,48 @@
+:host {
+  display: block;
+}
+
+.layout {
+  padding-block: 20px 56px;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  min-width: 170px;
+  max-width: 260px;
+  padding: 12px 16px 12px 0;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+tr > :first-child {
+  min-width: 96px;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+app-product-picture {
+  width: 140px;
+  height: 150px;
+  margin-bottom: 8px;
+  border-radius: var(--radius-md);
+}
+
+select {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.actions {
+  margin-top: 20px;
+}

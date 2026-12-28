@@ -1,0 +1,12 @@
+:host {
+  display: block;
+}
+
+select {
+  min-height: var(--control-height);
+  padding: 0 10px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font: inherit;
+}

@@ -1,3 +1,4 @@
+import { rupees } from '@shared/utils/rupees';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
@@ -26,7 +27,7 @@ export class VendorBillForm {
     { value: '', label: 'Choose a purchase order' },
     ...this.orders().map(({ id, quantity, unitCost }) => ({
       value: id,
-      label: `${id}, ₹${quantity * unitCost}`,
+      label: `${id}, ${rupees(quantity * unitCost)}`,
     })),
   ]);
 

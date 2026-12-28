@@ -10,6 +10,13 @@ export const ORDER_ROUTES: Routes = [
       import('./components/checkout-page/checkout-page').then((m) => m.CheckoutPage),
   },
   {
+    path: 'orders/:orderId/receipt',
+    title: 'Receipt | Aasmit',
+    canActivate: [roleGuard('customer')],
+    loadComponent: () =>
+      import('./components/order-receipt-page/order-receipt-page').then((m) => m.OrderReceiptPage),
+  },
+  {
     path: 'order-placed/:checkoutId',
     title: 'Order placed | Aasmit',
     canActivate: [roleGuard('customer')],

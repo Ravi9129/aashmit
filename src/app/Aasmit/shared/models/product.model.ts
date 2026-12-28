@@ -61,6 +61,8 @@ export interface Product {
   /** Prices are in rupees. */
   price: number;
   compareAtPrice?: number;
+  /** ISO date and time. Set while `price` is a limited-time deal. */
+  dealEndsOn?: string;
   /** At least one. */
   colors: ProductColor[];
   /** At least one. */

@@ -19,6 +19,14 @@ describe('TeamOrderService', () => {
     const ids = (scope: TeamScope) => team.orders(scope).map(({ id }) => id);
     expect(ids('own')).toEqual(['A']);
     expect(ids('delivery')).toEqual(['B']);
-    expect(ids('all').length).toBe(2);
+    orders.place(
+      sampleOrder({
+        id: 'C',
+        status: 'cancelled',
+        failedDeliveries: [{ on: '2026-01-01', reason: 'x' }],
+      }),
+    );
+    expect(ids('delivery')).toContain('C');
+    expect(ids('all').length).toBe(3);
   });
 });

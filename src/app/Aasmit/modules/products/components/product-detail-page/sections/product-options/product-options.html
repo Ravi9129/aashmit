@@ -48,6 +48,7 @@
     </div>
     @if (product().department === 'clothing') {
       <app-size-guide [categorySlug]="product().categorySlug" />
+      <app-size-finder [product]="product()" (chosen)="sizeChanged.emit($event)" />
     }
   </fieldset>
 }

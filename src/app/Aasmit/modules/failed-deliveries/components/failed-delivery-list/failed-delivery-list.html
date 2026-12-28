@@ -1,0 +1,13 @@
+@if (order().failedDeliveries; as tries) {
+  <h3>Delivery tries</h3>
+  <ol>
+    @for (item of tries; track item.on) {
+      <li>
+        {{ item.reason }} <span class="muted">{{ item.on | date: 'd MMM y, h:mm a' }}</span>
+      </li>
+    }
+  </ol>
+  @if (order().status === 'out-for-delivery') {
+    <p>We will try again.</p>
+  }
+}

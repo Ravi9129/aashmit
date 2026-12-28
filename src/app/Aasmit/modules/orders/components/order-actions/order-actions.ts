@@ -2,6 +2,7 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { CourierService } from '@logistic/services/courier.service';
+import { FailedDeliveryForm } from '@modules/failed-deliveries/components/failed-delivery-form/failed-delivery-form';
 import { FormField } from '@shared/components/form-field/form-field';
 import { ReasonDialog } from '@shared/components/reason-dialog/reason-dialog';
 import { Order, OrderStatusId } from '../../models/order.model';
@@ -11,7 +12,7 @@ import { OrderService } from '../../services/order.service';
 
 @Component({
   selector: 'app-order-actions',
-  imports: [DecimalPipe, FormField, ReasonDialog],
+  imports: [DecimalPipe, FailedDeliveryForm, FormField, ReasonDialog],
   templateUrl: './order-actions.html',
   styleUrl: './order-actions.css',
 })

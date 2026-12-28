@@ -1,0 +1,38 @@
+@if (choices().length) {
+  <section aria-labelledby="bought-together">
+    <h2 id="bought-together">Goes well with this</h2>
+    <ul>
+      @for (choice of choices(); track choice.product.id) {
+        <li>
+          <label>
+            <input
+              #box
+              type="checkbox"
+              [checked]="choice.isChosen"
+              (change)="change(choice.product.id, { isChosen: box.checked })"
+            />
+            <app-product-picture
+              [artwork]="choice.product.artwork"
+              [imageUrl]="choice.product.imageUrl"
+            />
+            <span>{{ choice.product.name }}, ₹{{ choice.product.price | number }}</span>
+          </label>
+          <select
+            #select
+            [attr.aria-label]="'Colour and size of ' + choice.product.name"
+            (change)="change(choice.product.id, { variantId: select.value })"
+          >
+            @for (variant of choice.variants; track variant.id) {
+              <option [value]="variant.id" [selected]="variant.id === choice.variantId">
+                {{ optionLabel(variant) }}
+              </option>
+            }
+          </select>
+        </li>
+      }
+    </ul>
+    <button type="button" class="button" [disabled]="!count()" (click)="addToBag()">
+      Add {{ count() }} to bag, ₹{{ total() | number }}
+    </button>
+  </section>
+}

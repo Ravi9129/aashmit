@@ -2,6 +2,7 @@ import { computed, inject, Injectable } from '@angular/core';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
 import { BrandService } from '@modules/brands/services/brand.service';
 import { ClothingService } from '@modules/clothing/services/clothing.service';
+import { DealService } from '@modules/deals/services/deal.service';
 import { JewelleryService } from '@modules/jewellery/services/jewellery.service';
 import { SellerAccountService } from '@seller/services/seller-account.service';
 import { OWN_BRAND_ID, OWN_SELLER_ID } from '@shared/data/own-store.data';
@@ -16,6 +17,7 @@ export class CatalogService {
   private readonly listed = inject(ListedProductService);
   private readonly brand = inject(BrandService);
   private readonly seller = inject(SellerAccountService);
+  private readonly deal = inject(DealService);
   private readonly settings = inject(MarketplaceSettingsService).settings;
 
   readonly categories = computed<readonly Category[]>(() => [
@@ -35,10 +37,12 @@ export class CatalogService {
       this.seller
         .sellers()
         .filter(
-          ({ id, status }) => status === 'approved' && (sellersAllowed || id === OWN_SELLER_ID),
+          ({ id, status, isAway }) =>
+            status === 'approved' && !isAway && (sellersAllowed || id === OWN_SELLER_ID),
         )
         .map(({ id }) => id),
     );
+    const deals = new Map(this.deal.activeDeals().map((deal) => [deal.id, deal]));
     return this.listed
       .products()
       .filter(
@@ -46,7 +50,18 @@ export class CatalogService {
           product.status === 'live' &&
           brandIds.has(product.brandId) &&
           sellerIds.has(product.sellerId),
-      );
+      )
+      .map((product) => {
+        const deal = deals.get(product.id);
+        return deal && deal.price < product.price
+          ? {
+              ...product,
+              price: deal.price,
+              compareAtPrice: product.compareAtPrice ?? product.price,
+              dealEndsOn: deal.endsOn,
+            }
+          : product;
+      });
   });
 
   productById(id: string): Product | undefined {
@@ -76,6 +91,13 @@ export class CatalogService {
     );
     const isSame = ({ categorySlug }: Product) => categorySlug === product.categorySlug;
     return [...others.filter(isSame), ...others.filter((other) => !isSame(other))].slice(0, count);
+  }
+
+  /** Limited-time deals, the one that ends first at the start. */
+  timedDeals(): Product[] {
+    return this.products()
+      .filter(({ dealEndsOn }) => dealEndsOn)
+      .sort((a, b) => a.dealEndsOn!.localeCompare(b.dealEndsOn!));
   }
 
   /** Biggest discount first. Products without a discount are left out. */

@@ -1,6 +1,5 @@
 <app-drawer heading="Menu" side="left" [open]="open()" (closed)="closed.emit()">
   <div class="content">
-    <app-search-form inputId="menu-search" (searched)="closed.emit()" />
     <nav aria-label="Menu">
       @for (group of groups; track group.heading) {
         <h3>{{ group.heading }}</h3>

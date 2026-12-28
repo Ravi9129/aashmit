@@ -1,3 +1,4 @@
 <app-console-page [heading]="heading()">
+  <app-order-export-button actions [orders]="orders()" />
   <app-order-list [orders]="orders()" [basePath]="basePath()" [showSeller]="scope() !== 'own'" />
 </app-console-page>

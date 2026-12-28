@@ -1,0 +1,11 @@
+<svg
+  role="img"
+  preserveAspectRatio="none"
+  [attr.viewBox]="'0 0 ' + barcode().width + ' 40'"
+  [attr.aria-label]="'Barcode of ' + text()"
+>
+  @for (bar of barcode().bars; track bar.x) {
+    <rect y="0" height="40" [attr.x]="bar.x" [attr.width]="bar.width" />
+  }
+</svg>
+<p>{{ text() }}</p>

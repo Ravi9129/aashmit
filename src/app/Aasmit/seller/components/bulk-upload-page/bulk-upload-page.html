@@ -1,0 +1,48 @@
+<app-console-page
+  heading="Add many products"
+  description="Fill the example file in Excel or Google Sheets, save it as CSV and choose it here."
+>
+  <a actions routerLink="/seller/products">All products</a>
+  <p class="actions">
+    <a class="button button--outline" download="aasmit-products.csv" [href]="templateUrl"
+      >Download example file</a
+    >
+    <label for="bulk-file">Choose your file</label>
+    <input #field id="bulk-file" type="file" accept=".csv,text/csv" (change)="open(field)" />
+  </p>
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
+  @if (addedCount(); as count) {
+    <p role="status">{{ count }} {{ count === 1 ? 'product' : 'products' }} added.</p>
+  }
+  @if (rows().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Line</th>
+            <th scope="col">Product</th>
+            <th scope="col">Check</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.line) {
+            <tr>
+              <td>{{ row.line }}</td>
+              <td>{{ row.name }}</td>
+              <td [class.problem]="row.problems.length">
+                {{ row.problems.join('. ') || 'Ready' }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <button type="button" class="button" [disabled]="!ready().length" (click)="addAll()">
+        Add {{ ready().length }} {{ ready().length === 1 ? 'product' : 'products' }}
+      </button>
+    </div>
+  }
+</app-console-page>

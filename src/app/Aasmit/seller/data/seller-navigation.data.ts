@@ -3,6 +3,7 @@ import { ConsoleLink } from '@shared/models/console-link.model';
 export const SELLER_LINKS: ConsoleLink[] = [
   { icon: 'chart', label: 'Overview', path: '/seller' },
   { icon: 'tag', label: 'Products', path: '/seller/products' },
+  { icon: 'cash', label: 'Deals', path: '/seller/deals' },
   { icon: 'box', label: 'Stock', path: '/seller/stock' },
   { icon: 'bag', label: 'Orders', path: '/seller/orders' },
   { icon: 'returns', label: 'Returns', path: '/seller/returns' },

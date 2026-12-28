@@ -15,6 +15,8 @@ export interface ReturnLine {
   color: string;
   size?: string;
   quantity: number;
+  /** Colour and size to send instead. Only for an exchange. */
+  exchange?: { variantId: string; option: string };
 }
 
 export interface ReturnRequest {
@@ -25,10 +27,12 @@ export interface ReturnRequest {
   lines: ReturnLine[];
   reason: string;
   note: string;
-  resolution: 'refund' | 'replacement';
+  resolution: 'refund' | 'replacement' | 'exchange';
   /** What the shopper paid for these lines. */
   refundAmount: number;
   status: ReturnStatusId;
+  /** ISO date and time of the last answer or step. */
+  statusOn?: string;
   statusReason?: string;
   requestedOn: string;
 }

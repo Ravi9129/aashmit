@@ -2,11 +2,27 @@
   <h1 class="visually-hidden">Aasmit clothing and artificial jewellery</h1>
   <app-category-strip [categories]="catalog.categories()" />
   <div class="top">
-    <app-hero-banner [slides]="content.heroSlides()" />
+    @if (content.heroSlides().length) {
+      <app-hero-banner [slides]="content.heroSlides()" />
+    }
     <app-offer-cards [offers]="content.offers()" />
   </div>
+  @if (timedDeals().length) {
+    <app-product-carousel
+      heading="Limited-time deals"
+      headingId="timed-deals"
+      [products]="timedDeals()"
+    />
+  }
   <app-shop-panels [panels]="content.shopPanels()" />
   <app-product-carousel heading="Biggest savings" headingId="deals" [products]="deals()" />
+  @if (viewed().length) {
+    <app-product-carousel
+      heading="Recently viewed"
+      headingId="recently-viewed"
+      [products]="viewed()"
+    />
+  }
   <app-product-carousel heading="Most bought" headingId="most-bought" [products]="bestsellers()" />
   <app-mood-collections [moods]="content.moods()" />
   <app-product-carousel

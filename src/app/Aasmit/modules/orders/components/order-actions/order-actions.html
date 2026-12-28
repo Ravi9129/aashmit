@@ -20,6 +20,9 @@
   }
   <button type="button" class="button" (click)="advance(status)">{{ labels[status] }}</button>
 }
+@if (next() === 'delivered') {
+  <app-failed-delivery-form [order]="order()" />
+}
 @if (canCancel()) {
   <button type="button" class="text-button" (click)="isCancelling.set(true)">Cancel order</button>
 }

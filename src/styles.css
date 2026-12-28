@@ -1,5 +1,5 @@
-@import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource/gloock';
+@import '@fontsource-variable/figtree';
+@import '@fontsource-variable/newsreader/opsz.css';
 
 /* Design tokens: change the brand look from here. */
 :root {
@@ -20,12 +20,12 @@
   --color-line: #eadbd5;
   --color-line-strong: #a08a8a;
 
-  --font-base: 'Archivo Variable', system-ui, sans-serif;
-  --font-heading: 'Gloock', Georgia, serif;
+  --font-base: 'Figtree Variable', system-ui, sans-serif;
+  --font-heading: 'Newsreader Variable', Georgia, serif;
   /* Page and section headings after sign-in. The team areas make them smaller. */
   --text-title: 1.5rem;
   --text-section: 1.25rem;
-  --heading-weight: 400;
+  --heading-weight: 500;
   --control-height: 46px;
   --container-width: 1320px;
   --page-gutter: 16px;
@@ -60,7 +60,8 @@ body {
   color: var(--color-ink);
   font-family: var(--font-base);
   font-size: 16px;
-  line-height: 1.5;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1,
@@ -87,6 +88,7 @@ h1,
 h2 {
   font-family: var(--font-heading);
   font-weight: var(--heading-weight);
+  letter-spacing: -0.01em;
 }
 
 ul,
@@ -299,6 +301,21 @@ button {
   select,
   textarea {
     font-size: 16px !important;
+  }
+}
+
+/* Receipts and parcel labels print without the pages around them. */
+@media print {
+  app-console-layout header,
+  app-console-layout nav,
+  app-shipping-label-page h1,
+  app-announcement-bar,
+  app-navbar,
+  app-footer,
+  app-compare-bar,
+  app-scroll-to-top,
+  .no-print {
+    display: none !important;
   }
 }
 

@@ -16,7 +16,16 @@ export class FormField {
   readonly label = input.required<string>();
   readonly control = input.required<FormControl>();
   readonly type = input<
-    'text' | 'password' | 'tel' | 'email' | 'number' | 'date' | 'textarea' | 'select'
+    | 'text'
+    | 'password'
+    | 'tel'
+    | 'email'
+    | 'number'
+    | 'date'
+    | 'datetime-local'
+    | 'color'
+    | 'textarea'
+    | 'select'
   >('text');
   readonly options = input<readonly SelectOption[]>([]);
   readonly hint = input<string>();

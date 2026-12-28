@@ -3,11 +3,15 @@
 <app-navbar
   [bagCount]="cart.count()"
   [savedCount]="wishlist.count()"
+  [unreadCount]="unreadCount()"
   (bagOpened)="cart.isOpen.set(true)"
-/>
+>
+  <app-search-form search inputId="navbar-search" />
+</app-navbar>
 <main #main id="main-content" tabindex="-1">
   <router-outlet />
 </main>
 <app-footer />
 <app-scroll-to-top />
+<app-compare-bar />
 <app-cart-drawer />

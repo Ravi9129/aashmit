@@ -1,6 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrandService } from '@modules/brands/services/brand.service';
+import { DealCountdown } from '@modules/deals/components/deal-countdown/deal-countdown';
 import { StarRating } from '@modules/reviews/components/star-rating/star-rating';
 import { ReviewService } from '@modules/reviews/services/review.service';
 import { Product } from '@shared/models/product.model';
@@ -10,7 +11,7 @@ import { ProductPrice } from '../../../product-price/product-price';
 
 @Component({
   selector: 'app-product-heading',
-  imports: [ProductPrice, RouterLink, StarRating],
+  imports: [DealCountdown, ProductPrice, RouterLink, StarRating],
   templateUrl: './product-heading.html',
   styleUrl: './product-heading.css',
 })

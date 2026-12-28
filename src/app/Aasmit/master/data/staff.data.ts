@@ -16,7 +16,13 @@ export const STAFF_TEMPLATES: { label: string; sections: string[] }[] = [
   { label: 'Orders', sections: ['/master/orders', '/master/returns', '/master/support'] },
   {
     label: 'Products',
-    sections: ['/master/products', '/master/brands', '/master/reviews', '/master/vendors'],
+    sections: [
+      '/master/products',
+      '/master/brands',
+      '/master/reviews',
+      '/master/vendors',
+      '/master/stock-planning',
+    ],
   },
   {
     label: 'Accounts',

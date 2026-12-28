@@ -1,0 +1,29 @@
+<button
+  type="button"
+  class="trigger"
+  [class.chosen]="facet().values.length"
+  [attr.aria-expanded]="isOpen()"
+  (click)="isOpen.set(!isOpen())"
+>
+  {{ facet().label }}
+  @if (facet().values.length) {
+    <span>({{ facet().values.length }})</span>
+  }
+  <app-icon name="chevron-down" />
+</button>
+@if (isOpen()) {
+  <div role="group" [attr.aria-label]="facet().label">
+    @for (option of facet().options; track option.value) {
+      <label>
+        <input
+          #box
+          type="checkbox"
+          [value]="option.value"
+          [checked]="facet().values.includes(option.value)"
+          (change)="toggle(option.value, box.checked)"
+        />
+        {{ option.label }}
+      </label>
+    }
+  </div>
+}

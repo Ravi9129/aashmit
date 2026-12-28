@@ -42,7 +42,7 @@ export interface OrderLine {
   /** Price of one when it was ordered. */
   price: number;
   quantity: number;
-  /** This line's share of the coupon. */
+  /** This line's share of the coupon and the reward points. */
   discount: number;
   /** Rate when it was ordered, so later changes do not touch old orders. */
   commissionPercent: number;
@@ -55,6 +55,15 @@ export interface OrderEvent {
   note?: string;
 }
 
+/** After this many failed tries the parcel goes back to the seller. */
+export const MAX_DELIVERY_TRIES = 3;
+
+export interface FailedDelivery {
+  /** ISO date and time. */
+  on: string;
+  reason: string;
+}
+
 /** One seller's part of a checkout. A bag with two sellers makes two orders. */
 export interface Order {
   id: string;
@@ -65,6 +74,14 @@ export interface Order {
   lines: OrderLine[];
   shipping: number;
   couponCode?: string;
+  /** Reward points paid with this order. */
+  pointsUsed?: number;
+  /** Points percent when it was ordered, so later changes do not touch old orders. */
+  rewardPercent?: number;
+  /** Set when it is packed as a gift. The fee is once for each checkout. */
+  gift?: { message: string; fee: number };
+  /** ISO date the shopper was promised. */
+  expectedBy?: string;
   /** Charge for cash on delivery, once for each checkout. */
   cashFee?: number;
   /** Fixed fee the seller pays, as it was when the order was placed. */
@@ -77,13 +94,18 @@ export interface Order {
   status: OrderStatusId;
   /** Oldest first. */
   events: OrderEvent[];
+  /** Oldest first. */
+  failedDeliveries?: FailedDelivery[];
   shipment?: { courierName: string; trackingNumber: string };
 }
 
 export interface OrderTotals {
   subtotal: number;
+  /** Coupon only. */
   discount: number;
+  pointsDiscount: number;
   shipping: number;
+  giftFee: number;
   cashFee: number;
   total: number;
 }

@@ -1,0 +1,7 @@
+@if (isAsked()) {
+  <p role="status">We will tell you in your notifications when it is back.</p>
+} @else {
+  <button type="button" class="button button--outline" (click)="ask()">
+    Tell me when it is back
+  </button>
+}

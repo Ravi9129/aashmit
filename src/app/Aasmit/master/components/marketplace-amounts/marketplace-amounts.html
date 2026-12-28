@@ -29,6 +29,17 @@
       [control]="form.controls.cashOnDeliveryFee"
     />
     <app-form-field
+      label="Gift packing charge (₹)"
+      type="number"
+      [control]="form.controls.giftWrapFee"
+    />
+    <app-form-field
+      label="Reward points (% of the paid price)"
+      type="number"
+      hint="One point is one rupee"
+      [control]="form.controls.rewardPercent"
+    />
+    <app-form-field
       label="Days to return"
       type="number"
       [control]="form.controls.returnWindowDays"

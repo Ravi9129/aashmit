@@ -7,12 +7,13 @@ import { CartService, MAX_QUANTITY } from '../../../../services/cart.service';
 import { WishlistService } from '../../../../services/wishlist.service';
 import { QuantityPicker } from '../../../quantity-picker/quantity-picker';
 import { ProductOptions } from '../product-options/product-options';
+import { StockAlertButton } from '../stock-alert-button/stock-alert-button';
 
 /** Options, stock, quantity and the two buy buttons. */
 
 @Component({
   selector: 'app-product-purchase',
-  imports: [Icon, ProductOptions, QuantityPicker],
+  imports: [Icon, ProductOptions, QuantityPicker, StockAlertButton],
   templateUrl: './product-purchase.html',
   styleUrl: './product-purchase.css',
 })
@@ -50,6 +51,11 @@ export class ProductPurchase {
   protected readonly isSoldOut = computed(
     () => !this.product().variants.some(({ color, stock }) => color === this.color() && stock > 0),
   );
+  /** Sold out option the shopper can wait for. Needs a size when the product has sizes. */
+  protected readonly soldOutVariantId = computed(() => {
+    const variant = this.variant();
+    return variant && !variant.stock ? variant.id : null;
+  });
   protected readonly stockText = computed(() => {
     if (this.isSoldOut()) return 'Sold out in this colour';
     const stock = this.variant()?.stock;

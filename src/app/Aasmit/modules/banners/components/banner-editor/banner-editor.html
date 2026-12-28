@@ -1,0 +1,19 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field label="Heading" hint="Up to 60 letters" [control]="form.controls.heading" />
+    <app-form-field label="Text" hint="Up to 140 letters" [control]="form.controls.text" />
+    <app-form-field
+      label="Button text"
+      hint="Up to 24 letters"
+      [control]="form.controls.actionLabel"
+    />
+    <app-form-field
+      label="Opens"
+      type="select"
+      [options]="options()"
+      [control]="form.controls.categorySlug"
+    />
+    <app-form-field label="Background colour" type="color" [control]="form.controls.background" />
+  </div>
+  <div><button type="submit" class="button">Add banner</button></div>
+</form>

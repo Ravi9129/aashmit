@@ -33,6 +33,10 @@
             <td>
               @if (request.resolution === 'refund') {
                 Refund ₹{{ request.refundAmount | number }}
+              } @else if (request.resolution === 'exchange') {
+                @for (line of request.lines; track line.productId + line.variantId) {
+                  <div>Exchange for {{ line.exchange?.option }}</div>
+                }
               } @else {
                 Replacement
               }
@@ -69,7 +73,7 @@
                     class="button button--small"
                     (click)="move(request.id, 'completed')"
                   >
-                    {{ request.resolution === 'refund' ? 'Refund paid' : 'Replacement sent' }}
+                    {{ request.resolution === 'refund' ? 'Refund paid' : 'New product sent' }}
                   </button>
                 }
               </div>

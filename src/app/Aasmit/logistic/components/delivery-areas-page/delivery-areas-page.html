@@ -1,0 +1,26 @@
+<app-console-page
+  heading="Delivery areas"
+  description="Shoppers see the expected date from here. Nobody can order to an area that is off."
+>
+  @for (area of areas(); track area.id) {
+    <app-toggle-field
+      [label]="area.name"
+      [hint]="describe(area)"
+      [checked]="area.isActive"
+      (changed)="setActive(area.id, $event)"
+    />
+  }
+  <h2>Add or change an area</h2>
+  <form class="stack" [formGroup]="form" (ngSubmit)="save()">
+    <div class="field-grid">
+      <app-form-field label="Area name" [control]="form.controls.name" />
+      <app-form-field
+        label="PIN code starts with"
+        hint="1 to 6 digits, such as 411"
+        [control]="form.controls.pinPrefix"
+      />
+      <app-form-field label="Delivery days" type="number" [control]="form.controls.days" />
+    </div>
+    <div><button type="submit" class="button">Save area</button></div>
+  </form>
+</app-console-page>

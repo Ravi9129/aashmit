@@ -1,17 +1,23 @@
-import { Component, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
+import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
 import { CartService } from '@modules/products/services/cart.service';
+import { PointsOption } from '@modules/rewards/components/points-option/points-option';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SessionService } from '@users/core/services/session.service';
 import { SavedAddress } from '@users/models/customer.model';
 import { CustomerService } from '@users/services/customer.service';
-import { CheckoutService } from '../../services/checkout.service';
 import { OnlinePayment, PaymentMethodId } from '../../models/order.model';
+import { CheckoutService } from '../../services/checkout.service';
 import { PriceSummary } from '../price-summary/price-summary';
 import { CheckoutItems } from './sections/checkout-items/checkout-items';
 import { CouponForm } from './sections/coupon-form/coupon-form';
+import { CouponList } from './sections/coupon-list/coupon-list';
 import { DeliveryAddress } from './sections/delivery-address/delivery-address';
+import { GiftOption } from './sections/gift-option/gift-option';
 import { PaymentMethod } from './sections/payment-method/payment-method';
 import { TestPaymentDialog } from './sections/test-payment-dialog/test-payment-dialog';
 
@@ -22,10 +28,14 @@ import { TestPaymentDialog } from './sections/test-payment-dialog/test-payment-d
   imports: [
     CheckoutItems,
     CouponForm,
+    CouponList,
+    DatePipe,
     DeliveryAddress,
     EmptyState,
+    GiftOption,
     PageHeader,
     PaymentMethod,
+    PointsOption,
     PriceSummary,
     RouterLink,
     TestPaymentDialog,
@@ -47,6 +57,14 @@ export class CheckoutPage {
   protected readonly problem = this.checkout.problem;
   protected readonly method = this.checkout.paymentMethod;
   protected readonly cashProblem = this.checkout.cashProblem;
+  protected readonly settings = inject(MarketplaceSettingsService).settings;
+  protected readonly giftMessage = this.checkout.giftMessage;
+  protected readonly pointBalance = this.checkout.pointBalance;
+  private readonly deliveryArea = inject(DeliveryAreaService);
+  protected readonly delivery = computed(() => {
+    const address = this.address();
+    return address && this.deliveryArea.check(address.pinCode);
+  });
   protected readonly isPaying = signal(false);
   protected readonly isPaymentFailed = signal(false);
 
@@ -63,6 +81,14 @@ export class CheckoutPage {
     this.checkout.applyCoupon(code);
   }
 
+  protected changeGift(message: string | null): void {
+    this.checkout.giftMessage.set(message);
+  }
+
+  protected usePoints(isUsing: boolean): void {
+    this.checkout.isUsingPoints.set(isUsing);
+  }
+
   protected choosePayment(method: PaymentMethodId): void {
     this.checkout.choosePayment(method);
     this.isPaymentFailed.set(false);
@@ -71,7 +97,7 @@ export class CheckoutPage {
   protected placeOrder(): void {
     this.isAddressMissing.set(!this.address());
     this.isPaymentFailed.set(false);
-    if (!this.address()) return;
+    if (!this.delivery()?.arrivesOn) return;
     if (this.method() === 'online') this.isPaying.set(true);
     else this.finish();
   }

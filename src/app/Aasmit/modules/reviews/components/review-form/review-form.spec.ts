@@ -13,6 +13,6 @@ describe('ReviewForm', () => {
     expect(element.textContent).toContain('Choose a rating.');
     element.querySelectorAll<HTMLInputElement>('input[type=radio]')[3].click();
     clickText(element, 'Save review');
-    expect(saved).toEqual([{ rating: 4, title: 'Good', text: 'Fits well.' }]);
+    expect(saved).toEqual([{ rating: 4, title: 'Good', text: 'Fits well.', photoUrls: [] }]);
   });
 });

@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
+import { FailedDeliveryList } from '@modules/failed-deliveries/components/failed-delivery-list/failed-delivery-list';
 import { Order } from '../../models/order.model';
 import { OrderService } from '../../services/order.service';
 import { paymentText } from '../../utils/payment-text';
@@ -13,7 +14,15 @@ import { PriceSummary } from '../price-summary/price-summary';
 
 @Component({
   selector: 'app-order-view',
-  imports: [AddressCard, DatePipe, OrderLines, OrderStatus, OrderTimeline, PriceSummary],
+  imports: [
+    AddressCard,
+    DatePipe,
+    FailedDeliveryList,
+    OrderLines,
+    OrderStatus,
+    OrderTimeline,
+    PriceSummary,
+  ],
   templateUrl: './order-view.html',
   styleUrl: './order-view.css',
 })

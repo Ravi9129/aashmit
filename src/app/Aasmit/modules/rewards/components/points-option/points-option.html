@@ -1,0 +1,15 @@
+@if (balance()) {
+  <label>
+    <input #box type="checkbox" [checked]="used() > 0" (change)="changed.emit(box.checked)" />
+    <span>
+      Use reward points
+      <span class="muted">
+        @if (used()) {
+          ₹{{ used() | number }} off this order
+        } @else {
+          You have {{ balance() | number }} points, worth ₹{{ balance() | number }}
+        }
+      </span>
+    </span>
+  </label>
+}

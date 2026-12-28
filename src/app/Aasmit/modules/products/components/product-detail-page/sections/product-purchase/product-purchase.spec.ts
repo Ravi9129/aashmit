@@ -38,6 +38,6 @@ describe('ProductPurchase', () => {
       color: 'Maroon',
     });
     expect(element.textContent).toContain('Sold out in this colour');
-    expect(element.querySelector<HTMLButtonElement>('.button')!.disabled).toBe(true);
+    expect(element.querySelector<HTMLButtonElement>('.buttons .button')!.disabled).toBe(true);
   });
 });

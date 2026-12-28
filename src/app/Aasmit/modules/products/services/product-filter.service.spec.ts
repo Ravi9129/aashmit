@@ -18,12 +18,18 @@ describe('ProductFilterService', () => {
   });
 
   it('needs colour and size in the same variant', () => {
-    expect(find({ color: 'Maroon', size: 'M' }).map((p) => p.id)).toEqual([
+    expect(find({ colors: ['Maroon'], sizes: ['M'] }).map((p) => p.id)).toEqual([
       'zip-travel-hoodie',
       'heavyweight-tee',
     ]);
-    expect(find({ color: 'Maroon', size: '30' })).toEqual([]);
-    expect(find({ priceUpTo: 699 }).every((p) => p.price <= 699)).toBe(true);
+    expect(find({ colors: ['Maroon'], sizes: ['30'] })).toEqual([]);
+    expect(find({ priceRanges: [{ from: 0, to: 699 }] }).every((p) => p.price <= 699)).toBe(true);
+  });
+
+  it('takes several values and forgives one typing mistake', () => {
+    const both = find({ colors: ['Maroon', SAMPLE_PRODUCTS[1].colors[0].name] });
+    expect(both.length).toBeGreaterThan(find({ colors: ['Maroon'] }).length);
+    expect(find({ query: 'neclace' }).map((p) => p.id)).toEqual(['temple-pendant-necklace']);
   });
 
   it('sorts by price both ways without changing the source list', () => {

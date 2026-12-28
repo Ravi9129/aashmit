@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
 import { CartService } from '@modules/products/services/cart.service';
 import { CatalogService } from '@modules/products/services/catalog.service';
+import { TEST_USERS } from '@users/core/data/test-users.data';
+import { SessionService } from '@users/core/services/session.service';
 import { sampleOrder } from '../testing/sample-order';
 import { CheckoutService } from './checkout.service';
 import { OrderService } from './order.service';
@@ -75,5 +78,43 @@ describe('CheckoutService', () => {
     const [order] = orders.ordersByCheckout(checkout.placeOrders('me', address)!);
     expect(order.lines.map(({ discount }) => discount)).toEqual([0, 150]);
     expect(order.couponCode).toBe('SHINE150');
+  });
+
+  it('takes points and gift packing into the order, and gives points back when cancelled', () => {
+    const { customerId } = TestBed.inject(SessionService);
+    TestBed.inject(SessionService).signIn(TEST_USERS[0]);
+    const events = [
+      { status: 'placed', on: '2026-01-01' },
+      { status: 'delivered', on: '2026-01-02' },
+    ] as const;
+    orders.place(
+      sampleOrder({
+        customerId: customerId(),
+        rewardPercent: 10,
+        status: 'delivered',
+        events: [...events],
+      }),
+    );
+    expect(checkout.pointBalance()).toBe(130);
+    add('blue-stone-ring');
+    const { total } = checkout.totals();
+    checkout.isUsingPoints.set(true);
+    checkout.giftMessage.set('Happy birthday');
+    expect(checkout.totals()).toMatchObject({ pointsDiscount: 130, giftFee: 49 });
+    expect(checkout.totals().total).toBe(total - 130 + 49);
+    const shown = checkout.totals().total;
+    const [order] = orders.ordersByCheckout(checkout.placeOrders(customerId(), address)!);
+    expect(orders.totals(order).total).toBe(shown);
+    expect(order).toMatchObject({ pointsUsed: 130, gift: { message: 'Happy birthday' } });
+    expect(checkout.pointBalance()).toBe(0);
+    orders.cancel(order.id, 'Changed my mind');
+    expect(checkout.pointBalance()).toBe(130);
+  });
+
+  it('does not send to an area that is switched off', () => {
+    add('blue-stone-ring');
+    TestBed.inject(DeliveryAreaService).setActive('pune', false);
+    expect(checkout.placeOrders('me', address)).toBeNull();
+    expect(TestBed.inject(CartService).count()).toBe(1);
   });
 });

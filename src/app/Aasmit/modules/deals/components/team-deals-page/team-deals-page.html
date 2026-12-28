@@ -1,0 +1,41 @@
+<app-console-page
+  heading="Deals"
+  description="A lower price for a limited time. The normal price comes back by itself."
+>
+  @if (rows().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Deal price</th>
+            <th scope="col">Ends</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.deal.id) {
+            <tr>
+              <td>{{ row.name }}</td>
+              <td>₹{{ row.deal.price | number }}</td>
+              <td>{{ row.deal.endsOn | date: 'd MMM y, h:mm a' }}</td>
+              <td>
+                @if (row.isActive) {
+                  <button type="button" class="text-button" (click)="stop(row.deal.id)">
+                    Stop now
+                  </button>
+                } @else {
+                  Ended
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No deals yet" />
+  }
+  <h2>Start a deal</h2>
+  <app-deal-editor [products]="products()" [problem]="problem()" (started)="start($event)" />
+</app-console-page>

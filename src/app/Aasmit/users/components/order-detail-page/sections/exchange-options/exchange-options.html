@@ -1,0 +1,13 @@
+@if (variants().length) {
+  <label>
+    Send instead of {{ line().name }}
+    <select #select (change)="choose(select.value)">
+      <option value="">Choose a colour and size</option>
+      @for (variant of variants(); track variant.id) {
+        <option [value]="variant.id">{{ optionLabel(variant) }}</option>
+      }
+    </select>
+  </label>
+} @else {
+  <p class="problem">No other colour or size of {{ line().name }} is in stock.</p>
+}
