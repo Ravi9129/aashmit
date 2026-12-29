@@ -44,6 +44,6 @@ describe('SearchForm', () => {
     await press('ArrowDown');
     expect(element.querySelector('[aria-selected="true"]')?.textContent).toContain('Hoodies');
     await submit();
-    expect(router.url).toBe('/clothing/hoodies');
+    expect(router.url).toBe('/category/clothing/hoodies');
   });
 });

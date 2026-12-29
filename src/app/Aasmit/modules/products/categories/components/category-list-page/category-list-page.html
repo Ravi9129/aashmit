@@ -1,0 +1,20 @@
+<app-page-header heading="All categories" description="Choose what you are looking for." />
+<div class="container">
+  @for (department of departments(); track department.slug) {
+    <section class="panel">
+      <h2>
+        <a [routerLink]="department.path">{{ department.label }}</a>
+      </h2>
+      <ul>
+        @for (category of department.categories; track category.slug) {
+          <li>
+            <a [routerLink]="path(category)">
+              <app-product-picture [artwork]="category.artwork" [imageUrl]="category.imageUrl" />
+              {{ category.label }}
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

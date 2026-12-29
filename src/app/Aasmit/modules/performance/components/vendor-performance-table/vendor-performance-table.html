@@ -1,0 +1,24 @@
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Vendor</th>
+        <th scope="col">Orders</th>
+        <th scope="col">Sent in time</th>
+        <th scope="col">Good pieces</th>
+        <th scope="col">Damaged pieces</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of vendors(); track item.id) {
+        <tr>
+          <td>{{ item.name }}</td>
+          <td>{{ item.orders }}</td>
+          <td>{{ item.onTime === null ? 'Nothing yet' : item.onTime + '%' }}</td>
+          <td>{{ item.received }}</td>
+          <td>{{ item.damaged }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,26 @@
+:host {
+  display: block;
+}
+
+td {
+  vertical-align: middle;
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+
+app-product-picture {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+}
+
+input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-brand);
+}

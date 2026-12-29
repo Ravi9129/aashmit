@@ -1,0 +1,26 @@
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Store</th>
+        <th scope="col">Orders</th>
+        <th scope="col">Packed late</th>
+        <th scope="col">Cancelled</th>
+        <th scope="col">Returned</th>
+        <th scope="col">Reviews</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.id) {
+        <tr>
+          <td>{{ row.storeName }}</td>
+          <td>{{ row.orders }}</td>
+          <td [class.problem]="row.late > limits.late">{{ row.late }}%</td>
+          <td [class.problem]="row.cancelled > limits.cancelled">{{ row.cancelled }}%</td>
+          <td [class.problem]="row.returned > limits.returned">{{ row.returned }}%</td>
+          <td>{{ row.reviews ? row.rating + ' of 5 (' + row.reviews + ')' : 'None yet' }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

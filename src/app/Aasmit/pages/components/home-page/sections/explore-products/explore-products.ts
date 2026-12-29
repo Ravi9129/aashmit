@@ -1,12 +1,12 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductGrid } from '@modules/products/components/product-grid/product-grid';
+import { ProductGrid } from '@modules/products/product-cards/components/product-grid/product-grid';
 import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { Product } from '@shared/models/product.model';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 
 const VISIBLE_PRODUCTS = 12;
-const FILTER_SLUGS = ['hoodies', 'jackets', 'shirts', 'joggers', 'earrings'];
+const MAX_FILTERS = 6;
 
 @Component({
   selector: 'app-explore-products',
@@ -22,7 +22,7 @@ export class ExploreProducts {
 
   protected readonly filters = computed(() => [
     { slug: null, label: 'All' },
-    ...this.catalog.categories().filter((category) => FILTER_SLUGS.includes(category.slug)),
+    ...this.catalog.filledCategories().slice(0, MAX_FILTERS),
   ]);
 
   protected readonly visibleProducts = computed(() => {

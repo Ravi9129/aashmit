@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { CartService } from '@modules/products/services/cart.service';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { sampleOrder } from '../testing/sample-order';
 import { ReorderService } from './reorder.service';
 

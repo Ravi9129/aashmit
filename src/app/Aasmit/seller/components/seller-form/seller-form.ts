@@ -1,7 +1,7 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CategoryService } from '@modules/products/categories/services/category.service';
 import { FormField } from '@shared/components/form-field/form-field';
-import { Department } from '@shared/models/product.model';
 import { SellerDetails } from '../../models/seller-account.model';
 
 /** Store and contact details, for applying and for later changes. */
@@ -17,11 +17,8 @@ export class SellerForm {
   readonly actionLabel = input.required<string>();
   readonly saved = output<SellerDetails>();
 
-  protected readonly departments: { value: Department; label: string }[] = [
-    { value: 'clothing', label: 'Clothing' },
-    { value: 'jewellery', label: 'Jewellery' },
-  ];
-  protected readonly chosen = signal<readonly Department[]>([]);
+  protected readonly departments = inject(CategoryService).departments;
+  protected readonly chosen = signal<readonly string[]>([]);
   protected readonly isDepartmentMissing = signal(false);
 
   private readonly fb = inject(NonNullableFormBuilder);
@@ -43,7 +40,7 @@ export class SellerForm {
     });
   }
 
-  protected toggle(department: Department): void {
+  protected toggle(department: string): void {
     this.chosen.update((chosen) =>
       chosen.includes(department)
         ? chosen.filter((item) => item !== department)

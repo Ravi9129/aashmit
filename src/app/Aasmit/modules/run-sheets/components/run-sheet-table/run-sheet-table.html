@@ -1,0 +1,42 @@
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Order</th>
+        <th scope="col">Deliver to</th>
+        <th scope="col">Phone</th>
+        <th scope="col">Collect</th>
+        <th scope="col">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (stop of sheet().stops; track stop.order.id) {
+        <tr>
+          <td>
+            <a [routerLink]="['/logistic/shipments', stop.order.id]">{{ stop.order.id }}</a>
+            <br /><span class="muted">{{ stop.order.shipment?.trackingNumber }}</span>
+          </td>
+          <td>
+            <strong>{{ stop.order.address.fullName }}</strong><br />{{ stop.order.address.line1 }}
+            {{ stop.order.address.line2 }}<br />{{ stop.order.address.city }}
+            {{ stop.order.address.pinCode }}
+            @if (stop.order.deliveryNote; as note) {
+              <br /><span class="muted">Note: {{ note }}</span>
+            }
+          </td>
+          <td>
+            <a [href]="'tel:' + stop.order.address.phone">{{ stop.order.address.phone }}</a>
+          </td>
+          <td>
+            @if (stop.toCollect) {
+              <strong>₹{{ stop.toCollect | number }}</strong>
+            } @else {
+              Paid
+            }
+          </td>
+          <td><app-order-status [status]="stop.order.status" /></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

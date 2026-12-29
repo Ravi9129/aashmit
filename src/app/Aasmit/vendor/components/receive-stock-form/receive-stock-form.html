@@ -1,0 +1,18 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <h3>Check the stock of {{ order().id }}</h3>
+  <p class="muted">
+    {{ order().quantity }} pieces were ordered. Only good pieces go into the stock and are paid.
+  </p>
+  <div class="field-grid">
+    <app-form-field label="Good pieces" type="number" [control]="form.controls.goodPieces" />
+    <app-form-field label="Damaged pieces" type="number" [control]="form.controls.damagedPieces" />
+    <app-form-field label="Note to the vendor (optional)" [control]="form.controls.note" />
+  </div>
+  @if (isTooMany()) {
+    <p class="problem" role="alert">This is more than what was ordered.</p>
+  }
+  <div class="actions">
+    <button type="submit" class="button">Add to stock</button>
+    <button type="button" class="text-button" (click)="closed.emit()">Not now</button>
+  </div>
+</form>

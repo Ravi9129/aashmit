@@ -1,0 +1,16 @@
+import { TestBed } from '@angular/core/testing';
+import { clickText, render } from '@shared/testing/render';
+import { CartService } from '@modules/products/bag/services/cart.service';
+import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
+import { BoughtTogether } from './bought-together';
+
+describe('BoughtTogether', () => {
+  it('adds only the ticked products', async () => {
+    localStorage.clear();
+    const { fixture, element } = await render(BoughtTogether, { product: SAMPLE_PRODUCTS[0] });
+    element.querySelector<HTMLInputElement>('[type="checkbox"]')!.click();
+    await fixture.whenStable();
+    clickText(element, 'Add 2 to bag');
+    expect(TestBed.inject(CartService).count()).toBe(2);
+  });
+});

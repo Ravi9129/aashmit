@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, input } from '@angular/core';
-import { ProductPicture } from '@modules/products/components/product-picture/product-picture';
-import { CartItem } from '@modules/products/models/cart-item.model';
+import { ProductPicture } from '@modules/products/product-cards/components/product-picture/product-picture';
+import { CartItem } from '@modules/products/bag/models/cart-item.model';
 import { optionLabel, pictureOf } from '@shared/utils/product-variants';
 
 /** Short list of the bag. */

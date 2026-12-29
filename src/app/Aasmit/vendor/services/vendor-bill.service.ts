@@ -5,6 +5,7 @@ import { createId } from '@shared/utils/create-id';
 import { addDays } from '@shared/utils/dates';
 import { PurchaseOrder } from '../models/purchase-order.model';
 import { VendorBill, VendorBillDetails, VendorBillStatus } from '../models/vendor-bill.model';
+import { receivedPieces } from '../utils/received-pieces';
 import { PurchaseOrderService } from './purchase-order.service';
 import { VendorBankService } from './vendor-bank.service';
 
@@ -25,7 +26,7 @@ export class VendorBillService {
     return this.bills().filter((bill) => bill.vendorId === vendorId);
   }
 
-  /** Received purchase orders without a bill. A rejected bill can be sent again. */
+  /** Purchase orders with good pieces and without a bill. A rejected bill can be sent again. */
   billable(vendorId: string): PurchaseOrder[] {
     const billed = new Set(
       this.billsByVendor(vendorId)
@@ -34,7 +35,10 @@ export class VendorBillService {
     );
     return this.purchaseOrder
       .purchaseOrdersByVendor(vendorId)
-      .filter(({ id, status }) => status === 'received' && !billed.has(id));
+      .filter(
+        (order) =>
+          order.status === 'received' && receivedPieces(order) > 0 && !billed.has(order.id),
+      );
   }
 
   amount({ goods, tax }: VendorBill): number {
@@ -66,7 +70,7 @@ export class VendorBillService {
       id: createId('BILL'),
       vendorId,
       invoiceNumber: number,
-      goods: order.quantity * order.unitCost,
+      goods: receivedPieces(order) * order.unitCost,
       status: 'sent',
       sentOn: now,
       dueOn: addDays(now, this.settings().vendorPaymentDays).toISOString(),

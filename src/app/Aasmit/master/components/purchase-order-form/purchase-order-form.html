@@ -22,5 +22,8 @@
     <app-form-field label="Cost of one (₹)" type="number" [control]="form.controls.unitCost" />
     <app-form-field label="Needed by" type="date" [control]="form.controls.neededBy" />
   </div>
+  @if (productId(); as id) {
+    <app-vendor-price-list [productId]="id" (chosen)="usePrice($event)" />
+  }
   <div><button type="submit" class="button">Send to vendor</button></div>
 </form>

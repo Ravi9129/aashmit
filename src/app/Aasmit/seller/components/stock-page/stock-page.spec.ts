@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { fill } from '@shared/testing/render';
 import { TEST_USERS } from '@users/core/data/test-users.data';
 import { SessionService } from '@users/core/services/session.service';

@@ -1,0 +1,8 @@
+@for (notice of notices(); track notice.id) {
+  <div role="note">
+    <p>
+      <strong>From Aasmit, {{ notice.createdOn | date: 'd MMM' }}:</strong> {{ notice.text }}
+    </p>
+    <button type="button" class="text-button" (click)="close(notice.id)">Close</button>
+  </div>
+}

@@ -1,0 +1,37 @@
+<app-console-page
+  heading="Team notices"
+  description="Shown on top of every page of the team, until each account closes it."
+>
+  <form class="stack" [formGroup]="form" (ngSubmit)="send()">
+    <app-form-field
+      label="For"
+      type="select"
+      [options]="audiences"
+      [control]="form.controls.audience"
+    />
+    <app-form-field
+      label="Notice"
+      type="textarea"
+      hint="Up to 300 letters"
+      [control]="form.controls.text"
+    />
+    <div><button type="submit" class="button">Show notice</button></div>
+  </form>
+  <h2>Notices</h2>
+  @for (notice of teamNotice.notices(); track notice.id) {
+    <app-toggle-field
+      [label]="notice.text"
+      [hint]="
+        labelOf(notice.audience) +
+        ', ' +
+        (notice.createdOn | date: 'd MMM y') +
+        ', closed by ' +
+        notice.closedBy.length
+      "
+      [checked]="notice.isActive"
+      (changed)="teamNotice.setActive(notice.id, $event)"
+    />
+  } @empty {
+    <app-empty-state heading="No notices yet" />
+  }
+</app-console-page>

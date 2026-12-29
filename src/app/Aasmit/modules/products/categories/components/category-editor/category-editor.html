@@ -1,0 +1,34 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field
+      label="Category name"
+      hint="Up to 30 letters, for example Lamps"
+      [control]="form.controls.label"
+    />
+    <app-form-field
+      label="Department"
+      type="select"
+      [options]="departmentOptions()"
+      [control]="form.controls.department"
+    />
+    <app-form-field
+      label="Photo address (optional)"
+      hint="Starts with https://"
+      [control]="form.controls.imageUrl"
+    />
+    <app-form-field
+      label="Drawing without a photo"
+      type="select"
+      [options]="kinds"
+      [control]="form.controls.kind"
+    />
+    <app-form-field label="Colour of the drawing" type="color" [control]="form.controls.color" />
+    <app-form-field
+      label="Size guide"
+      type="select"
+      [options]="sizeGuides"
+      [control]="form.controls.sizeGuide"
+    />
+  </div>
+  <div><button type="submit" class="button">Save category</button></div>
+</form>

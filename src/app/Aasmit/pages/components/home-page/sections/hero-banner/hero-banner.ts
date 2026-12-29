@@ -10,7 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { HeroSlide } from '@pages/models/home-content.model';
 import { Icon } from '@shared/components/icon/icon';
-import { ProductArtwork } from '@modules/products/components/product-artwork/product-artwork';
+import { ProductArtwork } from '@modules/products/product-cards/components/product-artwork/product-artwork';
 
 const SLIDE_DURATION_MS = 6000;
 

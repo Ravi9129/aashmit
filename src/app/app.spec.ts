@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CartService } from '@modules/products/services/cart.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
 import { App } from './app';
 
 describe('App', () => {

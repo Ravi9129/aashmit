@@ -1,7 +1,7 @@
 import { Component, ElementRef, inject, input, output, signal, TemplateRef } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { NAV_MENUS, PRIMARY_LINKS } from '@shared/data/navigation.data';
-import { NavLink } from '@shared/models/navigation.model';
+import { PRIMARY_LINKS } from '@shared/data/navigation.data';
+import { NavGroup, NavLink, NavMenu } from '@shared/models/navigation.model';
 import { BrandLogo } from '../brand-logo/brand-logo';
 import { Icon } from '../icon/icon';
 import { MegaMenu } from '../mega-menu/mega-menu';
@@ -22,6 +22,9 @@ import { MobileMenu } from '../mobile-menu/mobile-menu';
 export class Navbar {
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
+  readonly menus = input.required<readonly NavMenu[]>();
+  /** Links of the menu on phones. */
+  readonly groups = input.required<readonly NavGroup[]>();
   readonly bagCount = input.required<number>();
   readonly savedCount = input.required<number>();
   readonly unreadCount = input(0);
@@ -29,7 +32,6 @@ export class Navbar {
   readonly linkPicture = input<TemplateRef<{ $implicit: NavLink }>>();
   readonly bagOpened = output<void>();
 
-  protected readonly menus = NAV_MENUS;
   protected readonly links = PRIMARY_LINKS;
   protected readonly isMobileMenuOpen = signal(false);
   protected readonly openLabel = signal<string | null>(null);

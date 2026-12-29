@@ -1,0 +1,36 @@
+import { Component, computed, inject, input, output } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormField } from '@shared/components/form-field/form-field';
+import { Product } from '@shared/models/product.model';
+import { VendorPriceDetails } from '../../models/vendor-price.model';
+
+/** A vendor offers a price for a product of our own store. */
+@Component({
+  selector: 'app-vendor-price-form',
+  imports: [FormField, ReactiveFormsModule],
+  templateUrl: './vendor-price-form.html',
+  styleUrl: './vendor-price-form.css',
+})
+export class VendorPriceForm {
+  readonly products = input.required<readonly Product[]>();
+  readonly saved = output<VendorPriceDetails>();
+
+  private readonly fb = inject(NonNullableFormBuilder);
+  protected readonly form = this.fb.group({
+    productId: ['', Validators.required],
+    unitCost: [0, [Validators.required, Validators.min(1)]],
+    minimumPieces: [1, [Validators.required, Validators.min(1)]],
+    readyInDays: [7, [Validators.required, Validators.min(1), Validators.max(180)]],
+  });
+  protected readonly options = computed(() => [
+    { value: '', label: 'Choose a product' },
+    ...this.products().map(({ id, name }) => ({ value: id, label: name })),
+  ]);
+
+  protected save(): void {
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+    this.saved.emit(this.form.getRawValue());
+    this.form.reset();
+  }
+}

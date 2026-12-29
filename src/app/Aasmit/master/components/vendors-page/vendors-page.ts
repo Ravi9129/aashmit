@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { OWN_SELLER_ID } from '@shared/data/own-store.data';
 import { createId } from '@shared/utils/create-id';

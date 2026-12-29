@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { CouponService } from '@master/services/coupon.service';
-import { ProductGrid } from '@modules/products/components/product-grid/product-grid';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { ProductGrid } from '@modules/products/product-cards/components/product-grid/product-grid';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { QuantityOfferList } from '@modules/quantity-offers/components/quantity-offer-list/quantity-offer-list';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SectionHeading } from '@shared/components/section-heading/section-heading';

@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { CategoryMenuService } from '@modules/products/categories/services/category-menu.service';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SITE_GROUPS } from '@shared/data/navigation.data';
 
 /** Links to every part of the store. */
 @Component({
@@ -11,5 +11,5 @@ import { SITE_GROUPS } from '@shared/data/navigation.data';
   styleUrl: './sitemap-page.css',
 })
 export class SitemapPage {
-  protected readonly groups = SITE_GROUPS;
+  protected readonly groups = inject(CategoryMenuService).allGroups;
 }

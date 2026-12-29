@@ -1,6 +1,6 @@
 <div class="layout">
   <h1 class="visually-hidden">Aasmit clothing and artificial jewellery</h1>
-  <app-category-strip [categories]="catalog.categories()" />
+  <app-category-strip [categories]="catalog.filledCategories().slice(0, 12)" />
   <div class="top">
     @if (content.heroSlides().length) {
       <app-hero-banner [slides]="content.heroSlides()" />
@@ -15,7 +15,9 @@
     />
   }
   <app-shop-panels [panels]="content.shopPanels()" />
-  <app-product-carousel heading="Biggest savings" headingId="deals" [products]="deals()" />
+  @if (deals().length) {
+    <app-product-carousel heading="Biggest savings" headingId="deals" [products]="deals()" />
+  }
   @if (viewed().length) {
     <app-product-carousel
       heading="Recently viewed"
@@ -23,14 +25,26 @@
       [products]="viewed()"
     />
   }
-  <app-product-carousel heading="Most bought" headingId="most-bought" [products]="bestsellers()" />
-  <app-mood-collections [moods]="content.moods()" />
-  <app-product-carousel
-    heading="New arrivals"
-    headingId="new-arrivals"
-    [products]="newArrivals()"
-  />
-  <app-full-look-banner [look]="content.fullLook()" [products]="fullLookProducts()" />
+  @if (bestsellers().length) {
+    <app-product-carousel
+      heading="Most bought"
+      headingId="most-bought"
+      [products]="bestsellers()"
+    />
+  }
+  @if (content.moods().length) {
+    <app-mood-collections [moods]="content.moods()" />
+  }
+  @if (newArrivals().length) {
+    <app-product-carousel
+      heading="New arrivals"
+      headingId="new-arrivals"
+      [products]="newArrivals()"
+    />
+  }
+  @if (fullLookProducts().length > 1) {
+    <app-full-look-banner [look]="content.fullLook()" [products]="fullLookProducts()" />
+  }
   <app-explore-products [products]="catalog.products()" />
   <app-customer-reviews [reviews]="content.reviews()" />
 </div>

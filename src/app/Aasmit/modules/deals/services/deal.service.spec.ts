@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { CatalogService } from '@modules/products/services/catalog.service';
-import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
+import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { DealService } from './deal.service';
 
 describe('DealService', () => {

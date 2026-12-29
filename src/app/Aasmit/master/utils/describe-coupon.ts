@@ -8,7 +8,7 @@ export function describeCoupon(coupon: Coupon): string {
     kind === 'percent' ? `${value}% off` : `${rupees(value)} off`,
     minimumOrder && `orders from ${rupees(minimumOrder)}`,
     kind === 'percent' && maximumDiscount && `up to ${rupees(maximumDiscount)}`,
-    department && `only ${department}`,
+    department && `only ${department.replaceAll('-', ' ')}`,
     coupon.seller && `only products of ${coupon.seller.name}, paid by the seller`,
     coupon.oncePerCustomer && 'once for each shopper',
     expiresOn && `last day ${expiresOn}`,

@@ -1,4 +1,4 @@
-import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { createVariants, optionLabel, pictureOf, sizesOf, totalStock } from './product-variants';
 
 describe('product variants', () => {

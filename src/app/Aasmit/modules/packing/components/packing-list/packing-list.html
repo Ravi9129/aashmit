@@ -1,0 +1,55 @@
+@if (rows().length) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">
+            <input
+              type="checkbox"
+              aria-label="Choose all orders"
+              [checked]="isAllChosen()"
+              (change)="toggleAll()"
+            />
+          </th>
+          <th scope="col">Order</th>
+          <th scope="col">Pieces</th>
+          <th scope="col">Deliver to</th>
+          <th scope="col">Pack by</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.order.id) {
+          <tr>
+            <td>
+              <input
+                type="checkbox"
+                [attr.aria-label]="'Choose order ' + row.order.id"
+                [checked]="row.isChosen"
+                (change)="toggle(row.order.id)"
+              />
+            </td>
+            <td>
+              <a [routerLink]="[basePath(), row.order.id]">{{ row.order.id }}</a>
+              @if (row.order.gift) {
+                <br /><span class="muted">Pack as a gift</span>
+              }
+            </td>
+            <td>{{ row.pieces }}</td>
+            <td>{{ row.order.address.city }}</td>
+            <td>
+              {{ row.packBy | date: 'd MMM, h:mm a' }}
+              @if (row.isLate) {
+                <br /><span class="problem">Late</span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <button type="button" class="button" [disabled]="!chosenIds().length" (click)="move()">
+    {{ actionLabel() }} ({{ chosenIds().length }})
+  </button>
+} @else {
+  <p class="muted">Nothing to do here.</p>
+}

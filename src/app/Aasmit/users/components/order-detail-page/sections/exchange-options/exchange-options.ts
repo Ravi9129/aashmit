@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { OrderLine } from '@modules/orders/models/order.model';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { optionLabel } from '@shared/utils/product-variants';
 
 export interface ExchangeChoice {

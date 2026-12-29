@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
-import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
+import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { render } from '@shared/testing/render';
 import { StockPlanningPage } from './stock-planning-page';
 

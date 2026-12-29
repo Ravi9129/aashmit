@@ -1,9 +1,10 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { CouponService } from '@master/services/coupon.service';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { CustomerCareService } from '@modules/customer-care/services/customer-care.service';
 import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
-import { CartItem } from '@modules/products/models/cart-item.model';
-import { CartService } from '@modules/products/services/cart.service';
+import { CartItem } from '@modules/products/bag/models/cart-item.model';
+import { CartService } from '@modules/products/bag/services/cart.service';
 import { QuantityOfferService } from '@modules/quantity-offers/services/quantity-offer.service';
 import { RewardPointService } from '@modules/rewards/services/reward-point.service';
 import { WalletService } from '@modules/wallet/services/wallet.service';
@@ -35,6 +36,7 @@ export class CheckoutService {
   private readonly rewardPoint = inject(RewardPointService);
   private readonly quantityOffer = inject(QuantityOfferService);
   private readonly wallet = inject(WalletService);
+  private readonly customerCare = inject(CustomerCareService);
   private readonly customerId = inject(SessionService).customerId;
 
   private readonly couponCode = signal('');
@@ -111,10 +113,12 @@ export class CheckoutService {
 
   /** Why cash on delivery is not possible for this bag, or null. */
   readonly cashProblem = computed(() =>
-    this.cashOnDelivery.problem(
-      this.cart.items().map(({ product }) => product),
-      this.amounts().total,
-    ),
+    this.customerCare.careFor(this.customerId()).isCashOnDeliveryBlocked
+      ? 'Cash on delivery is not available for your account.'
+      : this.cashOnDelivery.problem(
+          this.cart.items().map(({ product }) => product),
+          this.amounts().total,
+        ),
   );
 
   /** The choice of the shopper, or the other way when that one is not possible. */

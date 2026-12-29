@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductListing } from '@modules/products/components/product-listing/product-listing';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { ProductListing } from '@modules/products/product-list/components/product-listing/product-listing';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { BrandService } from '../../services/brand.service';
 

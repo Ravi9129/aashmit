@@ -1,6 +1,6 @@
 import { rupees } from '@shared/utils/rupees';
 import { computed, inject, Injectable } from '@angular/core';
-import { CartItem } from '@modules/products/models/cart-item.model';
+import { CartItem } from '@modules/products/bag/models/cart-item.model';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
 import { Product } from '@shared/models/product.model';
 import { SAMPLE_COUPONS } from '../data/coupons.data';
@@ -48,11 +48,13 @@ export class CouponService {
     if (!eligible) {
       const { department = 'products', seller } = coupon;
       return {
-        problem: `This code is only for ${department}${seller ? ` of ${seller.name}` : ''}.`,
+        problem: `This code is only for ${department.replaceAll('-', ' ')}${seller ? ` of ${seller.name}` : ''}.`,
       };
     }
     if (eligible < coupon.minimumOrder) {
-      const kind = coupon.department ? `${coupon.department} products` : 'products';
+      const kind = coupon.department
+        ? `${coupon.department.replaceAll('-', ' ')} products`
+        : 'products';
       return {
         problem: `Add ${kind} worth ${rupees(coupon.minimumOrder)} or more to use this code.`,
       };

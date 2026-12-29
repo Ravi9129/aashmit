@@ -1,6 +1,6 @@
 <app-page-header heading="All pages" />
 <div class="container">
-  @for (group of groups; track group.heading) {
+  @for (group of groups(); track group.heading) {
     <section class="panel">
       <h2>{{ group.heading }}</h2>
       <ul>

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { MarketplaceSettingsService } from '../../services/marketplace-settings.service';
 

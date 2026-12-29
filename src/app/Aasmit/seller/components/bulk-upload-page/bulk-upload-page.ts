@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrandService } from '@modules/brands/services/brand.service';
-import { CatalogService } from '@modules/products/services/catalog.service';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { SessionService } from '@users/core/services/session.service';
 import { BULK_TEMPLATE } from '../../data/bulk-template.data';

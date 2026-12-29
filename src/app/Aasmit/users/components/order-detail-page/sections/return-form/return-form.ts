@@ -55,10 +55,6 @@ export class ReturnForm {
   protected readonly isEmpty = signal(false);
   protected readonly isExchangeMissing = signal(false);
 
-  constructor() {
-    this.form.controls.reason.setValue(RETURN_REASONS[0]);
-  }
-
   protected countsFor(quantity: number): number[] {
     return Array.from({ length: quantity + 1 }, (_, index) => index);
   }

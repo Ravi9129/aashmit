@@ -1,0 +1,49 @@
+<app-page-header heading="Your reviews" [parents]="[{ label: 'My account', path: '/dashboard' }]" />
+<div class="container stack">
+  <section class="panel" aria-labelledby="to-review">
+    <h2 id="to-review">Waiting for your review</h2>
+    @for (line of lines(); track line.productId) {
+      <div class="line">
+        <app-product-picture [artwork]="line.artwork" [imageUrl]="line.imageUrl" />
+        <div>
+          <a [routerLink]="['/products', line.productId]">{{ line.name }}</a>
+          <p class="muted">{{ optionLabel(line) }}</p>
+        </div>
+        @if (writingId() !== line.productId) {
+          <button
+            type="button"
+            class="button button--small"
+            [attr.aria-label]="'Write a review of ' + line.name"
+            (click)="writingId.set(line.productId)"
+          >
+            Write a review
+          </button>
+        }
+      </div>
+      @if (writingId() === line.productId) {
+        <app-review-form (saved)="save(line.productId, $event)" />
+      }
+    } @empty {
+      <p class="muted">Nothing is waiting. Products appear here after delivery.</p>
+    }
+  </section>
+  @if (written().length) {
+    <section class="panel" aria-labelledby="written">
+      <h2 id="written">Written by you</h2>
+      @for (item of written(); track item.review.id) {
+        <article>
+          <a [routerLink]="['/products', item.review.productId]" fragment="reviews">{{
+            item.name
+          }}</a>
+          <app-star-rating [rating]="item.review.rating" />
+          <p>
+            <strong>{{ item.review.title }}</strong> {{ item.review.text }}
+          </p>
+          @if (item.review.sellerReply; as reply) {
+            <p class="muted">Answer of the seller: {{ reply }}</p>
+          }
+        </article>
+      }
+    </section>
+  }
+</div>

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { ReviewService } from '@modules/reviews/services/review.service';
 import { SellerAccountService } from '@seller/services/seller-account.service';
 import { Product } from '@shared/models/product.model';

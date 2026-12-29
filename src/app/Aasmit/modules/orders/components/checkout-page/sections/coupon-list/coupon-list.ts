@@ -1,7 +1,7 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
 import { CouponService } from '@master/services/coupon.service';
-import { CartItem } from '@modules/products/models/cart-item.model';
+import { CartItem } from '@modules/products/bag/models/cart-item.model';
 
 /** Coupons that work for this bag now, so nobody has to remember a code. */
 @Component({

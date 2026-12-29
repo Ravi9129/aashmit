@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+section + section {
+  margin-top: 28px;
+}
+
+h2 {
+  margin-bottom: 10px;
+}

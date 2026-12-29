@@ -1,6 +1,8 @@
 <a class="skip-link" href="#main-content" (click)="skipToContent($event, main)">Skip to content</a>
 <app-announcement-bar [message]="announcement()"><app-delivery-location /></app-announcement-bar>
 <app-navbar
+  [menus]="categoryMenu.navbarMenus()"
+  [groups]="categoryMenu.allGroups()"
   [bagCount]="cart.count()"
   [savedCount]="wishlist.count()"
   [unreadCount]="unreadCount()"
@@ -10,14 +12,16 @@
   <app-search-form search inputId="navbar-search" />
 </app-navbar>
 <ng-template #linkPicture let-link>
-  @if (categoryArtworks().get(link.path); as artwork) {
-    <app-product-picture [artwork]="artwork" />
+  @if (categoryMenu.pictures().get(link.path); as category) {
+    <app-product-picture [artwork]="category.artwork" [imageUrl]="category.imageUrl" />
   }
 </ng-template>
 <main #main id="main-content" tabindex="-1">
   <router-outlet />
 </main>
-<app-footer><app-trust-strip promises /><app-newsletter-form promises /></app-footer>
+<app-footer [groups]="categoryMenu.footerGroups()"
+  ><app-trust-strip promises /><app-newsletter-form promises
+/></app-footer>
 <app-scroll-to-top />
 <app-compare-bar />
 <app-cart-drawer />

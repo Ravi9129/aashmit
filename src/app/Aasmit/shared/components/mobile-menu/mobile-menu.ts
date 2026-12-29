@@ -1,6 +1,6 @@
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SITE_GROUPS } from '@shared/data/navigation.data';
+import { NavGroup } from '@shared/models/navigation.model';
 import { Drawer } from '../drawer/drawer';
 
 @Component({
@@ -10,7 +10,7 @@ import { Drawer } from '../drawer/drawer';
   styleUrl: './mobile-menu.css',
 })
 export class MobileMenu {
+  readonly groups = input.required<readonly NavGroup[]>();
   readonly open = input.required<boolean>();
   readonly closed = output<void>();
-  protected readonly groups = SITE_GROUPS;
 }

@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductCarousel } from '@modules/products/components/product-carousel/product-carousel';
+import { ProductCarousel } from '@modules/products/product-cards/components/product-carousel/product-carousel';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SessionService } from '@users/core/services/session.service';

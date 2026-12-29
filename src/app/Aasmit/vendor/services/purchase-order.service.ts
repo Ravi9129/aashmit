@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
 import { createId } from '@shared/utils/create-id';
 import { SAMPLE_PURCHASE_ORDERS } from '../data/vendors.data';
@@ -7,6 +7,7 @@ import {
   PurchaseOrder,
   PurchaseOrderDetails,
   PurchaseOrderStatus,
+  StockReceipt,
 } from '../models/purchase-order.model';
 
 const NEXT: Record<PurchaseOrderStatus, readonly PurchaseOrderStatus[]> = {
@@ -44,12 +45,25 @@ export class PurchaseOrderService {
     return NEXT[order.status].includes(status);
   }
 
-  /** Receiving the goods adds them to the stock of the product. */
   setStatus(id: string, status: PurchaseOrderStatus, statusReason?: string): void {
     const order = this.records.find(id);
     if (!order || !this.canMove(order, status)) return;
-    this.records.update(id, { status, statusReason });
-    if (status === 'received')
-      this.listed.changeStock(order.productId, order.variantId, order.quantity);
+    if (status === 'received') {
+      this.receive(id, { goodPieces: order.quantity, damagedPieces: 0, note: '' });
+      return;
+    }
+    this.records.update(id, {
+      status,
+      statusReason,
+      ...(status === 'dispatched' && { dispatchedOn: new Date().toISOString() }),
+    });
+  }
+
+  /** Counts a delivery. The good pieces are added to the stock of the product. */
+  receive(id: string, receipt: StockReceipt): void {
+    const order = this.records.find(id);
+    if (!order || !this.canMove(order, 'received')) return;
+    this.records.update(id, { status: 'received', receivedOn: new Date().toISOString(), receipt });
+    this.listed.changeStock(order.productId, order.variantId, receipt.goodPieces);
   }
 }

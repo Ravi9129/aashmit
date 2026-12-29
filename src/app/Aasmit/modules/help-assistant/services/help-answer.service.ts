@@ -55,7 +55,7 @@ export class HelpAnswerService {
       case 'size':
         return {
           text: 'Open a product and choose Find my size. Between two sizes, take the larger one for a relaxed fit.',
-          links: [{ label: 'See clothing', path: '/clothing' }],
+          links: [{ label: 'See all products', path: '/products' }],
         };
       case 'offers':
         return {

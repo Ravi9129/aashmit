@@ -1,9 +1,9 @@
 import { ViewportScroller } from '@angular/common';
 import { afterNextRender, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { ArtworkFilters } from '@modules/products/components/artwork-filters/artwork-filters';
-import { CartService } from '@modules/products/services/cart.service';
-import { WishlistService } from '@modules/products/services/wishlist.service';
+import { ArtworkFilters } from '@modules/products/product-cards/components/artwork-filters/artwork-filters';
+import { CartService } from '@modules/products/bag/services/cart.service';
+import { WishlistService } from '@modules/products/wishlist/services/wishlist.service';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
 import { SessionService } from '@users/core/services/session.service';
 

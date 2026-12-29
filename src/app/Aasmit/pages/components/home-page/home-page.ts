@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
-import { ProductCarousel } from '@modules/products/components/product-carousel/product-carousel';
-import { CatalogService } from '@modules/products/services/catalog.service';
-import { RecentlyViewedService } from '@modules/products/services/recently-viewed.service';
+import { ProductCarousel } from '@modules/products/product-cards/components/product-carousel/product-carousel';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
+import { RecentlyViewedService } from '@modules/products/catalog/services/recently-viewed.service';
 import { PageContentService } from '@pages/services/page-content.service';
 import { CategoryStrip } from './sections/category-strip/category-strip';
 import { CustomerReviews } from './sections/customer-reviews/customer-reviews';

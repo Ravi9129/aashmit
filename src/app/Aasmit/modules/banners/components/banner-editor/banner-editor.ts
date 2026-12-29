@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { categoryPath } from '@modules/products/categories/utils/category-path';
 import { FormField } from '@shared/components/form-field/form-field';
 import { Category } from '@shared/models/product.model';
 import { BannerDraft } from '../../services/banner.service';
@@ -35,7 +36,7 @@ export class BannerEditor {
     if (this.form.invalid || !category) return;
     this.saved.emit({
       ...words,
-      path: `/${category.department}/${category.slug}`,
+      path: categoryPath(category),
       artworks: [category.artwork],
     });
     this.form.reset();

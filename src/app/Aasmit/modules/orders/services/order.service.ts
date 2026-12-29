@@ -1,5 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { createDeliveryCode } from '../utils/delivery-code';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
 import {

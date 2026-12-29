@@ -29,12 +29,12 @@
   <app-form-field label="Pickup address" type="textarea" [control]="form.controls.pickupAddress" />
   <fieldset>
     <legend>What do you sell?</legend>
-    @for (item of departments; track item.value) {
+    @for (item of departments(); track item.slug) {
       <label>
         <input
           type="checkbox"
-          [checked]="chosen().includes(item.value)"
-          (change)="toggle(item.value)"
+          [checked]="chosen().includes(item.slug)"
+          (change)="toggle(item.slug)"
         />
         {{ item.label }}
       </label>

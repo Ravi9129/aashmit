@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { LOW_STOCK } from '@modules/products/data/stock-levels.data';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { LOW_STOCK } from '@modules/products/catalog/data/stock-levels.data';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ToggleField } from '@shared/components/toggle-field/toggle-field';

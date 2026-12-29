@@ -1,8 +1,9 @@
 import { rupees } from '@shared/utils/rupees';
 import { inject, Injectable } from '@angular/core';
 import { BrandService } from '@modules/brands/services/brand.service';
-import { CatalogService } from '@modules/products/services/catalog.service';
-import { ProductFilterService } from '@modules/products/services/product-filter.service';
+import { categoryPath } from '@modules/products/categories/utils/category-path';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
+import { ProductFilterService } from '@modules/products/product-list/services/product-filter.service';
 import { SearchSuggestion } from '../models/search-suggestion.model';
 import { RecentSearchService } from './recent-search.service';
 
@@ -31,12 +32,12 @@ export class SearchSuggestionService {
     const brandIds = [...new Set(products.map(({ brandId }) => brandId))];
     return [
       ...this.catalog
-        .categories()
+        .filledCategories()
         .filter(({ label }) => label.toLowerCase().includes(query))
-        .map(({ department, slug, label }) => ({
-          label,
+        .map((category) => ({
+          label: category.label,
           hint: 'Category',
-          path: `/${department}/${slug}`,
+          path: categoryPath(category),
         })),
       ...brandIds
         .flatMap((id) => this.brand.brandById(id) ?? [])

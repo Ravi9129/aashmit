@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { Product } from '@shared/models/product.model';
 import { TEST_ORDERS, TestOrder } from '../data/test-orders.data';
 import {

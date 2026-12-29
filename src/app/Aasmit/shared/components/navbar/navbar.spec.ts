@@ -1,13 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { NavMenu } from '@shared/models/navigation.model';
 import { stubDialog } from '@shared/testing/stub-dialog';
 import { Navbar } from './navbar';
+
+const MENU: NavMenu = {
+  label: 'Toys',
+  path: '/toys',
+  allLabel: 'View all toys',
+  links: [{ label: 'Puzzles', path: '/toys/puzzles' }],
+};
 
 describe('Navbar', () => {
   const render = async () => {
     stubDialog();
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: '**', children: [] }])] });
     const fixture = TestBed.createComponent(Navbar);
+    fixture.componentRef.setInput('menus', [MENU]);
+    fixture.componentRef.setInput('groups', []);
     fixture.componentRef.setInput('bagCount', 0);
     fixture.componentRef.setInput('savedCount', 0);
     await fixture.whenStable();
@@ -47,7 +57,7 @@ describe('Navbar', () => {
     const { element, trigger, act } = await render();
     await act(() => trigger.click());
     const link = element.querySelector<HTMLAnchorElement>('app-mega-menu li a')!;
-    expect(link.getAttribute('href')).toBe('/clothing/hoodies');
+    expect(link.getAttribute('href')).toBe('/toys/puzzles');
     expect(await act(() => link.click())).toBe(false);
   });
 

@@ -98,18 +98,11 @@ export class PayoutService {
 
   /** Refunded pieces are not a sale. Our own store pays no commission. */
   private money(order: Order) {
-    const request = this.returnRequest.requestByOrder(order.id);
-    const isRefunded = request?.status === 'completed' && request.resolution === 'refund';
     const isOwn = order.sellerId === OWN_SELLER_ID;
     let sales = 0;
     let commission = 0;
     for (const line of order.lines) {
-      const refunded = isRefunded
-        ? (request.lines.find(
-            (l) => l.productId === line.productId && l.variantId === line.variantId,
-          )?.quantity ?? 0)
-        : 0;
-      const kept = line.quantity - refunded;
+      const kept = line.quantity - this.returnRequest.refundedPieces(order.id, line);
       const ownCoupon = Math.round(((line.sellerDiscount ?? 0) * kept) / line.quantity);
       const amount = line.price * kept - ownCoupon;
       sales += amount;

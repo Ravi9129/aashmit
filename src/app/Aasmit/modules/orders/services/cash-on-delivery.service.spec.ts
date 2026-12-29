@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { SellerAccountService } from '@seller/services/seller-account.service';
 import { CashOnDeliveryService } from './cash-on-delivery.service';
 

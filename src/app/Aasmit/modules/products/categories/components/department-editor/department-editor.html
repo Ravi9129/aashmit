@@ -1,0 +1,15 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field
+      label="Department name"
+      hint="Up to 30 letters, for example Home and kitchen"
+      [control]="form.controls.label"
+    />
+    <app-form-field
+      label="Short text (optional)"
+      hint="Up to 120 letters, shown on its page"
+      [control]="form.controls.description"
+    />
+  </div>
+  <div><button type="submit" class="button">Save department</button></div>
+</form>

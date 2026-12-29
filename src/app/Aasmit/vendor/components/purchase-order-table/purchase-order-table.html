@@ -29,6 +29,14 @@
               @if (row.order.statusReason; as reason) {
                 <br /><span class="muted">{{ reason }}</span>
               }
+              @if (row.order.receipt; as receipt) {
+                <br /><span class="muted"
+                  >{{ receipt.goodPieces }} good, {{ receipt.damagedPieces }} damaged</span
+                >
+                @if (receipt.note) {
+                  <br /><span class="muted">{{ receipt.note }}</span>
+                }
+              }
             </td>
             <td>
               <div class="actions">
@@ -55,6 +63,13 @@
       </tbody>
     </table>
   </div>
+  @if (receivingOrder(); as order) {
+    <app-receive-stock-form
+      [order]="order"
+      (received)="receive($event)"
+      (closed)="receivingId.set(null)"
+    />
+  }
 } @else {
   <app-empty-state heading="No purchase orders yet" />
 }

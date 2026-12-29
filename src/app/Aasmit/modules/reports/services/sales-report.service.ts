@@ -2,8 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { Order, OrderLine } from '@modules/orders/models/order.model';
 import { OrderService } from '@modules/orders/services/order.service';
 import { ReturnRequestService } from '@modules/orders/services/return-request.service';
-import { CatalogService } from '@modules/products/services/catalog.service';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { CategoryService } from '@modules/products/categories/services/category.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { NamedAmount, SalesReport } from '../models/report.model';
 
 const dayOf = (date: Date) =>
@@ -17,7 +17,8 @@ export class SalesReportService {
   private readonly order = inject(OrderService);
   private readonly returnRequest = inject(ReturnRequestService);
   private readonly listed = inject(ListedProductService);
-  private readonly categories = inject(CatalogService).categories;
+  /** Also those that are off now, because they had sales before. */
+  private readonly categories = inject(CategoryService).allCategories;
 
   /** Orders placed in the last days, today included. */
   report(orders: readonly Order[], days: number, now = new Date()): SalesReport {

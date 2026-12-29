@@ -12,5 +12,11 @@ describe('OrderList', () => {
     fill(element, 'select', 'packed');
     await fixture.whenStable();
     expect([...element.querySelectorAll('td a')].map((a) => a.textContent)).toEqual(['AAS-2']);
+    fill(element, 'input', 'delhi');
+    await fixture.whenStable();
+    expect(element.querySelector('td')).toBeNull();
+    fill(element, 'input', 'pune');
+    await fixture.whenStable();
+    expect(element.querySelectorAll('td a').length).toBe(1);
   });
 });

@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { FormField } from '@shared/components/form-field/form-field';
 import { ToggleField } from '@shared/components/toggle-field/toggle-field';

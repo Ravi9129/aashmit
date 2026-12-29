@@ -1,8 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BrandService } from '@modules/brands/services/brand.service';
-import { CatalogService } from '@modules/products/services/catalog.service';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
+import { CategoryService } from '@modules/products/categories/services/category.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { SessionService } from '@users/core/services/session.service';
@@ -21,7 +21,7 @@ import { ProductForm } from '../product-form/product-form';
 export class ProductFormPage {
   private readonly listed = inject(ListedProductService);
   private readonly draft = inject(ProductDraftService);
-  private readonly catalog = inject(CatalogService);
+  private readonly category = inject(CategoryService);
   private readonly brand = inject(BrandService);
   private readonly router = inject(Router);
   private readonly sellerId = inject(SessionService).sellerId;
@@ -38,7 +38,14 @@ export class ProductFormPage {
     const product = this.product();
     return product && this.draft.toDraft(product);
   });
-  protected readonly categories = this.catalog.categories;
+  /** A product keeps its category, even when that one was turned off. */
+  protected readonly categories = computed(() =>
+    this.category
+      .allCategories()
+      .filter(
+        ({ slug }) => this.category.categoryBySlug(slug) || slug === this.product()?.categorySlug,
+      ),
+  );
   protected readonly brands = computed(() => this.brand.brandsForSeller(this.sellerId()));
 
   protected save(value: ProductDraft): void {

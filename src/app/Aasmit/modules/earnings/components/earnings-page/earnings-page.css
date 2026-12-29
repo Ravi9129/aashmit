@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+p {
+  margin-block: 14px 6px;
+}
+
+table {
+  max-width: 560px;
+}
+
+.data-table th {
+  color: inherit;
+  font-weight: 400;
+  white-space: normal;
+}
+
+.data-table td {
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.data-table tfoot :is(th, td) {
+  border-bottom: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}

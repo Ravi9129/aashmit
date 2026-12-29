@@ -1,7 +1,7 @@
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, computed, inject, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { CategoryService } from '@modules/products/categories/services/category.service';
 import { FormField } from '@shared/components/form-field/form-field';
-import { Department } from '@shared/models/product.model';
 import { Coupon } from '../../models/coupon.model';
 
 @Component({
@@ -13,6 +13,7 @@ import { Coupon } from '../../models/coupon.model';
 export class CouponEditor {
   readonly saved = output<Coupon>();
 
+  private readonly category = inject(CategoryService);
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly form = this.fb.group({
     id: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9]{3,20}$/)]],
@@ -20,7 +21,7 @@ export class CouponEditor {
     value: [10, [Validators.required, Validators.min(1)]],
     minimumOrder: [0, [Validators.required, Validators.min(0)]],
     maximumDiscount: [0, [Validators.required, Validators.min(0)]],
-    department: ['' as Department | ''],
+    department: [''],
     oncePerCustomer: [''],
     expiresOn: [''],
   });
@@ -29,11 +30,10 @@ export class CouponEditor {
     { value: 'percent', label: 'Percent' },
     { value: 'amount', label: 'Rupees' },
   ];
-  protected readonly departments = [
+  protected readonly departments = computed(() => [
     { value: '', label: 'All products' },
-    { value: 'clothing', label: 'Clothing' },
-    { value: 'jewellery', label: 'Jewellery' },
-  ];
+    ...this.category.departments().map(({ slug, label }) => ({ value: slug, label })),
+  ]);
 
   protected readonly uses = [
     { value: '', label: 'As often as they like' },

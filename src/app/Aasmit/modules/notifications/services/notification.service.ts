@@ -4,8 +4,8 @@ import { ORDER_STATUS_LABELS, RETURN_STATUS_LABELS } from '@modules/orders/data/
 import { Order } from '@modules/orders/models/order.model';
 import { OrderService } from '@modules/orders/services/order.service';
 import { ReturnRequestService } from '@modules/orders/services/return-request.service';
-import { PriceAlertService } from '@modules/price-alerts/services/price-alert.service';
-import { StockAlertService } from '@modules/products/services/stock-alert.service';
+import { PriceAlertService } from '@modules/products/price-alerts/services/price-alert.service';
+import { StockAlertService } from '@modules/products/catalog/services/stock-alert.service';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
 import { optionLabel } from '@shared/utils/product-variants';
 import { Refund } from '@users/models/refund.model';

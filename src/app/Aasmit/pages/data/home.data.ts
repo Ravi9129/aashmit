@@ -6,7 +6,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     heading: 'Layers for colder days',
     text: 'Zip jackets and brushed hoodies that work from the morning walk to dinner out.',
     actionLabel: 'Shop jackets',
-    path: '/clothing/jackets',
+    path: '/category/clothing/jackets',
     background: '#5a0a22',
     textColor: '#fff6ee',
     artworks: [
@@ -19,7 +19,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     heading: 'Jewellery that finishes the outfit',
     text: 'Artificial necklaces, earrings and bangles for festive days and ordinary ones.',
     actionLabel: 'Shop jewellery',
-    path: '/jewellery',
+    path: '/category/jewellery',
     background: '#f6dfd6',
     textColor: '#4a0719',
     artworks: [
@@ -32,7 +32,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     heading: 'Matching sets, no planning',
     text: 'Soft co-ords made as a pair, so getting dressed takes a minute.',
     actionLabel: 'Shop co-ords',
-    path: '/clothing/co-ords',
+    path: '/category/clothing/co-ords',
     background: '#33423d',
     textColor: '#fff6ee',
     artworks: [
@@ -54,20 +54,20 @@ export const OFFERS: Offer[] = [
     title: '₹150 off with SHINE150',
     text: 'On jewellery of ₹1,299 or more.',
     actionLabel: 'Shop jewellery',
-    path: '/jewellery',
+    path: '/category/jewellery',
   },
   {
     title: 'Everyday T-shirts, ₹599',
     text: 'The everyday tee, in five sizes.',
     actionLabel: 'Shop T-shirts',
-    path: '/clothing/t-shirts',
+    path: '/category/clothing/t-shirts',
   },
 ];
 
 export const SHOP_PANELS: ShopPanel[] = [
   {
     title: 'Winter layers',
-    path: '/clothing/jackets',
+    path: '/category/clothing/jackets',
     actionLabel: 'See all jackets',
     productIds: [
       'zip-travel-hoodie',
@@ -78,7 +78,7 @@ export const SHOP_PANELS: ShopPanel[] = [
   },
   {
     title: 'Festive jewellery',
-    path: '/jewellery',
+    path: '/category/jewellery',
     actionLabel: 'See all jewellery',
     productIds: [
       'temple-pendant-necklace',
@@ -89,7 +89,7 @@ export const SHOP_PANELS: ShopPanel[] = [
   },
   {
     title: 'Everyday clothing',
-    path: '/clothing',
+    path: '/category/clothing',
     actionLabel: 'See all clothing',
     productIds: [
       'washed-oxford-shirt',
@@ -114,22 +114,22 @@ export const SHOP_PANELS: ShopPanel[] = [
 export const MOODS: Mood[] = [
   {
     title: 'Winter hoodies',
-    path: '/clothing/hoodies',
+    path: '/category/clothing/hoodies',
     artwork: { kind: 'hoodie', color: '#ead9c3', trim: '#6e0d29', backdrop: '#6a0f2a' },
   },
   {
     title: 'Easy sweatshirts',
-    path: '/clothing/sweatshirts',
+    path: '/category/clothing/sweatshirts',
     artwork: { kind: 'sweatshirt', color: '#9db4c6', trim: '#f4f8fb', backdrop: '#2f3d48' },
   },
   {
     title: 'Everyday tees',
-    path: '/clothing/t-shirts',
+    path: '/category/clothing/t-shirts',
     artwork: { kind: 't-shirt', color: '#f5efe4', trim: '#7a0f2e', backdrop: '#6b4c30' },
   },
   {
     title: 'Festive bangles',
-    path: '/jewellery/bangles',
+    path: '/category/jewellery/bangles',
     artwork: { kind: 'bangles', color: '#dba23a', trim: '#f6d9dc', backdrop: '#43233f' },
   },
 ];

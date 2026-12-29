@@ -1,6 +1,8 @@
 import { Component, computed, effect, inject, input, output } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { VendorPriceList } from '@modules/vendor-prices/components/vendor-price-list/vendor-price-list';
+import { VendorPrice } from '@modules/vendor-prices/models/vendor-price.model';
 import { FormField } from '@shared/components/form-field/form-field';
 import { Product } from '@shared/models/product.model';
 import { optionLabel } from '@shared/utils/product-variants';
@@ -9,7 +11,7 @@ import { Vendor } from '@vendor/models/vendor.model';
 
 @Component({
   selector: 'app-purchase-order-form',
-  imports: [FormField, ReactiveFormsModule],
+  imports: [FormField, ReactiveFormsModule, VendorPriceList],
   templateUrl: './purchase-order-form.html',
   styleUrl: './purchase-order-form.css',
 })
@@ -29,7 +31,7 @@ export class PurchaseOrderForm {
     unitCost: [0, [Validators.required, Validators.min(1)]],
     neededBy: ['', Validators.required],
   });
-  private readonly productId = toSignal(this.form.controls.productId.valueChanges);
+  protected readonly productId = toSignal(this.form.controls.productId.valueChanges);
 
   protected readonly vendorOptions = computed(() => [
     { value: '', label: 'Choose a vendor' },
@@ -59,6 +61,11 @@ export class PurchaseOrderForm {
       const draft = this.draft();
       if (draft) this.form.patchValue(draft);
     });
+  }
+
+  protected usePrice({ vendorId, unitCost, minimumPieces }: VendorPrice): void {
+    const quantity = Math.max(this.form.controls.quantity.value, minimumPieces);
+    this.form.patchValue({ vendorId, unitCost, quantity });
   }
 
   protected save(): void {

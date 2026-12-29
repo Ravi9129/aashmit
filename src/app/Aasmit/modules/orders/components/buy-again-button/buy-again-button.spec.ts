@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CartService } from '@modules/products/services/cart.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
 import { clickText, render } from '@shared/testing/render';
 import { sampleOrder } from '../../testing/sample-order';
 import { BuyAgainButton } from './buy-again-button';

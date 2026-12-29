@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CATEGORIES, SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { CATEGORIES, SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { ProductDraftService } from './product-draft.service';
 
 describe('ProductDraftService', () => {

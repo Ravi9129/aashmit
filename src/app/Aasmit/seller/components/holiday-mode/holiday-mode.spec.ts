@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { OWN_SELLER_ID } from '@shared/data/own-store.data';
 import { render } from '@shared/testing/render';
 import { SellerAccountService } from '../../services/seller-account.service';

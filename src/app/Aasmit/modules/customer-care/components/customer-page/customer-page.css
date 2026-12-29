@@ -1,0 +1,24 @@
+:host {
+  display: block;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin-block: 16px;
+}
+
+dt {
+  color: var(--color-text-muted);
+}
+
+dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+
+h2 {
+  margin-block: 26px 8px;
+}

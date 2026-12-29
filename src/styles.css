@@ -241,8 +241,14 @@ button {
   gap: 16px;
 }
 
+app-console-page h2 {
+  font-size: var(--text-section);
+}
+
 /* Lists of records in the seller, vendor, logistic and master areas. */
+/* Positioned, so hidden labels in wide tables do not widen the page. */
 .table-scroll {
+  position: relative;
   overflow-x: auto;
 }
 
@@ -266,6 +272,13 @@ button {
   font-size: 0.9375em;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* On phones the list scrolls sideways, so words stay readable. */
+@media (max-width: 767px) {
+  .table-scroll .data-table {
+    min-width: 580px;
+  }
 }
 
 .icon-button {

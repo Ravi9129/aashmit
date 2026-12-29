@@ -2,7 +2,8 @@ import { inject, Injectable } from '@angular/core';
 import { Order } from '@modules/orders/models/order.model';
 import { OrderService } from '@modules/orders/services/order.service';
 import { ReturnRequestService } from '@modules/orders/services/return-request.service';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { CategoryService } from '@modules/products/categories/services/category.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { totalStock } from '@shared/utils/product-variants';
 
 /** From this discount a price may be a typing mistake. */
@@ -20,6 +21,7 @@ export interface StoreCheck {
 /** Looks through products and orders for things the master team should see. */
 @Injectable({ providedIn: 'root' })
 export class StoreCheckService {
+  private readonly category = inject(CategoryService);
   private readonly listed = inject(ListedProductService);
   private readonly order = inject(OrderService);
   private readonly returnRequest = inject(ReturnRequestService);
@@ -53,6 +55,14 @@ export class StoreCheckService {
           path,
         });
       }
+      if (!this.category.categoryBySlug(product.categorySlug)) {
+        checks.push({
+          id: `category-${id}`,
+          title: `${name} is hidden`,
+          text: 'Its category or department is off, so shoppers cannot find it.',
+          path: '/master/categories',
+        });
+      }
       if (!totalStock(product)) {
         checks.push({
           id: `stock-${id}`,
@@ -82,7 +92,7 @@ export class StoreCheckService {
               id: `shopper-${customerId}`,
               title: `${list[0].address.fullName} cancelled or returned ${list.length} orders`,
               text: 'Look at the orders before you decide anything. There may be a good reason.',
-              path: '/master/customers',
+              path: `/master/customers/${customerId}`,
             },
           ]
         : [],

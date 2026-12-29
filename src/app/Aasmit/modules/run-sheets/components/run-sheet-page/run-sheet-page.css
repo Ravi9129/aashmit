@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-top: 20px;
+}
+
+p {
+  margin-block: 4px 12px;
+}
+
+app-run-sheet-table {
+  margin-bottom: 16px;
+}

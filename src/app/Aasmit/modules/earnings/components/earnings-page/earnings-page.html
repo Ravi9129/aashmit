@@ -1,0 +1,35 @@
+<app-console-page
+  heading="Aasmit earnings"
+  description="Delivered orders only. GST, courier bills, wallet gifts and salaries are not taken off."
+>
+  <div class="actions">
+    @for (period of periods; track period.days) {
+      <button
+        type="button"
+        class="button button--small"
+        [class.button--outline]="days() !== period.days"
+        [attr.aria-pressed]="days() === period.days"
+        (click)="days.set(period.days)"
+      >
+        {{ period.label }}
+      </button>
+    }
+  </div>
+  <p class="muted">{{ summary().orders }} delivered orders</p>
+  <table class="data-table">
+    <tbody>
+      @for (row of rows(); track row.label) {
+        <tr>
+          <th scope="row">{{ row.label }}</th>
+          <td>{{ row.amount < 0 ? '-' : '' }}₹{{ abs(row.amount) | number }}</td>
+        </tr>
+      }
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row">Left</th>
+        <td>{{ summary().left < 0 ? '-' : '' }}₹{{ abs(summary().left) | number }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</app-console-page>

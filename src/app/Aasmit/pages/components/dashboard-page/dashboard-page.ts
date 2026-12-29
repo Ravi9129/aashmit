@@ -3,11 +3,12 @@ import { RouterLink } from '@angular/router';
 import { OrderService } from '@modules/orders/services/order.service';
 import { NotificationService } from '@modules/notifications/services/notification.service';
 import { StoreService } from '@modules/stores/services/store.service';
+import { MyReviewService } from '@modules/my-reviews/services/my-review.service';
 import { RewardPointService } from '@modules/rewards/services/reward-point.service';
 import { WalletService } from '@modules/wallet/services/wallet.service';
 import { CustomerService } from '@users/services/customer.service';
 import { rupees } from '@shared/utils/rupees';
-import { WishlistService } from '@modules/products/services/wishlist.service';
+import { WishlistService } from '@modules/products/wishlist/services/wishlist.service';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SessionService } from '@users/core/services/session.service';
 import { AccountLink, AccountLinks } from './sections/account-links/account-links';
@@ -33,6 +34,7 @@ export class DashboardPage {
   private readonly notification = inject(NotificationService);
   private readonly rewardPoint = inject(RewardPointService);
   private readonly wallet = inject(WalletService);
+  private readonly myReview = inject(MyReviewService);
   private readonly store = inject(StoreService);
   protected readonly wishlist = inject(WishlistService);
 
@@ -82,6 +84,17 @@ export class DashboardPage {
         label: 'Reward points',
         detail: points ? `Worth ${rupees(points)}` : 'Earn on every order',
         path: '/rewards',
+      },
+      {
+        icon: 'star',
+        label: 'Your reviews',
+        detail: count(
+          this.myReview.toReview(id).length,
+          'to write',
+          'to write',
+          'Nothing to write',
+        ),
+        path: '/my-reviews',
       },
       {
         icon: 'bell',

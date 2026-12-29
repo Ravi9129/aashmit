@@ -3,7 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
 import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
-import { CartService } from '@modules/products/services/cart.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
 import { PointsOption } from '@modules/rewards/components/points-option/points-option';
 import { WalletOption } from '@modules/wallet/components/wallet-option/wallet-option';
 import { createId } from '@shared/utils/create-id';

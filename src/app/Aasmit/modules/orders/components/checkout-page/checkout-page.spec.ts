@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { CartService } from '@modules/products/services/cart.service';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { clickText } from '@shared/testing/render';
 import { TEST_USERS } from '@users/core/data/test-users.data';
 import { SessionService } from '@users/core/services/session.service';

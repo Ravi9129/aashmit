@@ -1,0 +1,22 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field
+      label="Product"
+      type="select"
+      [options]="options()"
+      [control]="form.controls.productId"
+    />
+    <app-form-field
+      label="Your price for one (₹)"
+      type="number"
+      [control]="form.controls.unitCost"
+    />
+    <app-form-field
+      label="Smallest order (pieces)"
+      type="number"
+      [control]="form.controls.minimumPieces"
+    />
+    <app-form-field label="Ready in (days)" type="number" [control]="form.controls.readyInDays" />
+  </div>
+  <div><button type="submit" class="button">Save price</button></div>
+</form>

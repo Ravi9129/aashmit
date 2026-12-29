@@ -19,7 +19,7 @@ export class CouponCard {
   });
   protected readonly rules = computed(() => {
     const { department, maximumDiscount, minimumOrder } = this.coupon();
-    const products = department ? `${department} worth ` : '';
+    const products = department ? `${department.replaceAll('-', ' ')} worth ` : '';
     const limit = maximumDiscount ? `, up to ${rupees(maximumDiscount)}` : '';
     return minimumOrder
       ? `On ${products}${rupees(minimumOrder)} or more${limit}.`

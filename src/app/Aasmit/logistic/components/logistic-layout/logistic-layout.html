@@ -4,5 +4,6 @@
   [links]="links"
   (signedOut)="signOut()"
 >
+  <app-notice-board class="no-print" [session]="session()" />
   <router-outlet />
 </app-console-layout>

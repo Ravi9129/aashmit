@@ -73,7 +73,9 @@
                     class="button button--small"
                     (click)="move(request.id, 'completed')"
                   >
-                    {{ request.resolution === 'refund' ? 'Refund paid' : 'New product sent' }}
+                    {{
+                      request.resolution === 'refund' ? 'Checked, start refund' : 'New product sent'
+                    }}
                   </button>
                 }
               </div>

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { afterNextRender, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { StockAlertService } from '@modules/products/services/stock-alert.service';
+import { StockAlertService } from '@modules/products/catalog/services/stock-alert.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SessionService } from '@users/core/services/session.service';

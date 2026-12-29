@@ -40,6 +40,13 @@ export const VENDOR_ROUTES: Routes = [
           ),
       },
       {
+        path: 'prices',
+        loadComponent: () =>
+          import('@modules/vendor-prices/components/vendor-prices-page/vendor-prices-page').then(
+            (m) => m.VendorPricesPage,
+          ),
+      },
+      {
         path: 'payments',
         loadComponent: () =>
           import('./components/vendor-payments-page/vendor-payments-page').then(

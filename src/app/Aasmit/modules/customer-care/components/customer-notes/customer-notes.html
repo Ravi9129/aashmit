@@ -1,0 +1,15 @@
+@for (note of notes(); track note.on) {
+  <article>
+    <p>{{ note.text }}</p>
+    <p class="muted">{{ note.writtenBy }}, {{ note.on | date: 'd MMM y, h:mm a' }}</p>
+  </article>
+}
+<form class="stack" (submit)="add($event)">
+  <app-form-field
+    label="New note"
+    type="textarea"
+    hint="Only the team can read it"
+    [control]="text"
+  />
+  <div><button type="submit" class="button button--outline">Add note</button></div>
+</form>

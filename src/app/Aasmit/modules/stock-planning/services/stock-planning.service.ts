@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { OrderService } from '@modules/orders/services/order.service';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { OWN_SELLER_ID } from '@shared/data/own-store.data';
 import { addDays } from '@shared/utils/dates';
 import { PurchaseOrderService } from '@vendor/services/purchase-order.service';

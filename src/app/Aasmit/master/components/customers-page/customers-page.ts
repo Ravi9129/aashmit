@@ -1,5 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { CustomerReportService } from '@modules/reports/services/customer-report.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
@@ -8,7 +9,7 @@ import { EmptyState } from '@shared/components/empty-state/empty-state';
 
 @Component({
   selector: 'app-customers-page',
-  imports: [ConsolePage, DatePipe, DecimalPipe, EmptyState],
+  imports: [ConsolePage, DatePipe, DecimalPipe, EmptyState, RouterLink],
   templateUrl: './customers-page.html',
   styleUrl: './customers-page.css',
 })

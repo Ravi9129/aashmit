@@ -1,6 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { NoticeBoard } from '@modules/team-notices/components/notice-board/notice-board';
 import { ConsoleLayout } from '@shared/components/console-layout/console-layout';
 import { OWN_SELLER_ID } from '@shared/data/own-store.data';
 import { SessionService } from '@users/core/services/session.service';
@@ -12,7 +13,7 @@ import { SellerAccountService } from '../../../services/seller-account.service';
 
 @Component({
   selector: 'app-seller-layout',
-  imports: [ConsoleLayout, RouterOutlet, SellerStatusPanel],
+  imports: [ConsoleLayout, NoticeBoard, RouterOutlet, SellerStatusPanel],
   templateUrl: './seller-layout.html',
   styleUrl: './seller-layout.css',
 })
@@ -22,6 +23,7 @@ export class SellerLayout {
   private readonly router = inject(Router);
   private readonly settings = inject(MarketplaceSettingsService).settings;
 
+  protected readonly session = computed(() => this.sessionService.sessionOf('seller'));
   protected readonly seller = computed(() =>
     this.sellerAccount.sellerById(this.sessionService.sellerId()),
   );

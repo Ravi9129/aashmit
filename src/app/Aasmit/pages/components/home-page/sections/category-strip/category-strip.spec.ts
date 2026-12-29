@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { CATEGORIES } from '@modules/products/testing/sample-catalog';
+import { CATEGORIES } from '@modules/products/catalog/testing/sample-catalog';
 import { CategoryStrip } from './category-strip';
 
 describe('CategoryStrip', () => {
@@ -11,7 +11,7 @@ describe('CategoryStrip', () => {
     await fixture.whenStable();
     const links: HTMLAnchorElement[] = [...fixture.nativeElement.querySelectorAll('a')];
     expect(links.length).toBe(CATEGORIES.length);
-    expect(links[0].getAttribute('href')).toBe('/clothing/hoodies');
-    expect(links.at(-1)?.getAttribute('href')).toBe('/jewellery/bangles');
+    expect(links[0].getAttribute('href')).toBe('/category/clothing/hoodies');
+    expect(links.at(-1)?.getAttribute('href')).toBe('/category/jewellery/bangles');
   });
 });

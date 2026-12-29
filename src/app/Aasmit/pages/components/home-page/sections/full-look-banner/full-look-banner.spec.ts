@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { FULL_LOOK } from '@pages/data/home.data';
-import { CartService } from '@modules/products/services/cart.service';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { FullLookBanner } from './full-look-banner';
 
 describe('FullLookBanner', () => {

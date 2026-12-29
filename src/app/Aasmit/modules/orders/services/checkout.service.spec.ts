@@ -1,10 +1,11 @@
+import { CustomerCareService } from '@modules/customer-care/services/customer-care.service';
 import { CouponService } from '@master/services/coupon.service';
 import { GiftCardService } from '@modules/gift-cards/services/gift-card.service';
 import { TestBed } from '@angular/core/testing';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
 import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
-import { CartService } from '@modules/products/services/cart.service';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { TEST_USERS } from '@users/core/data/test-users.data';
 import { SessionService } from '@users/core/services/session.service';
 import { sampleOrder } from '../testing/sample-order';
@@ -195,5 +196,14 @@ describe('CheckoutService', () => {
     add('meera-emerald-drops');
     checkout.applyCoupon('MEERA50');
     expect(checkout.couponCheck()?.problem).toContain('already used');
+  });
+
+  it('asks for an online payment when the team stopped cash for this shopper', () => {
+    TestBed.inject(SessionService).signIn(TEST_USERS[0]);
+    TestBed.inject(CustomerCareService).setCashOnDelivery('sample-shopper', false);
+    add('blue-stone-ring');
+    expect(checkout.paymentMethod()).toBe('online');
+    settings.update({ onlinePayment: false });
+    expect(checkout.problem()).toContain('not available for your account');
   });
 });

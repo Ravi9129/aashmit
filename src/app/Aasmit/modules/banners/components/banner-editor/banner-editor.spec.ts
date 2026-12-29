@@ -1,4 +1,4 @@
-import { CATEGORIES } from '@modules/products/testing/sample-catalog';
+import { CATEGORIES } from '@modules/products/catalog/testing/sample-catalog';
 import { clickText, fill, render } from '@shared/testing/render';
 import { BannerDraft } from '../../services/banner.service';
 import { BannerEditor } from './banner-editor';
@@ -17,6 +17,6 @@ describe('BannerEditor', () => {
     }
     fill(element, 'select', 'rings');
     clickText(element, 'Add banner');
-    expect(sent[0]).toMatchObject({ heading: 'New season', path: '/jewellery/rings' });
+    expect(sent[0]).toMatchObject({ heading: 'New season', path: '/category/jewellery/rings' });
   });
 });

@@ -1,8 +1,10 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductArtwork } from '@modules/products/components/product-artwork/product-artwork';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { categoryPath } from '@modules/products/categories/utils/category-path';
+import { ProductArtwork } from '@modules/products/product-cards/components/product-artwork/product-artwork';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
+import { Product } from '@shared/models/product.model';
 import { ShopPanel } from '@pages/models/home-content.model';
 
 /** Cards with four products each, side by side. */
@@ -14,6 +16,10 @@ import { ShopPanel } from '@pages/models/home-content.model';
 })
 export class ShopPanels {
   private readonly catalog = inject(CatalogService);
+
+  /** To the category, so there is more to choose from. */
+  protected readonly path = ({ department, categorySlug }: Product) =>
+    categoryPath({ department, slug: categorySlug });
 
   readonly panels = input.required<readonly ShopPanel[]>();
   protected readonly filledPanels = computed(() =>

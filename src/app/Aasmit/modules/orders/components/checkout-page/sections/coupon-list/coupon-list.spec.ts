@@ -1,4 +1,4 @@
-import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { clickText, render } from '@shared/testing/render';
 import { CouponList } from './coupon-list';
 

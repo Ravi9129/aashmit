@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { CartService } from '@modules/products/services/cart.service';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { Order } from '../models/order.model';
 
 /** Puts the products of an old order in the bag again. */

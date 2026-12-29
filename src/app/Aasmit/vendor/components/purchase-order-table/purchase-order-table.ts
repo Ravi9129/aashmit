@@ -1,12 +1,17 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ReasonDialog } from '@shared/components/reason-dialog/reason-dialog';
 import { StatusBadge } from '@shared/components/status-badge/status-badge';
 import { optionLabel } from '@shared/utils/product-variants';
 import { PURCHASE_ORDER_STATUS_LABELS } from '../../data/purchase-order-status.data';
-import { PurchaseOrder, PurchaseOrderStatus } from '../../models/purchase-order.model';
+import { ReceiveStockForm } from '../receive-stock-form/receive-stock-form';
+import {
+  PurchaseOrder,
+  PurchaseOrderStatus,
+  StockReceipt,
+} from '../../models/purchase-order.model';
 import { PurchaseOrderService } from '../../services/purchase-order.service';
 import { VendorService } from '../../services/vendor.service';
 
@@ -14,7 +19,7 @@ import { VendorService } from '../../services/vendor.service';
 
 @Component({
   selector: 'app-purchase-order-table',
-  imports: [DatePipe, DecimalPipe, EmptyState, ReasonDialog, StatusBadge],
+  imports: [DatePipe, DecimalPipe, EmptyState, ReasonDialog, ReceiveStockForm, StatusBadge],
   templateUrl: './purchase-order-table.html',
   styleUrl: './purchase-order-table.css',
 })
@@ -27,6 +32,10 @@ export class PurchaseOrderTable {
   readonly allowedSteps = input.required<readonly PurchaseOrderStatus[]>();
 
   protected readonly decliningId = signal<string | null>(null);
+  protected readonly receivingId = signal<string | null>(null);
+  protected readonly receivingOrder = computed(() =>
+    this.orders().find(({ id }) => id === this.receivingId()),
+  );
   protected readonly buttons: { status: PurchaseOrderStatus; label: string }[] = [
     { status: 'accepted', label: 'Accept' },
     { status: 'dispatched', label: 'Mark as sent' },
@@ -51,7 +60,17 @@ export class PurchaseOrderTable {
   }
 
   protected move(id: string, status: PurchaseOrderStatus): void {
+    // The pieces are counted first.
+    if (status === 'received') {
+      this.receivingId.set(id);
+      return;
+    }
     this.purchaseOrder.setStatus(id, status);
+  }
+
+  protected receive(receipt: StockReceipt): void {
+    this.purchaseOrder.receive(this.receivingId()!, receipt);
+    this.receivingId.set(null);
   }
 
   protected decline(reason: string): void {

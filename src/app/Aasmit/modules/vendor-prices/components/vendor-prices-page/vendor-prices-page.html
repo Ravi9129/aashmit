@@ -1,0 +1,41 @@
+<app-console-page
+  heading="Price list"
+  description="Aasmit sees your prices when it orders stock. Other vendors do not see them."
+>
+  @if (rows().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Price for one</th>
+            <th scope="col">Smallest order</th>
+            <th scope="col">Ready in</th>
+            <th scope="col">Changed on</th>
+            <th scope="col"><span class="visually-hidden">Remove</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.price.id) {
+            <tr>
+              <td>{{ row.name }}</td>
+              <td>₹{{ row.price.unitCost | number }}</td>
+              <td>{{ row.price.minimumPieces }}</td>
+              <td>{{ row.price.readyInDays }} days</td>
+              <td>{{ row.price.changedOn | date: 'd MMM y' }}</td>
+              <td>
+                <button type="button" class="text-button" (click)="remove(row.price.id)">
+                  Remove
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No prices yet" text="Add a price to get orders faster." />
+  }
+  <h2>Add or change a price</h2>
+  <app-vendor-price-form [products]="products()" (saved)="save($event)" />
+</app-console-page>

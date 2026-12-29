@@ -45,10 +45,45 @@ export const MASTER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'categories',
+        loadComponent: () =>
+          import('@modules/products/categories/components/categories-page/categories-page').then(
+            (m) => m.CategoriesPage,
+          ),
+      },
+      {
         path: 'gift-cards',
         loadComponent: () =>
           import('@modules/gift-cards/components/master-gift-cards-page/master-gift-cards-page').then(
             (m) => m.MasterGiftCardsPage,
+          ),
+      },
+      {
+        path: 'customers/:customerId',
+        loadComponent: () =>
+          import('@modules/customer-care/components/customer-page/customer-page').then(
+            (m) => m.CustomerPage,
+          ),
+      },
+      {
+        path: 'performance',
+        loadComponent: () =>
+          import('@modules/performance/components/team-performance-page/team-performance-page').then(
+            (m) => m.TeamPerformancePage,
+          ),
+      },
+      {
+        path: 'notices',
+        loadComponent: () =>
+          import('@modules/team-notices/components/team-notices-page/team-notices-page').then(
+            (m) => m.TeamNoticesPage,
+          ),
+      },
+      {
+        path: 'earnings',
+        loadComponent: () =>
+          import('@modules/earnings/components/earnings-page/earnings-page').then(
+            (m) => m.EarningsPage,
           ),
       },
       {

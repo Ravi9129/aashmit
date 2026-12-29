@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { BrandLogo } from '../brand-logo/brand-logo';
 import { RouterLink } from '@angular/router';
-import { SITE_GROUPS } from '../../data/navigation.data';
+import { NavGroup } from '../../models/navigation.model';
 import { SITE_CONFIG } from '../../data/site.config';
 
 @Component({
@@ -11,7 +11,7 @@ import { SITE_CONFIG } from '../../data/site.config';
   styleUrl: './footer.css',
 })
 export class Footer {
-  protected readonly groups = SITE_GROUPS;
+  readonly groups = input.required<readonly NavGroup[]>();
   protected readonly site = SITE_CONFIG;
   protected readonly year = new Date().getFullYear();
 }

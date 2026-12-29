@@ -1,18 +1,18 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { CompareBar } from '@modules/compare/components/compare-bar/compare-bar';
+import { CompareBar } from '@modules/products/compare/components/compare-bar/compare-bar';
 import { DeliveryLocation } from '@modules/delivery/components/delivery-location/delivery-location';
 import { HelpAssistant } from '@modules/help-assistant/components/help-assistant/help-assistant';
 import { NewsletterForm } from '@modules/newsletter/components/newsletter-form/newsletter-form';
 import { NotificationService } from '@modules/notifications/services/notification.service';
-import { CartDrawer } from '@modules/products/components/cart-drawer/cart-drawer';
-import { ProductPicture } from '@modules/products/components/product-picture/product-picture';
-import { CartService } from '@modules/products/services/cart.service';
-import { CatalogService } from '@modules/products/services/catalog.service';
-import { WishlistService } from '@modules/products/services/wishlist.service';
-import { QuickViewDialog } from '@modules/quick-view/components/quick-view-dialog/quick-view-dialog';
-import { QuickViewService } from '@modules/quick-view/services/quick-view.service';
+import { CartDrawer } from '@modules/products/bag/components/cart-drawer/cart-drawer';
+import { ProductPicture } from '@modules/products/product-cards/components/product-picture/product-picture';
+import { CartService } from '@modules/products/bag/services/cart.service';
+import { CategoryMenuService } from '@modules/products/categories/services/category-menu.service';
+import { WishlistService } from '@modules/products/wishlist/services/wishlist.service';
+import { QuickViewDialog } from '@modules/products/quick-view/components/quick-view-dialog/quick-view-dialog';
+import { QuickViewService } from '@modules/products/quick-view/services/quick-view.service';
 import { SearchForm } from '@modules/search/components/search-form/search-form';
 import { AnnouncementBar } from '@shared/components/announcement-bar/announcement-bar';
 import { Footer } from '@shared/components/footer/footer';
@@ -50,17 +50,7 @@ export class StoreLayout {
   protected readonly cart = inject(CartService);
   protected readonly quickView = inject(QuickViewService);
   protected readonly wishlist = inject(WishlistService);
-  private readonly categories = inject(CatalogService).categories;
-  /** Pictures for the navbar menus, by the address of the category. */
-  protected readonly categoryArtworks = computed(
-    () =>
-      new Map(
-        this.categories().map(({ artwork, department, slug }) => [
-          `/${department}/${slug}`,
-          artwork,
-        ]),
-      ),
-  );
+  protected readonly categoryMenu = inject(CategoryMenuService);
   private readonly notification = inject(NotificationService);
   private readonly customerId = inject(SessionService).customerId;
   protected readonly unreadCount = computed(() => this.notification.unreadCount(this.customerId()));

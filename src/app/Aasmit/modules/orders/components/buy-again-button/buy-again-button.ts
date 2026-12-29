@@ -1,5 +1,5 @@
 import { Component, inject, input, signal } from '@angular/core';
-import { CartService } from '@modules/products/services/cart.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
 import { Order } from '../../models/order.model';
 import { ReorderService } from '../../services/reorder.service';
 

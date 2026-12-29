@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductListing } from '@modules/products/components/product-listing/product-listing';
+import { ProductListing } from '@modules/products/product-list/components/product-listing/product-listing';
 import { StarRating } from '@modules/reviews/components/star-rating/star-rating';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { StoreService } from '../../services/store.service';

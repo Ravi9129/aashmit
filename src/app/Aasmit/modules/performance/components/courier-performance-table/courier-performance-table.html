@@ -1,0 +1,30 @@
+@if (couriers().length) {
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Courier</th>
+          <th scope="col">Parcels</th>
+          <th scope="col">Delivered</th>
+          <th scope="col">On the way</th>
+          <th scope="col">Failed tries</th>
+          <th scope="col">Delivered in time</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of couriers(); track item.name) {
+          <tr>
+            <td>{{ item.name }}</td>
+            <td>{{ item.parcels }}</td>
+            <td>{{ item.delivered }}</td>
+            <td>{{ item.onTheWay }}</td>
+            <td>{{ item.failedTries }}</td>
+            <td>{{ item.onTime === null ? 'Nothing yet' : item.onTime + '%' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <app-empty-state heading="No parcels shipped yet" />
+}

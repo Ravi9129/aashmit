@@ -1,6 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
 import { createId } from '@shared/utils/create-id';
 import { addDays } from '@shared/utils/dates';
@@ -34,6 +34,19 @@ export class ReturnRequestService {
 
   requestByOrder(orderId: string): ReturnRequest | undefined {
     return this.requests().find((request) => request.orderId === orderId);
+  }
+
+  /** Pieces of an order line whose money went back to the shopper. */
+  refundedPieces(
+    orderId: string,
+    { productId, variantId }: { productId: string; variantId: string },
+  ): number {
+    const request = this.requestByOrder(orderId);
+    if (request?.status !== 'completed' || request.resolution !== 'refund') return 0;
+    const line = request.lines.find(
+      (item) => item.productId === productId && item.variantId === variantId,
+    );
+    return line?.quantity ?? 0;
   }
 
   /** Last day for a return, or undefined when the order was not delivered. */

@@ -37,6 +37,7 @@ describe('OrderDetailPage', () => {
     clickText(element, 'Return or exchange');
     await fixture.whenStable();
     fill(element, 'app-return-form fieldset select', '1');
+    fill(element, 'app-return-form .field-grid select', 'Damaged or faulty');
     clickText(element, 'Send request');
     await fixture.whenStable();
     expect(TestBed.inject(ReturnRequestService).requests()[0].refundAmount).toBe(650);

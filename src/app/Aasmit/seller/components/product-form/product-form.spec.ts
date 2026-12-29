@@ -1,5 +1,5 @@
 import { BRANDS } from '@modules/brands/data/brands.data';
-import { CATEGORIES, SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { CATEGORIES, SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { clickText, render } from '@shared/testing/render';
 import { ProductDraft } from '../../models/product-draft.model';
 import { ProductDraftService } from '../../services/product-draft.service';

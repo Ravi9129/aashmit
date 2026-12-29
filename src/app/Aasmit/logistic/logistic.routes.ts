@@ -67,6 +67,20 @@ export const LOGISTIC_ROUTES: Routes = [
           ),
       },
       {
+        path: 'run-sheet',
+        loadComponent: () =>
+          import('@modules/run-sheets/components/run-sheet-page/run-sheet-page').then(
+            (m) => m.RunSheetPage,
+          ),
+      },
+      {
+        path: 'performance',
+        loadComponent: () =>
+          import('@modules/performance/components/courier-performance-page/courier-performance-page').then(
+            (m) => m.CourierPerformancePage,
+          ),
+      },
+      {
         path: 'cash',
         loadComponent: () =>
           import('./components/cash-on-delivery-page/cash-on-delivery-page').then(

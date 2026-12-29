@@ -1,0 +1,37 @@
+@if (categories().length) {
+  <nav aria-label="Categories">
+    <ul class="categories">
+      @for (category of categories(); track category.slug) {
+        <li>
+          <a [routerLink]="path(category)" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <app-product-picture [artwork]="category.artwork" [imageUrl]="category.imageUrl" />
+            {{ category.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+}
+
+<div class="toolbar">
+  <nav aria-label="Departments">
+    <ul class="departments">
+      @for (item of departments(); track item.path) {
+        <li>
+          <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
+        </li>
+      }
+    </ul>
+  </nav>
+  <p role="status">{{ count() }} {{ count() === 1 ? 'product' : 'products' }}</p>
+  <div class="sort">
+    <label for="product-sort">Sort by</label>
+    <select id="product-sort" #select (change)="changeSort(select.value)">
+      @for (option of sorts; track option.value) {
+        <option [value]="option.value" [selected]="option.value === sort()">
+          {{ option.label }}
+        </option>
+      }
+    </select>
+  </div>
+</div>

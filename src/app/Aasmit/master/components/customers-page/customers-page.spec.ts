@@ -9,7 +9,7 @@ describe('CustomersPage', () => {
     localStorage.clear();
     TestBed.inject(OrderService).place(sampleOrder());
     const { fixture, element } = await render(CustomersPage);
-    expect(element.querySelector('td')?.textContent).toBe('Test Shopper');
+    expect(element.querySelector('td')?.textContent?.trim()).toBe('Test Shopper');
     fill(element, 'input', 'delhi');
     await fixture.whenStable();
     expect(element.textContent).toContain('No customers here');

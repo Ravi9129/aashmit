@@ -2,9 +2,9 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { FullLook } from '@pages/models/home-content.model';
-import { ProductArtwork } from '@modules/products/components/product-artwork/product-artwork';
+import { ProductArtwork } from '@modules/products/product-cards/components/product-artwork/product-artwork';
 import { Product, ProductVariant } from '@shared/models/product.model';
-import { CartService } from '@modules/products/services/cart.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
 
 @Component({
   selector: 'app-full-look-banner',

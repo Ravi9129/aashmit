@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { StarRating } from '@modules/reviews/components/star-rating/star-rating';
 import { ProductQuestionService } from '@modules/reviews/services/product-question.service';
 import { ReviewService } from '@modules/reviews/services/review.service';

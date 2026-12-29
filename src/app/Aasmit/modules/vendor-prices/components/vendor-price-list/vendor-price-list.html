@@ -1,0 +1,16 @@
+@if (rows().length) {
+  <p><strong>Prices from vendors</strong></p>
+  <ul>
+    @for (row of rows(); track row.price.id) {
+      <li>
+        <span>
+          {{ row.vendorName }}: <strong>₹{{ row.price.unitCost | number }}</strong
+          >, from {{ row.price.minimumPieces }} pieces, ready in {{ row.price.readyInDays }} days
+        </span>
+        <button type="button" class="text-button" (click)="chosen.emit(row.price)">
+          Use this price
+        </button>
+      </li>
+    }
+  </ul>
+}

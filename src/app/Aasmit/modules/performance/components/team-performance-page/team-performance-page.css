@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-block: 26px 8px;
+}
+
+h2:first-child {
+  margin-top: 0;
+}

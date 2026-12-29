@@ -2,10 +2,8 @@
   <ul>
     @for (category of categories(); track category.slug) {
       <li>
-        <a [routerLink]="['/', category.department, category.slug]">
-          <span class="product-stage" [style.--stage-tint]="category.artwork.backdrop">
-            <app-product-artwork [artwork]="category.artwork" />
-          </span>
+        <a [routerLink]="path(category)">
+          <app-product-picture [artwork]="category.artwork" [imageUrl]="category.imageUrl" />
           {{ category.label }}
         </a>
       </li>

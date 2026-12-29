@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { OrderService } from '@modules/orders/services/order.service';
 import { sampleOrder } from '@modules/orders/testing/sample-order';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
-import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
+import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { PurchaseOrderService } from '@vendor/services/purchase-order.service';
 import { StockPlanningService } from './stock-planning.service';
 

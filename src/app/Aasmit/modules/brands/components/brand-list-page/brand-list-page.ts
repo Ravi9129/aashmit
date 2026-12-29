@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ProductPicture } from '@modules/products/components/product-picture/product-picture';
-import { CatalogService } from '@modules/products/services/catalog.service';
+import { ProductPicture } from '@modules/products/product-cards/components/product-picture/product-picture';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { BrandService } from '../../services/brand.service';
 

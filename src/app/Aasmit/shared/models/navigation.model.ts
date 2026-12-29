@@ -13,7 +13,6 @@ export interface NavGroup {
 export interface NavMenu {
   label: string;
   path: string;
-  description: string;
   allLabel: string;
   links: NavLink[];
 }

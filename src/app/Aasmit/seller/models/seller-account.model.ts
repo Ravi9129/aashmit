@@ -1,5 +1,3 @@
-import { Department } from '@shared/models/product.model';
-
 export type SellerStatus = 'in-review' | 'approved' | 'rejected' | 'suspended';
 
 /** What a seller fills in. PAN and bank details are added with the secure backend. */
@@ -10,7 +8,7 @@ export interface SellerDetails {
   email: string;
   gstin: string;
   pickupAddress: string;
-  departments: Department[];
+  departments: string[];
 }
 
 export interface SellerAccount extends SellerDetails {

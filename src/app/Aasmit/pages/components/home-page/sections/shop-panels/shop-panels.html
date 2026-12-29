@@ -5,7 +5,7 @@
       <ul class="tiles">
         @for (product of panel.products; track product.id) {
           <li>
-            <a [routerLink]="['/', product.department, product.categorySlug]">
+            <a [routerLink]="path(product)">
               <span class="product-stage" [style.--stage-tint]="product.artwork.backdrop">
                 <app-product-artwork [artwork]="product.artwork" />
               </span>

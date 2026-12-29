@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { BRANDS } from '@modules/brands/data/brands.data';
-import { CATEGORIES } from '@modules/products/testing/sample-catalog';
+import { CATEGORIES } from '@modules/products/catalog/testing/sample-catalog';
 import { BULK_TEMPLATE } from '../data/bulk-template.data';
 import { BulkProductRow } from '../models/bulk-product.model';
 import { BulkProductService } from './bulk-product.service';

@@ -1,0 +1,45 @@
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Category</th>
+        <th scope="col">Products</th>
+        <th scope="col">Shown</th>
+        <th scope="col"><span class="visually-hidden">Change</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (category of categories(); track category.slug) {
+        <tr>
+          <td>
+            <span class="name">
+              <app-product-picture [artwork]="category.artwork" [imageUrl]="category.imageUrl" />
+              {{ category.label }}
+            </span>
+          </td>
+          <td>{{ category.productCount }}</td>
+          <td>
+            <input
+              #shown
+              type="checkbox"
+              role="switch"
+              [attr.aria-label]="'Show ' + category.label"
+              [checked]="category.isActive"
+              (change)="activeChanged.emit({ slug: category.slug, isActive: shown.checked })"
+            />
+          </td>
+          <td>
+            <button
+              type="button"
+              class="text-button"
+              [attr.aria-label]="'Edit ' + category.label"
+              (click)="edited.emit(category.slug)"
+            >
+              Edit
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

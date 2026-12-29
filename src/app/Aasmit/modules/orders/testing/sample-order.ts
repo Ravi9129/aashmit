@@ -1,4 +1,4 @@
-import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { Order } from '../models/order.model';
 
 const ring = SAMPLE_PRODUCTS.find(({ id }) => id === 'blue-stone-ring')!;

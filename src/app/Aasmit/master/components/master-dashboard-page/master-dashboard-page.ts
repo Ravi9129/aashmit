@@ -5,7 +5,7 @@ import { BrandService } from '@modules/brands/services/brand.service';
 import { OrderTable } from '@modules/orders/components/order-table/order-table';
 import { OrderService } from '@modules/orders/services/order.service';
 import { ReturnRequestService } from '@modules/orders/services/return-request.service';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { CashDepositService } from '@logistic/services/cash-deposit.service';
 import { PayoutService } from '@seller/services/payout.service';
 import { RefundService } from '@users/services/refund.service';

@@ -1,7 +1,7 @@
 <app-drawer heading="Menu" side="left" [open]="open()" (closed)="closed.emit()">
   <div class="content">
     <nav aria-label="Menu">
-      @for (group of groups; track group.heading) {
+      @for (group of groups(); track group.heading) {
         <h3>{{ group.heading }}</h3>
         <ul>
           @for (link of group.links; track link.label) {

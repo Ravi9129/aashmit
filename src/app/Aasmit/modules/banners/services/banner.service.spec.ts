@@ -5,7 +5,7 @@ describe('BannerService', () => {
   it('adds a banner with readable text and hides others', () => {
     localStorage.clear();
     const service = TestBed.inject(BannerService);
-    const draft = { heading: 'H', text: 'T', actionLabel: 'A', path: '/clothing', artworks: [] };
+    const draft = { heading: 'H', text: 'T', actionLabel: 'A', path: '/products', artworks: [] };
     service.add({ ...draft, background: '#101010' });
     service.add({ ...draft, background: '#f8f8f8' });
     const [dark, light] = service.banners().slice(-2);

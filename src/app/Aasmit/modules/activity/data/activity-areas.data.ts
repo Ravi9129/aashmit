@@ -1,6 +1,8 @@
 /** Saved data that is followed, with the name shown in the log. */
 export const ACTIVITY_AREAS: Record<string, string> = {
   products: 'Products',
+  departments: 'Departments',
+  categories: 'Categories',
   brands: 'Brands',
   'brand-requests': 'Brand requests',
   sellers: 'Sellers',
@@ -21,6 +23,8 @@ export const ACTIVITY_AREAS: Record<string, string> = {
   'delivery-areas': 'Delivery areas',
   reviews: 'Reviews',
   questions: 'Questions',
+  'customer-care': 'Customers',
+  'team-notices': 'Team notices',
   vendors: 'Vendors',
   'purchase-orders': 'Vendor orders',
   'vendor-bills': 'Vendor bills',

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { clickText, fill, render } from '@shared/testing/render';
 import { stubDialog } from '@shared/testing/stub-dialog';
 import { MasterProductsPage } from './master-products-page';

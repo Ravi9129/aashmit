@@ -1,10 +1,19 @@
-<label>
-  Status
-  <select #select (change)="status.set(select.value)">
-    <option value="">All ({{ orders().length }})</option>
-    @for (option of statuses; track option.value) {
-      <option [value]="option.value">{{ option.label }}</option>
-    }
-  </select>
-</label>
+<div class="actions">
+  <input
+    #field
+    type="search"
+    placeholder="Order, name, phone, PIN code or product"
+    aria-label="Search orders"
+    (input)="search.set(field.value)"
+  />
+  <label>
+    Status
+    <select #select (change)="status.set(select.value)">
+      <option value="">All ({{ orders().length }})</option>
+      @for (option of statuses; track option.value) {
+        <option [value]="option.value">{{ option.label }}</option>
+      }
+    </select>
+  </label>
+</div>
 <app-order-table [orders]="visibleOrders()" [basePath]="basePath()" [showSeller]="showSeller()" />

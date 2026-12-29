@@ -1,0 +1,54 @@
+@if (product(); as item) {
+  <div class="container layout">
+    <app-breadcrumb [parents]="parents()" [current]="item.name" />
+    <div class="main">
+      <app-product-gallery class="panel gallery" [product]="item" [color]="color()" />
+      <div class="panel stack info">
+        <app-product-heading [product]="item" />
+        <div class="actions tools">
+          <app-product-share [product]="item" />
+          <app-price-alert-button [product]="item" />
+        </div>
+        <div #purchase>
+          <app-product-purchase
+            [product]="item"
+            [color]="color()"
+            (colorChanged)="color.set($event)"
+          />
+        </div>
+        <app-delivery-check />
+        <app-product-offers [product]="item" />
+        <app-quantity-offer-list />
+        <app-product-promises [product]="item" />
+      </div>
+      <app-product-description id="details" class="panel details" [product]="item" />
+    </div>
+    <app-buy-bar [product]="item" [watched]="purchase" />
+    <app-bought-together class="panel" [product]="item" />
+    <app-product-reviews class="panel" [productId]="item.id" />
+    <app-product-questions id="questions" class="panel" [productId]="item.id" />
+    <app-product-carousel
+      heading="You may also like"
+      headingId="related-products"
+      [products]="related()"
+    />
+    @if (viewed().length) {
+      <app-product-carousel
+        heading="Recently viewed"
+        headingId="recently-viewed"
+        [products]="viewed()"
+      />
+    }
+  </div>
+} @else {
+  <app-page-header heading="Product not found" />
+  <div class="container missing">
+    <app-empty-state
+      class="panel"
+      heading="This product is not available"
+      text="It may have been removed, or the link may be wrong."
+    >
+      <a class="button" routerLink="/products">See all products</a>
+    </app-empty-state>
+  </div>
+}

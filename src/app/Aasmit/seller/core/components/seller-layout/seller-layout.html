@@ -10,6 +10,7 @@
         {{ text }} You can still prepare your products. The Aasmit team opens the store to sellers.
       </p>
     }
+    <app-notice-board class="no-print" [session]="session()" />
     <router-outlet />
   } @else if (seller(); as item) {
     <app-seller-status-panel [seller]="item" />

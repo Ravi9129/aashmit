@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { ListedProductRow } from '@modules/products/components/listed-product-row/listed-product-row';
-import { LISTING_STATUS_LABELS } from '@modules/products/data/listing-status.data';
-import { ListingStatus } from '@modules/products/models/listed-product.model';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductRow } from '@modules/products/catalog/components/listed-product-row/listed-product-row';
+import { LISTING_STATUS_LABELS } from '@modules/products/catalog/data/listing-status.data';
+import { ListingStatus } from '@modules/products/catalog/models/listed-product.model';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { SellerAccountService } from '@seller/services/seller-account.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';

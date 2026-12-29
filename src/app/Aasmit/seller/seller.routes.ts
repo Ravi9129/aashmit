@@ -135,6 +135,20 @@ export const SELLER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'packing',
+        loadComponent: () =>
+          import('@modules/packing/components/packing-page/packing-page').then(
+            (m) => m.PackingPage,
+          ),
+      },
+      {
+        path: 'performance',
+        loadComponent: () =>
+          import('@modules/performance/components/seller-performance-page/seller-performance-page').then(
+            (m) => m.SellerPerformancePage,
+          ),
+      },
+      {
         path: 'payments',
         loadComponent: () =>
           import('./components/seller-payments-page/seller-payments-page').then(

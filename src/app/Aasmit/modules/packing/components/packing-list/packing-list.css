@@ -1,0 +1,16 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 14px;
+}
+
+.table-scroll {
+  width: 100%;
+}
+
+input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-brand);
+}

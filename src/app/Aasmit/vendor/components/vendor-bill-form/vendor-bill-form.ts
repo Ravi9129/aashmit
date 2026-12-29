@@ -3,6 +3,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
 import { PurchaseOrder } from '../../models/purchase-order.model';
+import { receivedPieces } from '../../utils/received-pieces';
 import { VendorBillDetails } from '../../models/vendor-bill.model';
 
 @Component({
@@ -25,9 +26,9 @@ export class VendorBillForm {
   });
   protected readonly options = computed(() => [
     { value: '', label: 'Choose a purchase order' },
-    ...this.orders().map(({ id, quantity, unitCost }) => ({
-      value: id,
-      label: `${id}, ${rupees(quantity * unitCost)}`,
+    ...this.orders().map((order) => ({
+      value: order.id,
+      label: `${order.id}, ${rupees(receivedPieces(order) * order.unitCost)}`,
     })),
   ]);
 

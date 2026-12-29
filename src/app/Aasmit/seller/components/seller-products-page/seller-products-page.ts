@@ -1,8 +1,8 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ListedProductRow } from '@modules/products/components/listed-product-row/listed-product-row';
-import { ListedProduct } from '@modules/products/models/listed-product.model';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductRow } from '@modules/products/catalog/components/listed-product-row/listed-product-row';
+import { ListedProduct } from '@modules/products/catalog/models/listed-product.model';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { SessionService } from '@users/core/services/session.service';

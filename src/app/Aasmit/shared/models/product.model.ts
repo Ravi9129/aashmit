@@ -1,5 +1,3 @@
-export type Department = 'clothing' | 'jewellery';
-
 export type ArtworkKind =
   | 'hoodie'
   | 'sweatshirt'
@@ -12,7 +10,8 @@ export type ArtworkKind =
   | 'necklace'
   | 'earrings'
   | 'ring'
-  | 'bangles';
+  | 'bangles'
+  | 'parcel';
 
 /** Illustration shown until a product has a real photo in `imageUrl`. */
 export interface ProductArtwork {
@@ -22,11 +21,25 @@ export interface ProductArtwork {
   backdrop: string;
 }
 
-export interface Category {
+/** A large part of the store, such as clothing. Departments and categories are data, never code. */
+export interface Department {
+  /** Used in addresses. Never changes. */
   slug: string;
   label: string;
-  department: Department;
+  description: string;
+}
+
+export interface Category {
+  /** Unique in the whole store. Used in addresses and never changes. */
+  slug: string;
+  label: string;
+  /** Slug of the department. */
+  department: string;
   artwork: ProductArtwork;
+  /** Real photo instead of the drawing. */
+  imageUrl?: string;
+  /** Key of the size table in size-guide.data.ts. Empty when sizes need no help. */
+  sizeGuide?: string;
 }
 
 export interface ProductColor {
@@ -55,7 +68,8 @@ export interface ProductDetail {
 export interface Product {
   id: string;
   name: string;
-  department: Department;
+  /** Slug of the department. */
+  department: string;
   categorySlug: string;
   brandId: string;
   /** Who packs and sends it. */

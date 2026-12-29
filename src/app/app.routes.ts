@@ -3,10 +3,8 @@ import { LOGISTIC_ROUTES } from '@logistic/logistic.routes';
 import { MASTER_ROUTES } from '@master/master.routes';
 import { ARTICLE_ROUTES } from '@modules/articles/articles.routes';
 import { BRAND_ROUTES } from '@modules/brands/brands.routes';
-import { CLOTHING_ROUTES } from '@modules/clothing/clothing.routes';
-import { COMPARE_ROUTES } from '@modules/compare/compare.routes';
+import { COMPARE_ROUTES } from '@modules/products/compare/compare.routes';
 import { GIFT_CARD_ROUTES } from '@modules/gift-cards/gift-cards.routes';
-import { JEWELLERY_ROUTES } from '@modules/jewellery/jewellery.routes';
 import { NOTIFICATION_ROUTES } from '@modules/notifications/notifications.routes';
 import { OFFER_ROUTES } from '@modules/offers/offers.routes';
 import { ORDER_TRACKING_ROUTES } from '@modules/order-tracking/order-tracking.routes';
@@ -39,8 +37,6 @@ export const routes: Routes = [
     children: [
       ...PRODUCT_ROUTES,
       ...BRAND_ROUTES,
-      ...CLOTHING_ROUTES,
-      ...JEWELLERY_ROUTES,
       ...COMPARE_ROUTES,
       ...STORE_ROUTES,
       ...ORDER_TRACKING_ROUTES,

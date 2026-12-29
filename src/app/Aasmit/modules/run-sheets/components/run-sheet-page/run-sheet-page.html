@@ -1,0 +1,39 @@
+<app-console-page
+  heading="Delivery list"
+  description="All parcels of one courier, sorted by PIN code."
+>
+  @if (sheet(); as item) {
+    <div class="actions no-print">
+      @for (option of runSheet.sheets(); track option.courierName) {
+        <button
+          type="button"
+          class="button button--small"
+          [class.button--outline]="option !== item"
+          [attr.aria-pressed]="option === item"
+          (click)="choose(option.courierName)"
+        >
+          {{ option.courierName }} ({{ option.stops.length }})
+        </button>
+      }
+    </div>
+    <h2>{{ item.courierName }}</h2>
+    <p>
+      {{ item.stops.length }} {{ item.stops.length === 1 ? 'parcel' : 'parcels' }}, collect
+      <strong>₹{{ item.toCollect | number }}</strong>
+    </p>
+    <app-run-sheet-table [sheet]="item" />
+    <div class="actions no-print">
+      @if (waiting(); as count) {
+        <button type="button" class="button" (click)="runSheet.start(item)">
+          Start delivery ({{ count }})
+        </button>
+      }
+      <button type="button" class="button button--outline" (click)="print()">Print list</button>
+    </div>
+  } @else {
+    <app-empty-state
+      heading="No parcels with a courier"
+      text="Hand a packed order to a courier in Shipments."
+    />
+  }
+</app-console-page>

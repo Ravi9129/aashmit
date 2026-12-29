@@ -10,7 +10,7 @@
         <a class="contact" [href]="'mailto:' + site.supportEmail">{{ site.supportEmail }}</a>
       </p>
     </section>
-    @for (group of groups; track group.heading) {
+    @for (group of groups(); track group.heading) {
       <nav [attr.aria-label]="group.heading" [class.long]="group.links.length > 6">
         <h2>{{ group.heading }}</h2>
         <ul>

@@ -1,0 +1,27 @@
+<div class="table-scroll">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th scope="col">Pieces</th>
+        <th scope="col">Product</th>
+        <th scope="col">Colour and size</th>
+        <th scope="col">Orders</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of items(); track item.key) {
+        <tr>
+          <td>
+            <strong>{{ item.quantity }}</strong>
+          </td>
+          <td>{{ item.name }}</td>
+          <td>{{ item.option }}</td>
+          <td>{{ item.orderIds.join(', ') }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<button type="button" class="button button--outline no-print" (click)="print()">
+  Print pick list
+</button>

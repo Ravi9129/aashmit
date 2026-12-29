@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { sampleOrder } from '@modules/orders/testing/sample-order';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
-import { SAMPLE_PRODUCTS } from '@modules/products/testing/sample-catalog';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
+import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { fill, render } from '@shared/testing/render';
 import { ExchangeOptions } from './exchange-options';
 

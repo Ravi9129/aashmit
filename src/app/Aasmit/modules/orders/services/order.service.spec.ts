@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { deliver, sampleOrder } from '../testing/sample-order';
 import { OrderService } from './order.service';
 

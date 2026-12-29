@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { OrderService } from '@modules/orders/services/order.service';
 import { sampleOrder } from '@modules/orders/testing/sample-order';
-import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
 import { TEST_USERS } from '@users/core/data/test-users.data';
 import { SessionService } from '@users/core/services/session.service';
 import { SellerDashboardPage } from './seller-dashboard-page';

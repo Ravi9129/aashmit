@@ -6,14 +6,26 @@
 </header>
 <div class="body">
   <nav [attr.aria-label]="area()">
+    @if (isLong()) {
+      <input
+        #field
+        type="search"
+        placeholder="Find a page"
+        aria-label="Find a page"
+        (input)="search.set(field.value)"
+      />
+    }
     <ul>
-      @for (link of links(); track link.path) {
+      @for (link of visibleLinks(); track link.path) {
         <li>
+          @if (link.heading) {
+            <span class="group">{{ link.heading }}</span>
+          }
           <a
             [routerLink]="link.path"
             routerLinkActive="active"
             ariaCurrentWhenActive="page"
-            [routerLinkActiveOptions]="{ exact: $first }"
+            [routerLinkActiveOptions]="{ exact: link.path === links()[0].path }"
           >
             <app-icon [name]="link.icon" />{{ link.label }}
           </a>

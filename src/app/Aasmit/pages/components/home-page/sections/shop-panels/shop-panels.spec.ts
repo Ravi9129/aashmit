@@ -13,6 +13,9 @@ describe('ShopPanels', () => {
     expect(panels.map((panel) => panel.querySelectorAll('.tiles a').length)).toEqual(
       SHOP_PANELS.map(() => 4),
     );
+    expect(panels[0].querySelector('.tiles a')?.getAttribute('href')).toBe(
+      '/category/clothing/hoodies',
+    );
     expect(panels[0].querySelector('.more')?.getAttribute('href')).toBe(SHOP_PANELS[0].path);
   });
 });

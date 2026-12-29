@@ -9,8 +9,8 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { CatalogService } from '@modules/products/services/catalog.service';
-import { ProductFilterService } from '@modules/products/services/product-filter.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
+import { ProductFilterService } from '@modules/products/product-list/services/product-filter.service';
 import { SearchLogService } from '@modules/search-insights/services/search-log.service';
 import { Icon } from '@shared/components/icon/icon';
 import { SearchSuggestion } from '../../models/search-suggestion.model';
