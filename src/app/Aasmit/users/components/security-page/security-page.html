@@ -1,0 +1,40 @@
+<app-page-header heading="Password and privacy" [parents]="parents" />
+<div class="container layout">
+  <section class="panel" aria-labelledby="password-heading">
+    <h2 id="password-heading">Change your password</h2>
+    @if (account(); as user) {
+      <app-change-password-form [email]="user.email" />
+    }
+  </section>
+  <div class="stack">
+    <section class="panel" aria-labelledby="data-heading">
+      <h2 id="data-heading">Your data</h2>
+      <p>A file with your details, addresses, orders and messages to support.</p>
+      <button type="button" class="button button--outline" (click)="download()">
+        Download your data
+      </button>
+    </section>
+    <section class="panel" aria-labelledby="close-heading">
+      <h2 id="close-heading">Close your account</h2>
+      <p>
+        Your sign-in, details and addresses are removed. Money left in your wallet and your reward
+        points are lost. Past orders stay in our books.
+      </p>
+      @if (problem()) {
+        <p class="problem" role="alert">{{ problem() }}</p>
+      }
+      @if (isClosing()) {
+        <div class="actions">
+          <button type="button" class="button" (click)="close()">Yes, close it for good</button>
+          <button type="button" class="text-button" (click)="isClosing.set(false)">
+            Keep my account
+          </button>
+        </div>
+      } @else {
+        <button type="button" class="button button--outline" (click)="isClosing.set(true)">
+          Close account
+        </button>
+      }
+    </section>
+  </div>
+</div>

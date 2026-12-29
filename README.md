@@ -33,6 +33,7 @@ All store code is in `src/app/Aasmit`. Each component has its own folder with `.
 | `/stores/aasmit`                 | One store, with a follow button  | `modules/stores/components/store-page`               |
 | `/style-guide`                   | Articles with products           | `modules/articles/components/article-list-page`      |
 | `/track-order`                   | Tracking without signing in      | `modules/order-tracking/components/track-order-page` |
+| `/shared-list?ids=...`           | Saved products someone shared    | `modules/shared-lists/components/shared-list-page`   |
 | `/contact`                       | Contact                          | `pages/components/contact-page`                      |
 | `/sitemap`                       | Links to all pages               | `pages/components/sitemap-page`                      |
 | Anything else                    | Page not found                   | `pages/components/not-found-page`                    |
@@ -47,6 +48,10 @@ All store code is in `src/app/Aasmit`. Each component has its own folder with `.
 | `/orders`, `/orders/...`                   | Orders, tracking, cancel, return          | `users/components/orders-page`, `users/components/order-detail-page` |
 | `/orders/.../receipt`                      | Receipt to print or save as PDF           | `modules/orders/components/order-receipt-page`                       |
 | `/rewards`                                 | Reward points                             | `modules/rewards/components/rewards-page`                            |
+| `/wallet`                                  | Money for the next order                  | `modules/wallet/components/wallet-page`                              |
+| `/gift-cards`                              | Buy a gift card                           | `modules/gift-cards/components/gift-cards-page`                      |
+| `/invite`                                  | Invite friends                            | `modules/referrals/components/invite-page`                           |
+| `/security`                                | Password, download data, close account    | `users/components/security-page`                                     |
 | `/notifications`                           | News about orders, refunds and stock      | `modules/notifications/components/notifications-page`                |
 | `/followed-stores`                         | Stores the shopper follows                | `modules/stores/components/followed-stores-page`                     |
 | `/addresses`, `/profile`                   | Addresses and details                     | `users/components/addresses-page`, `users/components/profile-page`   |
@@ -152,6 +157,9 @@ On `/sign-in`, choose **Add test orders** first. It adds orders in every stage, 
 | Top message                               | `shared/components/announcement-bar`                                                       |
 | Navbar, wide menu, mobile menu            | `shared/components/navbar`, `shared/components/mega-menu`, `shared/components/mobile-menu` |
 | Search box with suggestions               | `modules/search/components/search-form`                                                    |
+| Search by voice                           | `modules/search/components/voice-search`                                                   |
+| "Deliver to" with the PIN code            | `modules/delivery/components/delivery-location`                                            |
+| Help button with ready answers            | `modules/help-assistant/components/help-assistant`                                         |
 | Bar of products to compare                | `modules/compare/components/compare-bar`                                                   |
 | Quick view of a product                   | `modules/quick-view/components/quick-view-dialog`                                          |
 | Cash on delivery, shipping, returns strip | `pages/components/store-layout/sections/trust-strip`                                       |
@@ -224,10 +232,23 @@ Every feature has its own folder in `src/app/Aasmit/modules`.
 | Style guide articles                                                         | `articles`          | `/master/articles`                         |
 | News by email                                                                | `newsletter`        | `/master/newsletter`                       |
 | Same names, strange prices, sold out products, many returns                  | `store-checks`      | `/master/checks`                           |
+| Wallet: gift cards, invites and returned money, used at checkout             | `wallet`            |                                            |
+| Gift cards                                                                   | `gift-cards`        | `/master/gift-cards`                       |
+| Invite a friend, both get money after the return days                        | `referrals`         | `/master/control`                          |
+| Help that answers from the orders of the shopper                             | `help-assistant`    |                                            |
+| Change address or note until the order is packed                             | `order-changes`     |                                            |
+| Link to a list of saved products                                             | `shared-lists`      |                                            |
+| What shoppers search for, and what they do not find                          | `search-insights`   | `/master/searches`                         |
 
 A seller can take the whole store off sale for a while with holiday mode in `/seller/store` (`seller/components/holiday-mode`).
 
 Sellers can add many products from a CSV file in `/seller/products/upload` (`seller/components/bulk-upload-page`).
+
+A seller gives coupons for the own products in `/seller/coupons` (`seller/components/seller-coupons-page`) and pays for them. Coupons in `/master/coupons` are paid by Aasmit.
+
+The wallet pays before cash or online money. When an order is returned, cash and online money go back first, and the rest returns to the wallet (`modules/wallet/services/wallet.service.ts`).
+
+An order gets a delivery code when it is out for delivery. The shopper sees it in the order, and the courier needs it to mark the order as delivered (`modules/orders/utils/delivery-code.ts`).
 
 An exchange or replacement takes the new piece out of stock when the return is accepted.
 
@@ -240,6 +261,7 @@ An exchange or replacement takes the new piece out of stock when the return is a
 | Company name, address, email                   | `src/app/Aasmit/shared/data/site.config.ts`                                                              |
 | First delivery charge, return days, commission | `src/app/Aasmit/master/data/marketplace-settings.data.ts` (then change them in `/master/control`)        |
 | First delivery areas and days                  | `src/app/Aasmit/modules/delivery/data`                                                                   |
+| Questions and words of the help button         | `src/app/Aasmit/modules/help-assistant/data/help-topics.data.ts`                                         |
 | First coupons                                  | `src/app/Aasmit/master/data/coupons.data.ts`                                                             |
 | Test users                                     | `src/app/Aasmit/users/core/data/test-users.data.ts`                                                      |
 | Size guide                                     | `src/app/Aasmit/modules/clothing/data/size-guide.data.ts`                                                |
@@ -270,6 +292,8 @@ There is no backend yet. Orders, products, sellers and settings are saved **in t
 - Services give components signals, so only the files in `services` folders change. Those that call `LocalCollectionService` or `StorageService` save in the browser now and should call the API instead.
 - `users/core/services/session.service.ts` keeps who is signed in. `test-user.service.ts` checks test users, and `one-time-code.service.ts` makes the codes and shows them on the page. Replace all three with the API. Passwords are saved unprotected in the browser now, so never use a real one.
 - The rules in the services (stock, prices, coupons, order steps, roles) must be checked again on the server. A browser can be changed by its user.
+- Gift card codes, the wallet balance, invites and delivery codes are worth money. The server must create and check them.
+- Search by voice uses the speech service of the browser, so the sound can go to the maker of the browser. Say so in the privacy policy.
 - Still needs the backend: online payment (now a test), sending codes, product photo upload, a safe place for review photos (now small copies in the browser), a real activity log, emails and SMS, PAN and bank details of sellers, courier booking, GST invoices.
 
 ## Adding a product module
@@ -284,5 +308,5 @@ There is no backend yet. Orders, products, sellers and settings are saved **in t
 
 - Replace the placeholders in `site.config.ts`, and have the policy texts checked by a legal adviser.
 - Replace the sample products, offers and reviews, and remove the sample sellers, brands, vendors and accounts (`data` folders). Made-up reviews must not go live.
-- Confirm the delivery charge, commission, return days, delivery days, reward points, gift packing price and size guide.
+- Confirm the delivery charge, commission, return days, delivery days, reward points, gift packing price, invite amount and size guide. Ask a legal adviser about the rules for gift cards and a wallet.
 - Add the real domain to `security.allowedHosts` in `angular.json`. Other hosts are refused.

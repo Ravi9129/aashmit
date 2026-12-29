@@ -57,6 +57,13 @@ export const USER_ROUTES: Routes = [
       import('./components/addresses-page/addresses-page').then((m) => m.AddressesPage),
   },
   {
+    path: 'security',
+    title: 'Password and privacy | Aasmit',
+    canActivate: [roleGuard('customer')],
+    loadComponent: () =>
+      import('./components/security-page/security-page').then((m) => m.SecurityPage),
+  },
+  {
     path: 'profile',
     title: 'Your details | Aasmit',
     canActivate: [roleGuard('customer')],

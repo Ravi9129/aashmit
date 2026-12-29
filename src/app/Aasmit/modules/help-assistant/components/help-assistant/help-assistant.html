@@ -1,0 +1,44 @@
+@if (isOpen()) {
+  <section class="window" aria-label="Help" (keydown.escape)="isOpen.set(false)">
+    <header>
+      <h2>Help</h2>
+      <button type="button" class="icon-button" aria-label="Close help" (click)="isOpen.set(false)">
+        <app-icon name="close" />
+      </button>
+    </header>
+    <div #list class="messages" role="log" tabindex="0" aria-label="Questions and answers">
+      @for (message of messages(); track $index) {
+        <div class="message" [class.own]="message.from === 'shopper'">
+          <p>{{ message.text }}</p>
+          @for (link of message.links; track link.path) {
+            <a [routerLink]="link.path" [fragment]="link.fragment" (click)="isOpen.set(false)">{{
+              link.label
+            }}</a>
+          }
+        </div>
+      }
+    </div>
+    <ul aria-label="Common questions">
+      @for (topic of topics; track topic.id) {
+        <li>
+          <button type="button" (click)="choose(topic)">{{ topic.label }}</button>
+        </li>
+      }
+    </ul>
+    <form (submit)="ask($event, field)">
+      <input
+        #field
+        aria-label="Your question"
+        placeholder="Type a question"
+        autocomplete="off"
+        maxlength="200"
+      />
+      <button type="submit" class="button button--small">Ask</button>
+    </form>
+  </section>
+} @else {
+  <button type="button" class="open" (click)="isOpen.set(true)">
+    <app-icon name="chat" />
+    <span>Help</span>
+  </button>
+}

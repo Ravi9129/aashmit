@@ -4,7 +4,9 @@
       <app-icon name="check" />
       <h1>Order placed</h1>
       <p>
-        @if (isPaid()) {
+        @if (!total()) {
+          Your wallet paid the whole order.
+        } @else if (isPaid()) {
           ₹{{ total() | number }} is paid online. This was a test payment.
         } @else {
           Pay ₹{{ total() | number }} in cash or by UPI when it arrives.

@@ -8,7 +8,7 @@ import { Refund, RefundAccount, RefundPayment } from '../models/refund.model';
 
 /**
  * Money that goes back to shoppers: cancelled orders that were paid online, and completed returns.
- * An online order is refunded the way it was paid, a cash order to the UPI ID of the shopper.
+ * What the wallet paid returns to the wallet by itself. An online order is refunded the way it was paid, a cash order to the UPI ID of the shopper.
  */
 @Injectable({ providedIn: 'root' })
 export class RefundService {
@@ -74,6 +74,8 @@ export class RefundService {
       return order.onlinePayment ? this.order.totals(order).total : 0;
     }
     const request = this.returnRequest.requestByOrder(order.id);
-    return request?.status === 'completed' ? request.refundAmount : 0;
+    return request?.status === 'completed'
+      ? Math.min(request.refundAmount, this.order.totals(order).total)
+      : 0;
   }
 }

@@ -18,7 +18,7 @@ import { optionLabel } from '@shared/utils/product-variants';
 export class OrderCard {
   private readonly orderService = inject(OrderService);
   readonly order = input.required<Order>();
-  protected readonly total = computed(() => this.orderService.totals(this.order()).total);
+  protected readonly total = computed(() => this.orderService.totals(this.order()).value);
   protected readonly placedOn = computed(() => this.orderService.placedOn(this.order()));
   protected readonly optionLabel = optionLabel;
 }

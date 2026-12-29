@@ -12,6 +12,18 @@
             [control]="form.controls.email"
           />
           <app-password-fields [group]="form.controls.passwords" />
+          @if (inviteAmount(); as amount) {
+            <app-form-field
+              label="Invite code (optional)"
+              [hint]="'You and your friend each get ₹' + amount + ' after your first order'"
+              [control]="form.controls.invite"
+            />
+          }
+          @if (isInviteWrong()) {
+            <p class="problem" role="alert">
+              This invite code is not right. Check it, or leave it empty.
+            </p>
+          }
           @if (isEmailTaken()) {
             <p class="problem" role="alert">A shopper account with this email already exists.</p>
           }

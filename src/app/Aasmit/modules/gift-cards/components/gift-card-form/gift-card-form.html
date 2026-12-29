@@ -1,0 +1,30 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="send()">
+  <div>
+    <p id="gift-amounts">Choose an amount</p>
+    <div class="amounts" role="group" aria-labelledby="gift-amounts">
+      @for (amount of amounts; track amount) {
+        <button
+          type="button"
+          [attr.aria-pressed]="form.controls.amount.value === amount"
+          (click)="form.controls.amount.setValue(amount)"
+        >
+          ₹{{ amount | number }}
+        </button>
+      }
+    </div>
+  </div>
+  <app-form-field
+    label="Or another amount (₹)"
+    type="number"
+    hint="100 to 10,000"
+    [control]="form.controls.amount"
+  />
+  <app-form-field label="Who is it for?" [control]="form.controls.recipientName" />
+  <app-form-field
+    label="Message (optional)"
+    type="textarea"
+    hint="Up to 200 letters"
+    [control]="form.controls.message"
+  />
+  <div><button type="submit" class="button">Buy gift card</button></div>
+</form>

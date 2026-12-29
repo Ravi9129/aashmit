@@ -1,0 +1,15 @@
+@if (balance()) {
+  <label>
+    <input #box type="checkbox" [checked]="used() > 0" (change)="changed.emit(box.checked)" />
+    <span>
+      Pay from your wallet
+      <span class="muted">
+        @if (used()) {
+          ₹{{ used() | number }} is taken from your wallet
+        } @else {
+          You have ₹{{ balance() | number }}
+        }
+      </span>
+    </span>
+  </label>
+}

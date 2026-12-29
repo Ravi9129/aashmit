@@ -1,0 +1,8 @@
+<form (submit)="add($event, field)">
+  <label for="gift-card-code">Gift card code</label>
+  <div>
+    <input #field id="gift-card-code" autocomplete="off" autocapitalize="characters" />
+    <button type="submit" class="button">Add</button>
+  </div>
+</form>
+<p role="status" [class.problem]="result()?.isProblem">{{ result()?.text }}</p>

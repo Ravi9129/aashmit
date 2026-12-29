@@ -18,6 +18,17 @@
       [control]="collectedAs"
     />
   }
+  @if (status === 'delivered' && order().deliveryCode) {
+    <app-form-field
+      label="Delivery code"
+      type="tel"
+      hint="4 digits the customer sees in the order"
+      [control]="deliveryCode"
+    />
+    @if (isCodeWrong()) {
+      <p class="problem" role="alert">This delivery code is not right.</p>
+    }
+  }
   <button type="button" class="button" (click)="advance(status)">{{ labels[status] }}</button>
 }
 @if (next() === 'delivered') {

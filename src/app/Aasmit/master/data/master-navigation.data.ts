@@ -20,6 +20,7 @@ export const MASTER_LINKS: ConsoleLink[] = [
   { icon: 'truck', label: 'COD deposits', path: '/master/cash-deposits' },
   { icon: 'chart', label: 'Commission', path: '/master/commission' },
   { icon: 'tag', label: 'Coupons', path: '/master/coupons' },
+  { icon: 'gift', label: 'Gift cards', path: '/master/gift-cards' },
   { icon: 'cash', label: 'Deals', path: '/master/deals' },
   { icon: 'tag', label: 'Buy more, save more', path: '/master/quantity-offers' },
   { icon: 'star', label: 'Promoted products', path: '/master/promotions' },
@@ -29,6 +30,7 @@ export const MASTER_LINKS: ConsoleLink[] = [
   { icon: 'pin', label: 'Delivery areas', path: '/master/areas' },
   { icon: 'settings', label: 'Marketplace control', path: '/master/control' },
   { icon: 'users', label: 'Staff access', path: '/master/staff' },
+  { icon: 'search', label: 'Searches', path: '/master/searches' },
   { icon: 'eye', label: 'Store checks', path: '/master/checks' },
   { icon: 'check', label: 'Activity log', path: '/master/activity' },
 ];

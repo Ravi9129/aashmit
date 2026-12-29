@@ -45,6 +45,20 @@ export const MASTER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'gift-cards',
+        loadComponent: () =>
+          import('@modules/gift-cards/components/master-gift-cards-page/master-gift-cards-page').then(
+            (m) => m.MasterGiftCardsPage,
+          ),
+      },
+      {
+        path: 'searches',
+        loadComponent: () =>
+          import('@modules/search-insights/components/search-insights-page/search-insights-page').then(
+            (m) => m.SearchInsightsPage,
+          ),
+      },
+      {
         path: 'customers',
         loadComponent: () =>
           import('./components/customers-page/customers-page').then((m) => m.CustomersPage),

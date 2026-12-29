@@ -1,0 +1,20 @@
+<div class="face">
+  <span>Aasmit gift card</span>
+  <strong>₹{{ card().amount | number }}</strong>
+  <span>For {{ card().recipientName }}</span>
+</div>
+<div class="details">
+  @if (card().message) {
+    <p>{{ card().message }}</p>
+  }
+  <p class="code">{{ code() }}</p>
+  @if (card().redeemedOn; as day) {
+    <p class="muted">Used on {{ day | date: 'd MMM y' }}</p>
+  } @else if (card().isBlocked) {
+    <p class="problem">Stopped. Please ask our support team.</p>
+  } @else {
+    <button type="button" class="text-button" (click)="copy()">
+      {{ isCopied() ? 'Copied' : 'Copy code' }}
+    </button>
+  }
+</div>

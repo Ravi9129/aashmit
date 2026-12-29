@@ -1,0 +1,42 @@
+<app-page-header
+  heading="Wallet"
+  description="Use it at checkout, for a part or all of an order."
+  [parents]="parents"
+/>
+<div class="container layout">
+  <div class="stack">
+    <section class="balance">
+      <h2>Your balance</h2>
+      <strong>₹{{ balance() | number }}</strong>
+    </section>
+    <section class="panel stack">
+      <app-gift-card-code-form [customerId]="customerId()" />
+      <div class="actions">
+        <a routerLink="/gift-cards">Buy a gift card</a>
+        <a routerLink="/invite">Invite a friend</a>
+      </div>
+    </section>
+  </div>
+  <section class="panel" aria-labelledby="wallet-heading">
+    <h2 id="wallet-heading">Money in and out</h2>
+    <ul>
+      @for (entry of entries(); track entry.id) {
+        <li>
+          @if (entry.path) {
+            <a [routerLink]="entry.path">{{ entry.label }}</a>
+          } @else {
+            <span>{{ entry.label }}</span>
+          }
+          <strong [class.in]="entry.amount > 0">
+            {{ entry.amount > 0 ? '+' : '-' }}₹{{
+              (entry.amount > 0 ? entry.amount : -entry.amount) | number
+            }}
+          </strong>
+          <span class="muted">{{ entry.on | date: 'd MMM y' }}</span>
+        </li>
+      } @empty {
+        <li class="muted">Nothing yet. Add a gift card or invite a friend to start.</li>
+      }
+    </ul>
+  </section>
+</div>

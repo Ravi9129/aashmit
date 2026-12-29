@@ -83,6 +83,9 @@ export class ProductListing {
     inject(DestroyRef).onDestroy(() => seo.reset());
   }
 
+  /** Shown when nothing matches, so the page is never a dead end. */
+  protected readonly otherProducts = computed(() => this.products().slice(0, 6));
+
   protected showMore(): void {
     this.limit.update((limit) => limit + PAGE_SIZE);
   }

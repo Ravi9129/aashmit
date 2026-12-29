@@ -9,7 +9,7 @@
     #field
     type="search"
     name="q"
-    placeholder="Search clothing and jewellery"
+    placeholder="Search products"
     autocomplete="off"
     role="combobox"
     aria-autocomplete="list"
@@ -24,6 +24,7 @@
     (keydown.arrowdown)="move($event, 1)"
     (keydown.arrowup)="move($event, -1)"
   />
+  <app-voice-search (heard)="searchHeard($event, field)" />
   <button type="submit" aria-label="Search"><app-icon name="search" /></button>
   <div class="results" [hidden]="!suggestions().length" (mousedown)="$event.preventDefault()">
     <ul role="listbox" aria-label="Suggestions" [id]="inputId() + '-list'">

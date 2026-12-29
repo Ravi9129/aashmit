@@ -8,9 +8,15 @@
 .container {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 16px;
   min-height: 38px;
-  text-align: center;
+}
+
+p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 ul {
@@ -18,8 +24,8 @@ ul {
 }
 
 @media (min-width: 900px) {
-  .container {
-    justify-content: space-between;
+  p {
+    margin-right: auto;
   }
 
   ul {

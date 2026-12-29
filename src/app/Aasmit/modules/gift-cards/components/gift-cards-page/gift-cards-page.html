@@ -1,0 +1,31 @@
+<app-page-header
+  heading="Gift cards"
+  description="Let them choose. The code works on everything in the store."
+  [parents]="parents"
+/>
+<div class="container layout">
+  <section class="panel" aria-labelledby="buy-gift-heading">
+    <h2 id="buy-gift-heading">Buy a gift card</h2>
+    @if (settings().onlinePayment) {
+      <app-gift-card-form (sent)="pay($event)" />
+    } @else {
+      <p>Gift cards need online payment, which is switched off now.</p>
+    }
+  </section>
+  <section class="panel stack" aria-labelledby="own-gift-heading">
+    <h2 id="own-gift-heading">Cards you bought</h2>
+    <p role="status">{{ message() }}</p>
+    @for (card of cards(); track card.id) {
+      <app-gift-card-tile [card]="card" />
+    } @empty {
+      <p class="muted">The code of a new card appears here.</p>
+    }
+    <p>Did you get a gift card? <a routerLink="/wallet">Add it to your wallet</a></p>
+  </section>
+</div>
+<app-test-payment-dialog
+  [amount]="details()?.amount ?? 0"
+  [open]="!!details()"
+  (paid)="finish($event)"
+  (failed)="fail()"
+/>

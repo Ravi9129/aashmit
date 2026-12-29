@@ -1,3 +1,5 @@
+import { CouponService } from '@master/services/coupon.service';
+import { GiftCardService } from '@modules/gift-cards/services/gift-card.service';
 import { TestBed } from '@angular/core/testing';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
 import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
@@ -129,5 +131,69 @@ describe('CheckoutService', () => {
     TestBed.inject(DeliveryAreaService).setActive('pune', false);
     expect(checkout.placeOrders('me', address)).toBeNull();
     expect(TestBed.inject(CartService).count()).toBe(1);
+  });
+
+  /** Puts a gift card in the wallet of the shopper. */
+  const fillWallet = (amount: number) => {
+    TestBed.inject(SessionService).signIn(TEST_USERS[0]);
+    const cards = TestBed.inject(GiftCardService);
+    const { id } = cards.create('x', { amount, recipientName: 'A', message: '' }, 'T1');
+    cards.redeem(id, 'sample-shopper');
+    checkout.isUsingWallet.set(true);
+  };
+
+  it('pays a part from the wallet and leaves the rest for cash', () => {
+    fillWallet(300);
+    settings.update({ cashOnDeliveryFee: 40 });
+    add('blue-stone-ring');
+    const totals = checkout.totals();
+    expect(totals).toMatchObject({ walletUsed: 300, cashFee: 40, total: totals.value - 300 });
+    const [order] = orders.ordersByCheckout(checkout.placeOrders('sample-shopper', address)!);
+    expect(orders.totals(order)).toEqual(totals);
+    expect(checkout.walletBalance()).toBe(0);
+  });
+
+  it('needs no other payment when the wallet pays everything, also with two sellers', () => {
+    fillWallet(5000);
+    settings.update({ cashOnDeliveryFee: 40, sellersAllowed: true, otherBrandsAllowed: true });
+    add('blue-stone-ring');
+    add('meera-emerald-drops');
+    const { total, value, cashFee } = checkout.totals();
+    expect([total, cashFee, checkout.isPaidByWallet()]).toEqual([0, 0, true]);
+    const payment = {
+      kind: 'wallet' as const,
+      reference: 'W1',
+      paidOn: '2026-12-29T10:00:00.000Z',
+    };
+    const id = checkout.placeOrders('sample-shopper', address, payment)!;
+    const placed = orders.ordersByCheckout(id);
+    expect(placed.map((order) => orders.totals(order).total)).toEqual([0, 0]);
+    expect(checkout.walletBalance()).toBe(5000 - value);
+  });
+
+  it('takes a coupon of a seller only for that seller, and only once', () => {
+    TestBed.inject(SessionService).signIn(TEST_USERS[0]);
+    settings.update({ sellersAllowed: true, otherBrandsAllowed: true });
+    TestBed.inject(CouponService).save({
+      id: 'MEERA50',
+      kind: 'amount',
+      value: 50,
+      minimumOrder: 0,
+      maximumDiscount: 0,
+      seller: { id: 'meera-crafts', name: 'Meera Crafts' },
+      oncePerCustomer: true,
+      isActive: true,
+    });
+    add('blue-stone-ring');
+    checkout.applyCoupon('MEERA50');
+    expect(checkout.couponCheck()?.problem).toContain('Meera Crafts');
+    add('meera-emerald-drops');
+    expect(checkout.totals().discount).toBe(50);
+    const placed = orders.ordersByCheckout(checkout.placeOrders('sample-shopper', address)!);
+    const own = placed.find(({ sellerId }) => sellerId === 'meera-crafts')!;
+    expect(own.lines[0].sellerDiscount).toBe(50);
+    add('meera-emerald-drops');
+    checkout.applyCoupon('MEERA50');
+    expect(checkout.couponCheck()?.problem).toContain('already used');
   });
 });

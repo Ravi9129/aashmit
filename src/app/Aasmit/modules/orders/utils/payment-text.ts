@@ -4,10 +4,12 @@ export const ONLINE_KIND_LABELS: Record<OnlinePayment['kind'], string> = {
   upi: 'UPI',
   card: 'card',
   'net-banking': 'net banking',
+  wallet: 'wallet',
 };
 
 /** How an order was paid, in words. */
 export function paymentText(order: Order): string {
+  if (order.onlinePayment?.kind === 'wallet') return 'Paid from the wallet';
   if (order.onlinePayment) {
     return `Paid online by ${ONLINE_KIND_LABELS[order.onlinePayment.kind]}`;
   }

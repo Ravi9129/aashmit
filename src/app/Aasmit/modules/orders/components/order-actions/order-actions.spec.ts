@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { clickText, fill } from '@shared/testing/render';
+import { clickText, fill, render } from '@shared/testing/render';
 import { stubDialog } from '@shared/testing/stub-dialog';
 import { OrderService } from '../../services/order.service';
 import { sampleOrder } from '../../testing/sample-order';
@@ -33,5 +33,22 @@ describe('OrderActions', () => {
       courierName: 'Sample Courier',
       trackingNumber: 'TRACK1',
     });
+  });
+
+  it('delivers only with the code of the shopper', async () => {
+    localStorage.clear();
+    stubDialog();
+    const orders = TestBed.inject(OrderService);
+    orders.place(sampleOrder({ status: 'shipped' }));
+    orders.advance('AAS-TEST', 'out-for-delivery');
+    const order = orders.orderById('AAS-TEST')!;
+    const { fixture, element } = await render(OrderActions, { order, allowedSteps: ['delivered'] });
+    clickText(element, 'Mark as delivered');
+    await fixture.whenStable();
+    expect(element.textContent).toContain('This delivery code is not right.');
+    expect(orders.orderById('AAS-TEST')?.status).toBe('out-for-delivery');
+    fill(element, 'input[type=tel]', order.deliveryCode!);
+    clickText(element, 'Mark as delivered');
+    expect(orders.orderById('AAS-TEST')?.status).toBe('delivered');
   });
 });

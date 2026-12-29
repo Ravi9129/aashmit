@@ -25,6 +25,12 @@
       [options]="departments"
       [control]="form.controls.department"
     />
+    <app-form-field
+      label="Each shopper can use it"
+      type="select"
+      [options]="uses"
+      [control]="form.controls.oncePerCustomer"
+    />
     <app-form-field label="Last day (optional)" type="date" [control]="form.controls.expiresOn" />
   </div>
   @if (problem(); as text) {

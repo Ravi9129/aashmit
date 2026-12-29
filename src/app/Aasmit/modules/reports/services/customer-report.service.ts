@@ -27,7 +27,7 @@ export class CustomerReportService {
         orders: orders.length,
         cancelled: orders.length - sold.length,
         returned: orders.filter((order) => this.salesReport.isReturned(order.id)).length,
-        spent: sold.reduce((sum, order) => sum + this.order.totals(order).total, 0),
+        spent: sold.reduce((sum, order) => sum + this.order.totals(order).value, 0),
         lastOrderOn: this.order.placedOn(latest),
       };
     });

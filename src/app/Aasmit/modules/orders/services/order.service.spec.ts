@@ -50,7 +50,9 @@ describe('OrderService', () => {
       giftFee: 0,
       shipping: 0,
       cashFee: 0,
+      walletUsed: 0,
       total: 1300,
+      value: 1300,
     });
     expect(service.paidFor(order.lines[0], 1)).toBe(650);
     expect(order.events.length).toBe(6);

@@ -1,6 +1,7 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { ReferralService } from '@modules/referrals/services/referral.service';
 import { FormField } from '@shared/components/form-field/form-field';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { createId } from '@shared/utils/create-id';
@@ -35,18 +36,28 @@ export class SignUpPage {
   private readonly testUser = inject(TestUserService);
   private readonly oneTimeCode = inject(OneTimeCodeService);
   private readonly session = inject(SessionService);
+  private readonly referral = inject(ReferralService);
   private readonly fb = inject(NonNullableFormBuilder);
 
   /** From the address: where to go afterwards. */
   readonly returnUrl = input<string>();
+  /** From the address: the code of the friend who sent the link. */
+  readonly invite = input<string>();
+  protected readonly inviteAmount = this.referral.amount;
   protected readonly nextPath = computed(() => pathAfterSignIn('customer', this.returnUrl()));
   protected readonly step = signal<'details' | 'code' | 'done'>('details');
   protected readonly isEmailTaken = signal(false);
+  protected readonly isInviteWrong = signal(false);
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.pattern(/\S/)]],
     email: ['', [Validators.required, Validators.email]],
     passwords: createPasswordGroup(),
+    invite: [''],
   });
+
+  constructor() {
+    effect(() => this.form.controls.invite.setValue(this.invite() ?? ''));
+  }
 
   protected codeId(): string {
     return `register:${testUserId('customer', this.form.controls.email.value)}`;
@@ -56,15 +67,18 @@ export class SignUpPage {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     this.isEmailTaken.set(this.testUser.isTaken('customer', this.form.controls.email.value));
-    if (this.isEmailTaken()) return;
+    const invite = this.form.controls.invite.value.trim();
+    this.isInviteWrong.set(!!invite && !this.referral.isValidCode(invite));
+    if (this.isEmailTaken() || this.isInviteWrong()) return;
     this.oneTimeCode.send(this.codeId());
     this.step.set('code');
   }
 
   protected signUp(): void {
-    const { name, email, passwords } = this.form.getRawValue();
+    const { name, email, passwords, invite } = this.form.getRawValue();
     const session: Session = { role: 'customer', name: name.trim(), accountId: createId('CUS') };
     this.testUser.add(session, email, passwords.password);
+    this.referral.join(session.accountId, session.name, invite);
     this.session.signIn(session);
     this.step.set('done');
   }

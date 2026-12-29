@@ -1,0 +1,13 @@
+@if (isSupported()) {
+  <button
+    type="button"
+    [class.listening]="isListening()"
+    [attr.aria-pressed]="isListening()"
+    aria-label="Search by voice"
+    title="Search by voice"
+    (click)="toggle()"
+  >
+    <app-icon name="microphone" />
+  </button>
+  <span role="status">{{ isListening() ? 'Listening...' : problem() }}</span>
+}

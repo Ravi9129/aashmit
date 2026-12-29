@@ -5,3 +5,20 @@
 .container {
   padding-block: 24px 48px;
 }
+
+.code {
+  padding: 12px 16px;
+  border: 1px dashed var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+}
+
+.code strong {
+  font-size: 1.25rem;
+  letter-spacing: 0.12em;
+}
+
+.code span {
+  display: block;
+  font-size: 0.875rem;
+}

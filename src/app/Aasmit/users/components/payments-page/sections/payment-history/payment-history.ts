@@ -19,7 +19,7 @@ export class PaymentHistory {
     this.orders().map((order) => ({
       order,
       placedOn: this.order.placedOn(order),
-      total: this.order.totals(order).total,
+      total: this.order.totals(order).value,
       text: paymentText(order),
     })),
   );

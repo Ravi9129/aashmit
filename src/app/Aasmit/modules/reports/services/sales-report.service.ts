@@ -28,7 +28,7 @@ export class SalesReportService {
     });
     const included = orders.filter((order) => dates.includes(this.dayPlaced(order)));
     const sold = included.filter(({ status }) => status !== 'cancelled');
-    const value = (order: Order) => this.order.totals(order).total;
+    const value = (order: Order) => this.order.totals(order).value;
     const sales = sold.reduce((sum, order) => sum + value(order), 0);
     const lines = sold.flatMap((order) => order.lines);
 

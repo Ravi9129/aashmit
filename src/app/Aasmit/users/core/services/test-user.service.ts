@@ -36,6 +36,10 @@ export class TestUserService {
     return true;
   }
 
+  remove(id: string): void {
+    this.records.remove(id);
+  }
+
   setPassword(role: UserRole, email: string, password: string): void {
     this.records.update(testUserId(role, email), { password });
   }

@@ -21,6 +21,7 @@ export class CouponEditor {
     minimumOrder: [0, [Validators.required, Validators.min(0)]],
     maximumDiscount: [0, [Validators.required, Validators.min(0)]],
     department: ['' as Department | ''],
+    oncePerCustomer: [''],
     expiresOn: [''],
   });
   protected readonly problem = signal('');
@@ -34,9 +35,14 @@ export class CouponEditor {
     { value: 'jewellery', label: 'Jewellery' },
   ];
 
+  protected readonly uses = [
+    { value: '', label: 'As often as they like' },
+    { value: 'once', label: 'Once' },
+  ];
+
   protected save(): void {
     this.form.markAllAsTouched();
-    const { id, department, expiresOn, ...rest } = this.form.getRawValue();
+    const { id, department, expiresOn, oncePerCustomer, ...rest } = this.form.getRawValue();
     const isTooMuch = rest.kind === 'percent' && rest.value > 100;
     this.problem.set(isTooMuch ? 'A percent coupon can be at most 100.' : '');
     if (this.form.invalid || isTooMuch) return;
@@ -44,6 +50,7 @@ export class CouponEditor {
       ...rest,
       id: id.toUpperCase(),
       ...(department && { department }),
+      ...(oncePerCustomer && { oncePerCustomer: true }),
       ...(expiresOn && { expiresOn }),
       isActive: true,
     });

@@ -1,0 +1,25 @@
+:host {
+  display: block;
+}
+
+.amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.amounts button {
+  min-height: 44px;
+  padding: 6px 18px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.amounts [aria-pressed='true'] {
+  border-color: var(--color-brand);
+  background: var(--color-surface-muted);
+  color: var(--color-brand);
+}

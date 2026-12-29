@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+app-icon {
+  width: 18px;
+  height: 18px;
+}

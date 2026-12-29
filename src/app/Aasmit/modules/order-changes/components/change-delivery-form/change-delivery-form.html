@@ -1,0 +1,13 @@
+<app-delivery-address
+  [customerId]="order().customerId"
+  [selectedId]="address()?.id"
+  (chosen)="address.set($event)"
+/>
+<app-delivery-note [note]="note()" (changed)="note.set($event)" />
+@if (problem()) {
+  <p class="problem" role="alert">{{ problem() }}</p>
+}
+<div class="actions">
+  <button type="button" class="button" (click)="save()">Save changes</button>
+  <button type="button" class="text-button" (click)="closed.emit()">Keep as it is</button>
+</div>

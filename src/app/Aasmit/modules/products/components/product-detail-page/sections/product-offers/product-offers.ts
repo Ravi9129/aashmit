@@ -16,8 +16,6 @@ export class ProductOffers {
   private readonly coupon = inject(CouponService);
   readonly product = input.required<Product>();
   protected readonly coupons = computed(() =>
-    this.coupon
-      .availableCoupons()
-      .filter((item) => this.coupon.covers(item, this.product().department)),
+    this.coupon.availableCoupons().filter((item) => this.coupon.covers(item, this.product())),
   );
 }

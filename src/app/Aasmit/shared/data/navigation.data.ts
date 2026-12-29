@@ -50,6 +50,7 @@ export const HELP_GROUPS: NavGroup[] = [
     links: [
       { label: 'My account', path: '/dashboard' },
       { label: 'Track your order', path: '/track-order' },
+      { label: 'Gift cards', path: '/gift-cards' },
       { label: 'Shipping', path: '/faq', fragment: 'shipping' },
       { label: 'Returns and exchanges', path: '/faq', fragment: 'returns' },
       { label: 'FAQs', path: '/faq' },

@@ -1,5 +1,6 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { ListedProductService } from '@modules/products/services/listed-product.service';
+import { createDeliveryCode } from '../utils/delivery-code';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
 import {
   MAX_DELIVERY_TRIES,
@@ -8,6 +9,7 @@ import {
   OrderLine,
   OrderStatusId,
   OrderTotals,
+  PostalAddress,
 } from '../models/order.model';
 
 const CANCELLABLE: readonly OrderStatusId[] = ['placed', 'confirmed', 'packed'];
@@ -56,7 +58,11 @@ export class OrderService {
   advance(id: string, status: OrderStatusId, shipment?: Order['shipment']): void {
     const order = this.orderById(id);
     if (!order || this.nextStatus(order) !== status || (status === 'shipped' && !shipment)) return;
-    this.addEvent(order, status, undefined, shipment && { shipment });
+    const deliveryCode = status === 'out-for-delivery' ? createDeliveryCode() : undefined;
+    this.addEvent(order, status, undefined, {
+      ...(shipment && { shipment }),
+      ...(deliveryCode && { deliveryCode }),
+    });
   }
 
   /** How the shopper pays at the door. Saved before the order is marked as delivered. */
@@ -64,6 +70,11 @@ export class OrderService {
     if (this.orderById(id)?.paymentMethod === 'cash-on-delivery') {
       this.records.update(id, { collectedAs });
     }
+  }
+
+  /** See OrderChangeService for when this is allowed. */
+  changeDelivery(id: string, address: PostalAddress, deliveryNote: string): void {
+    this.records.update(id, { address, deliveryNote });
   }
 
   canCancel(order: Order): boolean {
@@ -105,6 +116,9 @@ export class OrderService {
       order.lines.reduce((sum, line) => sum + line.discount, 0) - pointsDiscount - offerDiscount;
     const giftFee = order.gift?.fee ?? 0;
     const cashFee = order.cashFee ?? 0;
+    const walletUsed = order.walletUsed ?? 0;
+    const value =
+      subtotal - offerDiscount - discount - pointsDiscount + order.shipping + giftFee + cashFee;
     return {
       subtotal,
       discount,
@@ -113,8 +127,9 @@ export class OrderService {
       shipping: order.shipping,
       giftFee,
       cashFee,
-      total:
-        subtotal - offerDiscount - discount - pointsDiscount + order.shipping + giftFee + cashFee,
+      walletUsed,
+      total: value - walletUsed,
+      value,
     };
   }
 

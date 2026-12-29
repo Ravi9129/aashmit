@@ -30,6 +30,12 @@ export class CustomerService {
     this.addressRecords.remove(id);
   }
 
+  /** When the account is closed. */
+  removeAll(customerId: string): void {
+    this.addresses(customerId).forEach(({ id }) => this.addressRecords.remove(id));
+    this.profileRecords.remove(customerId);
+  }
+
   profile(customerId: string): CustomerProfile {
     return (
       this.profileRecords.find(customerId) ?? { id: customerId, fullName: '', phone: '', email: '' }

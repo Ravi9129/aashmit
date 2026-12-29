@@ -28,7 +28,7 @@ export class OrderTable {
     this.orders().map((order) => ({
       order,
       placedOn: this.order.placedOn(order),
-      total: this.order.totals(order).total,
+      total: this.order.totals(order).value,
       pieces: order.lines.reduce((sum, { quantity }) => sum + quantity, 0),
       sellerName: this.seller.sellerById(order.sellerId)?.storeName ?? order.sellerId,
     })),

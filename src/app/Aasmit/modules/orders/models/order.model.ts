@@ -26,7 +26,7 @@ export interface PostalAddress {
 export type PaymentMethodId = 'cash-on-delivery' | 'online';
 
 export interface OnlinePayment {
-  kind: 'upi' | 'card' | 'net-banking';
+  kind: 'upi' | 'card' | 'net-banking' | 'wallet';
   reference: string;
   paidOn: string;
 }
@@ -44,6 +44,8 @@ export interface OrderLine {
   quantity: number;
   /** This line's share of the quantity offer, the coupon and the reward points. */
   discount: number;
+  /** The part of the discount that a coupon of the seller gave. */
+  sellerDiscount?: number;
   /** Rate when it was ordered, so later changes do not touch old orders. */
   commissionPercent: number;
 }
@@ -78,10 +80,16 @@ export interface Order {
   offerDiscount?: number;
   /** Reward points paid with this order. */
   pointsUsed?: number;
+  /** Paid from the wallet of the shopper. */
+  walletUsed?: number;
   /** Points percent when it was ordered, so later changes do not touch old orders. */
   rewardPercent?: number;
   /** Set when it is packed as a gift. The fee is once for each checkout. */
   gift?: { message: string; fee: number };
+  /** A few words for the courier. */
+  deliveryNote?: string;
+  /** The shopper tells it to the courier, so the parcel cannot go to the wrong person. */
+  deliveryCode?: string;
   /** ISO date the shopper was promised. */
   expectedBy?: string;
   /** Charge for cash on delivery, once for each checkout. */
@@ -111,5 +119,9 @@ export interface OrderTotals {
   shipping: number;
   giftFee: number;
   cashFee: number;
+  walletUsed: number;
+  /** Left to pay in cash or online, after the wallet. */
   total: number;
+  /** The whole order, however it is paid. */
+  value: number;
 }

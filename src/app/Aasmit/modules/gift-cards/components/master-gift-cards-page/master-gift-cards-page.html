@@ -1,0 +1,48 @@
+<app-console-page
+  heading="Gift cards"
+  description="Money shoppers paid in advance. Stop a card when someone reports a problem with it."
+>
+  @if (cards().length) {
+    <p>
+      Not used yet: <strong>₹{{ unused() | number }}</strong>
+    </p>
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Code ends in</th>
+            <th scope="col">Amount</th>
+            <th scope="col">Bought</th>
+            <th scope="col">Payment</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (card of cards(); track card.id) {
+            <tr>
+              <td>{{ card.id.slice(-4) }}</td>
+              <td>₹{{ card.amount | number }}</td>
+              <td>{{ card.boughtOn | date: 'd MMM y' }}</td>
+              <td>{{ card.paymentReference }}</td>
+              <td>
+                @if (card.redeemedOn; as day) {
+                  Used on {{ day | date: 'd MMM y' }}
+                } @else {
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="setBlocked(card.id, !card.isBlocked)"
+                  >
+                    {{ card.isBlocked ? 'Allow again' : 'Stop card' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No gift cards sold yet" />
+  }
+</app-console-page>

@@ -12,6 +12,7 @@ export const ACTIVITY_AREAS: Record<string, string> = {
   refunds: 'Customer refunds',
   payouts: 'Seller payouts',
   coupons: 'Coupons',
+  'gift-cards': 'Gift cards',
   deals: 'Deals',
   banners: 'Banners',
   'quantity-offers': 'Buy more, save more',

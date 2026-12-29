@@ -2,6 +2,7 @@ import { rupees } from '@shared/utils/rupees';
 import { computed, inject, Injectable } from '@angular/core';
 import { CartItem } from '@modules/products/models/cart-item.model';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
+import { Product } from '@shared/models/product.model';
 import { SAMPLE_COUPONS } from '../data/coupons.data';
 import { Coupon } from '../models/coupon.model';
 
@@ -27,16 +28,29 @@ export class CouponService {
   }
 
   /** Works out the discount for a bag, or says why the code cannot be used. */
-  check(code: string, items: readonly CartItem[], today = new Date()): CouponCheck {
+  check(
+    code: string,
+    items: readonly CartItem[],
+    usedCodes: readonly string[] = [],
+    today = new Date(),
+  ): CouponCheck {
     const coupon = this.records.find(code.trim().toUpperCase());
     if (!coupon?.isActive) return { problem: 'This code is not valid.' };
     if (this.isExpired(coupon, today)) {
       return { problem: 'This code has expired.' };
     }
+    if (coupon.oncePerCustomer && usedCodes.includes(coupon.id)) {
+      return { problem: 'You already used this code.' };
+    }
     const eligible = items
-      .filter(({ product }) => this.covers(coupon, product.department))
+      .filter(({ product }) => this.covers(coupon, product))
       .reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
-    if (!eligible) return { problem: `This code is only for ${coupon.department}.` };
+    if (!eligible) {
+      const { department = 'products', seller } = coupon;
+      return {
+        problem: `This code is only for ${department}${seller ? ` of ${seller.name}` : ''}.`,
+      };
+    }
     if (eligible < coupon.minimumOrder) {
       const kind = coupon.department ? `${coupon.department} products` : 'products';
       return {
@@ -49,8 +63,14 @@ export class CouponService {
     return { coupon, discount: Math.min(amount, limit || eligible, eligible) };
   }
 
-  covers(coupon: Coupon, department: string): boolean {
-    return !coupon.department || coupon.department === department;
+  covers(
+    { department, seller }: Coupon,
+    product: Pick<Product, 'department' | 'sellerId'>,
+  ): boolean {
+    return (
+      (!department || department === product.department) &&
+      (!seller || seller.id === product.sellerId)
+    );
   }
 
   private isExpired({ expiresOn }: Coupon, today = new Date()): boolean {

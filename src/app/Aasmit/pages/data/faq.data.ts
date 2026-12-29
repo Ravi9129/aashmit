@@ -23,7 +23,7 @@ export const faqTopics = ({ freeShippingAbove, returnWindowDays }: StorePolicy):
       {
         question: 'Can I change or cancel my order?',
         answer:
-          'You can cancel until the order is shipped. Open it in Your orders and choose Cancel order. After delivery, please use a return instead.',
+          'You can cancel until the order is shipped, and change the address or the note for the courier until it is packed. Open it in Your orders. After delivery, please use a return instead.',
       },
     ],
   },

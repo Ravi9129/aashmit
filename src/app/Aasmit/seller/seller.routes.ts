@@ -70,6 +70,13 @@ export const SELLER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'coupons',
+        loadComponent: () =>
+          import('./components/seller-coupons-page/seller-coupons-page').then(
+            (m) => m.SellerCouponsPage,
+          ),
+      },
+      {
         path: 'deals',
         data: { scope: 'own' },
         loadComponent: () =>

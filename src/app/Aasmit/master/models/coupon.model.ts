@@ -10,6 +10,10 @@ export interface Coupon {
   maximumDiscount: number;
   /** Only for one department when set. */
   department?: Department;
+  /** Set when a seller gives and pays the discount. It works only for the products of that seller. */
+  seller?: { id: string; name: string };
+  /** Each shopper can use it in one order. */
+  oncePerCustomer?: boolean;
   /** ISO date of the last valid day. */
   expiresOn?: string;
   isActive: boolean;

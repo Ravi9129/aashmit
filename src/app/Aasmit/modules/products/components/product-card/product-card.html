@@ -65,6 +65,9 @@
       }
     </div>
     <app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />
+    @if (arrivesOn(); as day) {
+      <p class="arrives">{{ isSoldOut() ? 'Sold out' : 'By ' + (day | date: 'EEE, d MMM') }}</p>
+    }
     @if (product().colors.length > 1) {
       <ul [attr.aria-label]="product().colors.length + ' colours'">
         @for (color of product().colors; track color.name) {

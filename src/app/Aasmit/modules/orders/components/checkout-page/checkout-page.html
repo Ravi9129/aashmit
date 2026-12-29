@@ -8,12 +8,24 @@
         [selectedId]="address()?.id"
         (chosen)="chooseAddress($event)"
       />
-      <app-payment-method
+      <app-delivery-note
         class="panel"
-        [method]="method()"
-        [cashProblem]="cashProblem()"
-        (chosen)="choosePayment($event)"
+        [note]="deliveryNote()"
+        (changed)="deliveryNote.set($event)"
       />
+      @if (isPaidByWallet()) {
+        <section class="panel">
+          <h2>Payment</h2>
+          <p>Your wallet pays the whole order.</p>
+        </section>
+      } @else {
+        <app-payment-method
+          class="panel"
+          [method]="method()"
+          [cashProblem]="cashProblem()"
+          (chosen)="choosePayment($event)"
+        />
+      }
     </div>
     <aside class="panel stack">
       <h2>Your order</h2>
@@ -21,6 +33,7 @@
       <app-coupon-form [check]="couponCheck()" (applied)="applyCoupon($event)" />
       <app-coupon-list
         [items]="cart.items()"
+        [usedCodes]="usedCodes()"
         [appliedCode]="couponCheck()?.coupon?.id"
         (chosen)="applyCoupon($event)"
       />
@@ -28,6 +41,11 @@
         [balance]="pointBalance()"
         [used]="totals().pointsDiscount"
         (changed)="usePoints($event)"
+      />
+      <app-wallet-option
+        [balance]="walletBalance()"
+        [used]="totals().walletUsed"
+        (changed)="useWallet($event)"
       />
       @if (settings().giftWrap) {
         <app-gift-option
@@ -58,7 +76,7 @@
         <p class="problem" role="alert">{{ message }}</p>
       }
       <button type="button" class="button" [disabled]="problem()" (click)="placeOrder()">
-        {{ method() === 'online' ? 'Pay and place order' : 'Place order' }}
+        {{ method() === 'online' && !isPaidByWallet() ? 'Pay and place order' : 'Place order' }}
       </button>
       <p class="muted">
         By placing the order you agree to the

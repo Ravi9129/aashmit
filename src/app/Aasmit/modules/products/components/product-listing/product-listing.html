@@ -26,5 +26,9 @@
       <p>Try a shorter search, fewer filters, or another category above.</p>
       <a class="button" routerLink="/products">See all products</a>
     </div>
+    @if (otherProducts().length) {
+      <h2>You may like these</h2>
+      <app-product-grid [products]="otherProducts()" />
+    }
   }
 </div>

@@ -7,6 +7,9 @@
         <h2>Deliver to</h2>
         <app-address-card [address]="item.order.address" />
       </section>
+      @if (item.order.deliveryNote; as note) {
+        <p>Note: {{ note }}</p>
+      }
       <p class="payment">
         @if (item.toCollect) {
           Collect ₹{{ item.toCollect | number }}

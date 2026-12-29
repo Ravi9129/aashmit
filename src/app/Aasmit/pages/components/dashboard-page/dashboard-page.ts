@@ -4,6 +4,7 @@ import { OrderService } from '@modules/orders/services/order.service';
 import { NotificationService } from '@modules/notifications/services/notification.service';
 import { StoreService } from '@modules/stores/services/store.service';
 import { RewardPointService } from '@modules/rewards/services/reward-point.service';
+import { WalletService } from '@modules/wallet/services/wallet.service';
 import { CustomerService } from '@users/services/customer.service';
 import { rupees } from '@shared/utils/rupees';
 import { WishlistService } from '@modules/products/services/wishlist.service';
@@ -31,6 +32,7 @@ export class DashboardPage {
   private readonly customer = inject(CustomerService);
   private readonly notification = inject(NotificationService);
   private readonly rewardPoint = inject(RewardPointService);
+  private readonly wallet = inject(WalletService);
   private readonly store = inject(StoreService);
   protected readonly wishlist = inject(WishlistService);
 
@@ -45,6 +47,7 @@ export class DashboardPage {
     const onTheWay = this.orders().filter(
       ({ status }) => status !== 'delivered' && status !== 'cancelled',
     ).length;
+    const money = this.wallet.balance(id);
     const points = this.rewardPoint.balance(id);
     return [
       {
@@ -61,6 +64,18 @@ export class DashboardPage {
         detail: count(this.wishlist.count(), 'product', 'products', 'Nothing saved'),
         path: '/dashboard',
         fragment: 'saved',
+      },
+      {
+        icon: 'cash',
+        label: 'Wallet',
+        detail: money ? rupees(money) : 'Add a gift card',
+        path: '/wallet',
+      },
+      {
+        icon: 'users',
+        label: 'Invite friends',
+        detail: 'Money for both of you',
+        path: '/invite',
       },
       {
         icon: 'gift',
@@ -93,7 +108,13 @@ export class DashboardPage {
         path: '/followed-stores',
       },
       { icon: 'user', label: 'Your details', detail: 'Name, email and phone', path: '/profile' },
-      { icon: 'bag', label: 'Support', detail: 'Ask our team', path: '/support' },
+      {
+        icon: 'settings',
+        label: 'Security',
+        detail: 'Password and your data',
+        path: '/security',
+      },
+      { icon: 'chat', label: 'Support', detail: 'Ask our team', path: '/support' },
     ];
   });
 

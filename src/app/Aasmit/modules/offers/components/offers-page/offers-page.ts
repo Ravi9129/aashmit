@@ -16,7 +16,15 @@ import { CouponCard } from '../coupon-card/coupon-card';
 })
 export class OffersPage {
   private readonly catalog = inject(CatalogService);
-  protected readonly coupons = inject(CouponService).availableCoupons;
+  private readonly coupon = inject(CouponService);
+  /** Only coupons that work for something in the store now. */
+  protected readonly coupons = computed(() =>
+    this.coupon
+      .availableCoupons()
+      .filter((item) =>
+        this.catalog.products().some((product) => this.coupon.covers(item, product)),
+      ),
+  );
   protected readonly timedDeals = computed(() => this.catalog.timedDeals());
   protected readonly discounted = computed(() => this.catalog.topDeals(24));
 }

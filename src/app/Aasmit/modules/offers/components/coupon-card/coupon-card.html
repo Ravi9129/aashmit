@@ -1,5 +1,11 @@
 <strong>{{ saving() }}</strong>
 <p>{{ rules() }}</p>
+@if (coupon().seller; as seller) {
+  <p class="muted">Only products of {{ seller.name }}</p>
+}
+@if (coupon().oncePerCustomer) {
+  <p class="muted">Once for each shopper</p>
+}
 @if (coupon().expiresOn; as day) {
   <p class="muted">Until {{ day | date: 'd MMMM y' }}</p>
 }

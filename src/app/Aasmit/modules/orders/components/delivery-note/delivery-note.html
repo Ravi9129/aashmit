@@ -1,0 +1,10 @@
+<label for="delivery-note">Note for the courier (optional)</label>
+<input
+  #field
+  id="delivery-note"
+  maxlength="120"
+  autocomplete="off"
+  placeholder="For example: leave it with the guard"
+  [value]="note()"
+  (input)="changed.emit(field.value)"
+/>

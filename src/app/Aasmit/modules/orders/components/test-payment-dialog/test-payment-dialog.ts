@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { createId } from '@shared/utils/create-id';
-import { OnlinePayment } from '../../../../models/order.model';
+import { OnlinePayment } from '../../models/order.model';
 
 /**
  * Stands in for the page of a payment provider. It never asks for card or bank details.

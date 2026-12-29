@@ -1,0 +1,28 @@
+<button type="button" class="place" (click)="open()">
+  <app-icon name="pin" />
+  {{ pin.pinCode() ? 'Deliver to ' + pin.pinCode() : 'Set PIN code' }}
+</button>
+<dialog #dialog aria-labelledby="location-heading">
+  <form class="stack" (submit)="save($event, field.value)">
+    <h2 id="location-heading">Where should we deliver?</h2>
+    <p>Every product then shows the day it arrives.</p>
+    <div>
+      <label for="location-pin">PIN code</label>
+      <input
+        #field
+        id="location-pin"
+        inputmode="numeric"
+        maxlength="6"
+        autocomplete="postal-code"
+        [value]="pin.pinCode()"
+      />
+    </div>
+    @if (problem()) {
+      <p class="problem" role="alert">{{ problem() }}</p>
+    }
+    <div class="actions">
+      <button type="submit" class="button">Save</button>
+      <button type="button" class="text-button" (click)="dialog.close()">Cancel</button>
+    </div>
+  </form>
+</dialog>

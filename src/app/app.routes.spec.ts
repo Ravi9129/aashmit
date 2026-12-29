@@ -50,6 +50,14 @@ const PAGES: Record<string, string> = {
   '/master/articles': 'app-articles-page',
   '/master/newsletter': 'app-subscribers-page',
   '/master/checks': 'app-store-checks-page',
+  '/wallet': 'app-wallet-page',
+  '/gift-cards': 'app-gift-cards-page',
+  '/invite': 'app-invite-page',
+  '/security': 'app-security-page',
+  '/shared-list?ids=blue-stone-ring': 'app-shared-list-page app-product-card',
+  '/seller/coupons': 'app-seller-coupons-page',
+  '/master/gift-cards': 'app-master-gift-cards-page',
+  '/master/searches': 'app-search-insights-page',
   '/does-not-exist': 'app-not-found-page',
 };
 

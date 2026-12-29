@@ -39,8 +39,10 @@ describe('CouponService', () => {
     service.setActive('AASMIT10', false);
     expect(service.check('AASMIT10', bag).problem).toBeTruthy();
     service.save({ ...service.coupons()[0], isActive: true, expiresOn: '2026-12-31' });
-    expect(service.check('AASMIT10', bag, new Date('2026-12-31T10:00:00Z')).problem).toBeFalsy();
-    expect(service.check('AASMIT10', bag, new Date('2027-01-01T10:00:00Z')).problem).toContain(
+    expect(
+      service.check('AASMIT10', bag, [], new Date('2026-12-31T10:00:00Z')).problem,
+    ).toBeFalsy();
+    expect(service.check('AASMIT10', bag, [], new Date('2027-01-01T10:00:00Z')).problem).toContain(
       'expired',
     );
   });

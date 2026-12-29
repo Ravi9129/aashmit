@@ -9,15 +9,19 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
+import { CatalogService } from '@modules/products/services/catalog.service';
+import { ProductFilterService } from '@modules/products/services/product-filter.service';
+import { SearchLogService } from '@modules/search-insights/services/search-log.service';
 import { Icon } from '@shared/components/icon/icon';
 import { SearchSuggestion } from '../../models/search-suggestion.model';
 import { RecentSearchService } from '../../services/recent-search.service';
 import { SearchSuggestionService } from '../../services/search-suggestion.service';
+import { VoiceSearch } from '../voice-search/voice-search';
 
 /** Search field with suggestions. Arrow keys move through them, Enter opens one. */
 @Component({
   selector: 'app-search-form',
-  imports: [Icon],
+  imports: [Icon, VoiceSearch],
   templateUrl: './search-form.html',
   styleUrl: './search-form.css',
 })
@@ -25,6 +29,9 @@ export class SearchForm {
   private readonly router = inject(Router);
   private readonly suggestion = inject(SearchSuggestionService);
   private readonly recentSearch = inject(RecentSearchService);
+  private readonly catalog = inject(CatalogService);
+  private readonly productFilter = inject(ProductFilterService);
+  private readonly searchLog = inject(SearchLogService);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly inputId = input.required<string>();
@@ -68,10 +75,20 @@ export class SearchForm {
       return;
     }
     const query = field.value.trim();
-    if (!query) {
-      field.focus();
-      return;
-    }
+    if (query) this.find(query);
+    else field.focus();
+  }
+
+  protected searchHeard(words: string, field: HTMLInputElement): void {
+    // Speech often ends with a full stop.
+    const query = words.trim().replace(/[.?!]$/, '');
+    field.value = query;
+    if (query) this.find(query);
+  }
+
+  private find(query: string): void {
+    const found = this.productFilter.apply(this.catalog.products(), { query }).length;
+    this.searchLog.add(query, found);
     this.recentSearch.add(query);
     this.close();
     void this.router.navigate(['/products'], { queryParams: { q: query } });

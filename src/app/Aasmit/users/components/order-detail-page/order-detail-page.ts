@@ -6,6 +6,8 @@ import { OrderActions } from '@modules/orders/components/order-actions/order-act
 import { OrderView } from '@modules/orders/components/order-view/order-view';
 import { OrderService } from '@modules/orders/services/order.service';
 import { ReturnRequestService } from '@modules/orders/services/return-request.service';
+import { ChangeDeliveryForm } from '@modules/order-changes/components/change-delivery-form/change-delivery-form';
+import { OrderChangeService } from '@modules/order-changes/services/order-change.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SessionService } from '../../core/services/session.service';
@@ -18,6 +20,7 @@ import { ReturnSummary } from './sections/return-summary/return-summary';
   selector: 'app-order-detail-page',
   imports: [
     BuyAgainButton,
+    ChangeDeliveryForm,
     DatePipe,
     EmptyState,
     OrderActions,
@@ -53,6 +56,12 @@ export class OrderDetailPage {
       ? this.returnRequest.returnableUntil(order)
       : undefined;
   });
+  private readonly orderChange = inject(OrderChangeService);
+  protected readonly canChange = computed(() => {
+    const order = this.order();
+    return !!order && this.orderChange.canChange(order);
+  });
+  protected readonly isChanging = signal(false);
   protected readonly isReturning = signal(false);
   protected readonly noSteps = [];
 }

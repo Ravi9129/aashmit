@@ -1,5 +1,9 @@
 <section class="panel" id="saved" aria-labelledby="saved-heading">
-  <app-section-heading heading="Saved products" headingId="saved-heading" />
+  <app-section-heading heading="Saved products" headingId="saved-heading">
+    @if (products().length) {
+      <app-share-list-button [productIds]="productIds()" />
+    }
+  </app-section-heading>
   @if (products().length) {
     <app-product-grid [products]="products()" />
   } @else {

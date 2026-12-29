@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.layout {
+  display: grid;
+  align-items: start;
+  gap: 16px;
+  padding-block: 20px 56px;
+}
+
+h2 {
+  margin-bottom: 14px;
+  font-size: var(--text-section);
+}
+
+.stack {
+  gap: 14px;
+}
+
+.stack h2 {
+  margin: 0;
+}
+
+p:empty {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}

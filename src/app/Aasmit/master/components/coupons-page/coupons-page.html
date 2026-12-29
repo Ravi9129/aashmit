@@ -1,4 +1,7 @@
-<app-console-page heading="Coupons" description="Aasmit pays for coupons, not the seller.">
+<app-console-page
+  heading="Coupons"
+  description="Aasmit pays for these coupons. A coupon made by a seller is paid by that seller."
+>
   @for (item of coupons(); track item.id) {
     <app-toggle-field
       [label]="item.id"

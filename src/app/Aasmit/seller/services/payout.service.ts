@@ -12,8 +12,8 @@ import { EarningState, Payout, SellerEarning } from '../models/payout.model';
 import { SellerBankService } from './seller-bank.service';
 
 /**
- * Works out what each seller has earned and follows the payment. Coupons are paid by the store,
- * not by the seller.
+ * Works out what each seller has earned and follows the payment. Coupons of the store are paid by
+ * the store, coupons of the seller by the seller.
  */
 @Injectable({ providedIn: 'root' })
 export class PayoutService {
@@ -109,7 +109,9 @@ export class PayoutService {
             (l) => l.productId === line.productId && l.variantId === line.variantId,
           )?.quantity ?? 0)
         : 0;
-      const amount = line.price * (line.quantity - refunded);
+      const kept = line.quantity - refunded;
+      const ownCoupon = Math.round(((line.sellerDiscount ?? 0) * kept) / line.quantity);
+      const amount = line.price * kept - ownCoupon;
       sales += amount;
       if (!isOwn) commission += Math.round((amount * line.commissionPercent) / 100);
     }

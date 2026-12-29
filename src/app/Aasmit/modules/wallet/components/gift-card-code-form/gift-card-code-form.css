@@ -1,0 +1,30 @@
+:host {
+  display: block;
+}
+
+label {
+  font-weight: 600;
+}
+
+div {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+}
+
+p {
+  margin-top: 8px;
+}
+
+p:empty {
+  display: none;
+}

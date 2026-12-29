@@ -83,4 +83,17 @@ describe('PayoutService', () => {
     }
     expect(service.total(seller, 'ready', later)).toBe(609);
   });
+
+  it('takes the own coupon of the seller from the earnings', () => {
+    const order = orders.orderById('AAS-TEST')!;
+    const lines = order.lines.map((line) => ({ ...line, sellerDiscount: 98 }));
+    orders.place({ ...order, lines });
+    deliver(orders);
+    // ₹1,398 minus ₹98, minus 10% commission, minus the ₹20 fee.
+    expect(service.earnings(seller)[0]).toMatchObject({
+      sales: 1300,
+      commission: 130,
+      amount: 1150,
+    });
+  });
 });

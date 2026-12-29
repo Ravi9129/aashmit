@@ -2,6 +2,21 @@
 <div class="container">
   @if (order(); as item) {
     <app-order-view [order]="item">
+      @if (item.status === 'out-for-delivery' && item.deliveryCode) {
+        <p class="code">
+          Delivery code <strong>{{ item.deliveryCode }}</strong>
+          <span>Tell it to the courier only when you have the parcel.</span>
+        </p>
+      }
+      @if (canChange()) {
+        @if (isChanging()) {
+          <app-change-delivery-form [order]="item" (closed)="isChanging.set(false)" />
+        } @else {
+          <button type="button" class="text-button" (click)="isChanging.set(true)">
+            Change address or note
+          </button>
+        }
+      }
       <app-order-actions [order]="item" [allowedSteps]="noSteps" [mayCancel]="true" />
       <div class="actions">
         <app-buy-again-button [order]="item" />

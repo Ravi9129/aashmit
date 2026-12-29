@@ -5,6 +5,8 @@ import { MarketplaceSettingsService } from '@master/services/marketplace-setting
 import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
 import { CartService } from '@modules/products/services/cart.service';
 import { PointsOption } from '@modules/rewards/components/points-option/points-option';
+import { WalletOption } from '@modules/wallet/components/wallet-option/wallet-option';
+import { createId } from '@shared/utils/create-id';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SessionService } from '@users/core/services/session.service';
@@ -12,6 +14,7 @@ import { SavedAddress } from '@users/models/customer.model';
 import { CustomerService } from '@users/services/customer.service';
 import { OnlinePayment, PaymentMethodId } from '../../models/order.model';
 import { CheckoutService } from '../../services/checkout.service';
+import { DeliveryNote } from '../delivery-note/delivery-note';
 import { PriceSummary } from '../price-summary/price-summary';
 import { CheckoutItems } from './sections/checkout-items/checkout-items';
 import { CouponForm } from './sections/coupon-form/coupon-form';
@@ -19,7 +22,7 @@ import { CouponList } from './sections/coupon-list/coupon-list';
 import { DeliveryAddress } from './sections/delivery-address/delivery-address';
 import { GiftOption } from './sections/gift-option/gift-option';
 import { PaymentMethod } from './sections/payment-method/payment-method';
-import { TestPaymentDialog } from './sections/test-payment-dialog/test-payment-dialog';
+import { TestPaymentDialog } from '../test-payment-dialog/test-payment-dialog';
 
 /** Address, payment and summary. The bag becomes orders here. */
 
@@ -31,6 +34,7 @@ import { TestPaymentDialog } from './sections/test-payment-dialog/test-payment-d
     CouponList,
     DatePipe,
     DeliveryAddress,
+    DeliveryNote,
     EmptyState,
     GiftOption,
     PageHeader,
@@ -39,6 +43,7 @@ import { TestPaymentDialog } from './sections/test-payment-dialog/test-payment-d
     PriceSummary,
     RouterLink,
     TestPaymentDialog,
+    WalletOption,
   ],
   templateUrl: './checkout-page.html',
   styleUrl: './checkout-page.css',
@@ -60,6 +65,10 @@ export class CheckoutPage {
   protected readonly settings = inject(MarketplaceSettingsService).settings;
   protected readonly giftMessage = this.checkout.giftMessage;
   protected readonly pointBalance = this.checkout.pointBalance;
+  protected readonly walletBalance = this.checkout.walletBalance;
+  protected readonly isPaidByWallet = this.checkout.isPaidByWallet;
+  protected readonly deliveryNote = this.checkout.deliveryNote;
+  protected readonly usedCodes = this.checkout.usedCodes;
   private readonly deliveryArea = inject(DeliveryAreaService);
   protected readonly delivery = computed(() => {
     const address = this.address();
@@ -89,6 +98,10 @@ export class CheckoutPage {
     this.checkout.isUsingPoints.set(isUsing);
   }
 
+  protected useWallet(isUsing: boolean): void {
+    this.checkout.isUsingWallet.set(isUsing);
+  }
+
   protected choosePayment(method: PaymentMethodId): void {
     this.checkout.choosePayment(method);
     this.isPaymentFailed.set(false);
@@ -98,7 +111,10 @@ export class CheckoutPage {
     this.isAddressMissing.set(!this.address());
     this.isPaymentFailed.set(false);
     if (!this.delivery()?.arrivesOn) return;
-    if (this.method() === 'online') this.isPaying.set(true);
+    if (this.isPaidByWallet()) {
+      const paidOn = new Date().toISOString();
+      this.finish({ kind: 'wallet', reference: createId('WAL'), paidOn });
+    } else if (this.method() === 'online') this.isPaying.set(true);
     else this.finish();
   }
 

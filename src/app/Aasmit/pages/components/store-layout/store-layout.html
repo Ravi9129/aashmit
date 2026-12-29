@@ -1,5 +1,5 @@
 <a class="skip-link" href="#main-content" (click)="skipToContent($event, main)">Skip to content</a>
-<app-announcement-bar [message]="announcement()" />
+<app-announcement-bar [message]="announcement()"><app-delivery-location /></app-announcement-bar>
 <app-navbar
   [bagCount]="cart.count()"
   [savedCount]="wishlist.count()"
@@ -21,4 +21,9 @@
 <app-scroll-to-top />
 <app-compare-bar />
 <app-cart-drawer />
-<app-quick-view-dialog />
+@defer (when quickView.productId()) {
+  <app-quick-view-dialog />
+}
+@defer (on idle) {
+  <app-help-assistant />
+}

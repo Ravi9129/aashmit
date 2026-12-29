@@ -14,6 +14,7 @@ export class CouponList {
   private readonly coupon = inject(CouponService);
 
   readonly items = input.required<readonly CartItem[]>();
+  readonly usedCodes = input<readonly string[]>([]);
   readonly appliedCode = input<string>();
   readonly chosen = output<string>();
 
@@ -22,7 +23,7 @@ export class CouponList {
     this.coupon
       .availableCoupons()
       .flatMap(({ id }) => {
-        const check = this.coupon.check(id, this.items());
+        const check = this.coupon.check(id, this.items(), this.usedCodes());
         return check.coupon && id !== this.appliedCode() ? [{ id, discount: check.discount }] : [];
       })
       .sort((a, b) => b.discount - a.discount),

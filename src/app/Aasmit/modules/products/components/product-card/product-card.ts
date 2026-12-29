@@ -1,6 +1,8 @@
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BrandService } from '@modules/brands/services/brand.service';
+import { PinCodeService } from '@modules/delivery/services/pin-code.service';
 import { PromotionService } from '@modules/promotions/services/promotion.service';
 import { QuickViewService } from '@modules/quick-view/services/quick-view.service';
 import { StarRating } from '@modules/reviews/components/star-rating/star-rating';
@@ -15,7 +17,7 @@ import { ProductPrice } from '../product-price/product-price';
 
 @Component({
   selector: 'app-product-card',
-  imports: [Icon, ProductPicture, ProductPrice, RouterLink, StarRating],
+  imports: [DatePipe, Icon, ProductPicture, ProductPrice, RouterLink, StarRating],
   templateUrl: './product-card.html',
   styleUrl: './product-card.css',
 })
@@ -35,6 +37,7 @@ export class ProductCard {
   private readonly promotion = inject(PromotionService);
   protected readonly isSponsored = computed(() => this.promotion.isActive(this.product().id));
   protected readonly rating = computed(() => this.review.summary(this.product().id));
+  protected readonly arrivesOn = inject(PinCodeService).arrivesOn;
   protected readonly isSoldOut = computed(() => !totalStock(this.product()));
   /** With several colours or sizes the shopper chooses on the product page. */
   protected readonly hasOptions = computed(() => this.product().variants.length > 1);

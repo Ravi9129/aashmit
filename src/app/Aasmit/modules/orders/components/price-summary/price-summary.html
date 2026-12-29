@@ -43,8 +43,14 @@
       <dd>₹{{ totals().cashFee | number }}</dd>
     </div>
   }
+  @if (totals().walletUsed) {
+    <div>
+      <dt>From your wallet</dt>
+      <dd class="saving">-₹{{ totals().walletUsed | number }}</dd>
+    </div>
+  }
   <div class="total">
-    <dt>Total</dt>
+    <dt>{{ totals().walletUsed ? 'Left to pay' : 'Total' }}</dt>
     <dd>₹{{ totals().total | number }}</dd>
   </div>
 </dl>

@@ -1,0 +1,144 @@
+:host {
+  position: fixed;
+  z-index: 9;
+  right: 16px;
+  bottom: calc(16px + var(--bottom-bar, 0px));
+}
+
+.open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px 0 14px;
+  border: 1px solid var(--color-accent);
+  border-radius: 23px;
+  background: var(--color-brand-deep);
+  box-shadow: var(--shadow-raised);
+  color: #fff;
+  font-weight: 600;
+}
+
+.open app-icon {
+  color: var(--color-accent);
+}
+
+/* Only the picture on phones, so it covers less. The word stays for screen readers. */
+@media (max-width: 767px) {
+  .open {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .open span {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
+.window {
+  display: flex;
+  flex-direction: column;
+  width: min(370px, calc(100vw - 32px));
+  max-height: min(560px, calc(100dvh - 150px));
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 16px;
+  background: var(--color-brand-deep);
+  color: #fff;
+}
+
+header .icon-button:hover {
+  background: rgb(255 255 255 / 0.15);
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+.messages {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+  min-height: 120px;
+  padding: 14px;
+}
+
+.message {
+  display: grid;
+  gap: 6px;
+  justify-self: start;
+  max-width: 88%;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  font-size: 0.9375rem;
+}
+
+.message a {
+  color: var(--color-brand);
+  font-weight: 600;
+}
+
+.own {
+  justify-self: end;
+  background: var(--color-accent-soft);
+}
+
+ul {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-line);
+}
+
+li button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 18px;
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+li button:hover {
+  border-color: var(--color-brand);
+}
+
+form {
+  display: flex;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+}
+
+@media print {
+  :host {
+    display: none;
+  }
+}

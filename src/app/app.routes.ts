@@ -5,14 +5,18 @@ import { ARTICLE_ROUTES } from '@modules/articles/articles.routes';
 import { BRAND_ROUTES } from '@modules/brands/brands.routes';
 import { CLOTHING_ROUTES } from '@modules/clothing/clothing.routes';
 import { COMPARE_ROUTES } from '@modules/compare/compare.routes';
+import { GIFT_CARD_ROUTES } from '@modules/gift-cards/gift-cards.routes';
 import { JEWELLERY_ROUTES } from '@modules/jewellery/jewellery.routes';
 import { NOTIFICATION_ROUTES } from '@modules/notifications/notifications.routes';
 import { OFFER_ROUTES } from '@modules/offers/offers.routes';
 import { ORDER_TRACKING_ROUTES } from '@modules/order-tracking/order-tracking.routes';
 import { ORDER_ROUTES } from '@modules/orders/orders.routes';
 import { PRODUCT_ROUTES } from '@modules/products/products.routes';
+import { REFERRAL_ROUTES } from '@modules/referrals/referrals.routes';
 import { REWARD_ROUTES } from '@modules/rewards/rewards.routes';
+import { SHARED_LIST_ROUTES } from '@modules/shared-lists/shared-lists.routes';
 import { STORE_ROUTES } from '@modules/stores/stores.routes';
+import { WALLET_ROUTES } from '@modules/wallet/wallet.routes';
 import { StoreLayout } from '@pages/components/store-layout/store-layout';
 import { PAGE_ROUTES } from '@pages/pages.routes';
 import { SELLER_REGISTER_ROUTES, SELLER_ROUTES } from '@seller/seller.routes';
@@ -44,6 +48,10 @@ export const routes: Routes = [
       ...ARTICLE_ROUTES,
       ...ORDER_ROUTES,
       ...REWARD_ROUTES,
+      ...WALLET_ROUTES,
+      ...GIFT_CARD_ROUTES,
+      ...REFERRAL_ROUTES,
+      ...SHARED_LIST_ROUTES,
       ...NOTIFICATION_ROUTES,
       ...USER_ROUTES,
       // Keep last: the page routes end with the "not found" page.

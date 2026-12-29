@@ -18,6 +18,7 @@ export const DEFAULT_MARKETPLACE_SETTINGS: MarketplaceSettings = {
   giftWrapFee: 49,
   rewardPoints: true,
   rewardPercent: 2,
+  referralAmount: 100,
   announcement: '',
   returnWindowDays: 7,
   payoutHoldDays: 7,

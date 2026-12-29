@@ -37,6 +37,13 @@
   --shadow-raised: 0 2px 6px rgb(74 7 25 / 0.08), 0 18px 40px rgb(74 7 25 / 0.16);
 }
 
+/* Lifts the round buttons when a bar is open at the bottom of a phone. */
+@media (max-width: 899px) {
+  body:has(app-buy-bar .visible, app-compare-bar > *) {
+    --bottom-bar: 72px;
+  }
+}
+
 @media (min-width: 768px) {
   :root {
     --page-gutter: 40px;

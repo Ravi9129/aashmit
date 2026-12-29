@@ -1,0 +1,37 @@
+<app-console-page
+  heading="Searches"
+  description="Words without products come first: add such a product, or use the word in a title."
+>
+  @if (searches().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Searched for</th>
+            <th scope="col">Times</th>
+            <th scope="col">Products found</th>
+            <th scope="col">Last time</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (search of searches(); track search.id) {
+            <tr>
+              <td>{{ search.id }}</td>
+              <td>{{ search.count }}</td>
+              <td>
+                @if (search.found) {
+                  {{ search.found }}
+                } @else {
+                  <span class="problem">None</span>
+                }
+              </td>
+              <td>{{ search.lastOn | date: 'd MMM y' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="Nobody has searched yet" />
+  }
+</app-console-page>

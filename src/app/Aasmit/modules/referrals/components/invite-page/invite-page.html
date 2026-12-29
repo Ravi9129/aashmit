@@ -1,0 +1,39 @@
+<app-page-header heading="Invite friends" [parents]="parents" />
+<div class="container layout">
+  <section class="panel stack" aria-labelledby="invite-heading">
+    @if (amount()) {
+      <h2 id="invite-heading">
+        ₹{{ amount() | number }} for you, ₹{{ amount() | number }} for them
+      </h2>
+      <p class="code">{{ code() }}</p>
+      <div class="actions">
+        <button type="button" class="button" (click)="share()">Share your code</button>
+        <span role="status">{{ isCopied() ? 'Copied. Paste it in a message.' : '' }}</span>
+      </div>
+      <ol>
+        <li>Your friend creates an account with your code.</li>
+        <li>They place their first order and keep it.</li>
+        <li>After the return days, both of you get the money in the wallet.</li>
+      </ol>
+    } @else {
+      <h2 id="invite-heading">Invites are switched off now</h2>
+      <p>Money you already earned stays in your wallet.</p>
+    }
+  </section>
+  <section class="panel" aria-labelledby="joined-heading">
+    <h2 id="joined-heading">Your invites</h2>
+    <ul>
+      @for (reward of rewards(); track reward.id) {
+        <li>
+          <span>{{ reward.label }}</span>
+          <strong>₹{{ reward.amount | number }}</strong>
+          <span class="muted">
+            {{ reward.readyOn ? 'In your wallet' : 'After the first order' }}
+          </span>
+        </li>
+      } @empty {
+        <li class="muted">Nobody joined yet.</li>
+      }
+    </ul>
+  </section>
+</div>

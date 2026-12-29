@@ -33,6 +33,9 @@ export class OrderActions {
     { value: '', label: 'Choose a courier' },
     ...this.couriers().map(({ name }) => ({ value: name, label: name })),
   ]);
+  /** Told by the shopper at the door. Older orders have none. */
+  protected readonly deliveryCode = this.fb.control('');
+  protected readonly isCodeWrong = signal(false);
   protected readonly collectedAs = this.fb.control<'cash' | 'upi'>('cash');
   protected readonly collectOptions = [
     { value: 'cash', label: 'Cash' },
@@ -61,6 +64,11 @@ export class OrderActions {
   };
 
   protected advance(status: OrderStatusId): void {
+    if (status === 'delivered') {
+      const { deliveryCode } = this.order();
+      this.isCodeWrong.set(!!deliveryCode && deliveryCode !== this.deliveryCode.value.trim());
+      if (this.isCodeWrong()) return;
+    }
     if (status === 'delivered') this.orderService.collect(this.order().id, this.collectedAs.value);
     if (status !== 'shipped') {
       this.orderService.advance(this.order().id, status);

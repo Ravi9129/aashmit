@@ -25,6 +25,8 @@ export interface MarketplaceSettings {
   rewardPoints: boolean;
   /** Part of the paid price that comes back as points. */
   rewardPercent: number;
+  /** What a shopper and an invited friend each get. 0 switches invites off. */
+  referralAmount: number;
   /** Message above the navbar. Empty shows the free shipping amount. */
   announcement: string;
   returnWindowDays: number;

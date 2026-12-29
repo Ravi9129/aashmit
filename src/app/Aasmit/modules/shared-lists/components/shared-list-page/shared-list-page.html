@@ -1,0 +1,14 @@
+<app-page-header heading="A list for you" description="Someone picked these products for you." />
+<div class="container content">
+  @if (products().length) {
+    <app-product-grid [products]="products()" />
+  } @else {
+    <app-empty-state
+      class="panel"
+      heading="This list is empty"
+      text="The products may no longer be sold."
+    >
+      <a class="button" routerLink="/products">See all products</a>
+    </app-empty-state>
+  }
+</div>
