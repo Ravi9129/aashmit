@@ -1,4 +1,7 @@
-@if (rows().length) {
+@if (action.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
+@if (orders().length) {
   <div class="table-scroll">
     <table class="data-table">
       <thead>
@@ -14,45 +17,52 @@
         </tr>
       </thead>
       <tbody>
-        @for (row of rows(); track row.order.id) {
+        @for (order of orders(); track order.purchaseOrderId) {
           <tr>
-            <td>{{ row.order.id }}</td>
-            <td>{{ row.vendorName }}</td>
+            <td>{{ order.purchaseOrderNumber }}</td>
+            <td>{{ order.vendorName }}</td>
             <td>
-              {{ row.productName }}<br /><span class="muted">{{ row.option }}</span>
+              {{ order.productName }}<br /><span class="muted">{{ optionOf(order) }}</span>
             </td>
-            <td>{{ row.order.quantity }}</td>
-            <td>₹{{ row.order.quantity * row.order.unitCost | number }}</td>
-            <td>{{ row.order.neededBy | date: 'd MMM y' }}</td>
+            <td>{{ order.quantity }}</td>
+            <td>₹{{ order.quantity * order.unitCost | number }}</td>
+            <td>{{ order.neededBy | date: 'd MMM y' }}</td>
             <td>
-              <app-status-badge [label]="row.status.label" [tone]="row.status.tone" />
-              @if (row.order.statusReason; as reason) {
+              <app-status-badge
+                [label]="labels[order.status].label"
+                [tone]="labels[order.status].tone"
+              />
+              @if (order.statusReason; as reason) {
                 <br /><span class="muted">{{ reason }}</span>
               }
-              @if (row.order.receipt; as receipt) {
+              @if (order.goodPieces !== null) {
                 <br /><span class="muted"
-                  >{{ receipt.goodPieces }} good, {{ receipt.damagedPieces }} damaged</span
+                  >{{ order.goodPieces }} good, {{ order.damagedPieces }} damaged</span
                 >
-                @if (receipt.note) {
-                  <br /><span class="muted">{{ receipt.note }}</span>
+                @if (order.receiptNote) {
+                  <br /><span class="muted">{{ order.receiptNote }}</span>
                 }
               }
             </td>
             <td>
               <div class="actions">
                 @for (button of buttons; track button.status) {
-                  @if (can(row.order, button.status)) {
+                  @if (can(order, button.status)) {
                     <button
                       type="button"
                       class="button button--small"
-                      (click)="move(row.order.id, button.status)"
+                      (click)="move(order.purchaseOrderId, button.status)"
                     >
                       {{ button.label }}
                     </button>
                   }
                 }
-                @if (can(row.order, 'declined')) {
-                  <button type="button" class="text-button" (click)="decliningId.set(row.order.id)">
+                @if (can(order, 'declined')) {
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="decliningId.set(order.purchaseOrderId)"
+                  >
                     Decline
                   </button>
                 }
@@ -76,7 +86,7 @@
 <app-reason-dialog
   heading="Why do you decline this order?"
   actionLabel="Decline order"
-  [open]="!!decliningId()"
+  [open]="decliningId() !== null"
   (confirmed)="decline($event)"
   (closed)="decliningId.set(null)"
 />

@@ -1,27 +1,20 @@
-import { TestBed } from '@angular/core/testing';
-import { CatalogService } from '@modules/products/catalog/services/catalog.service';
-import { OWN_SELLER_ID } from '@shared/data/own-store.data';
+import { fakeApi, refuse } from '@shared/testing/fake-api';
 import { render } from '@shared/testing/render';
-import { SellerAccountService } from '../../services/seller-account.service';
-import { HolidayMode } from './holiday-mode';
+import { signInAs } from '@shared/testing/sign-in-as';
+import { sampleCompany } from '../../testing/sample-company';
+import { StoreDetailsPage } from '../store-details-page/store-details-page';
 
 describe('HolidayMode', () => {
-  it('hides the products of the store and brings them back', () => {
+  it('switches the store, or says why not', async () => {
     localStorage.clear();
-    const sellers = TestBed.inject(SellerAccountService);
-    const catalog = TestBed.inject(CatalogService);
-    const count = catalog.products().length;
-    sellers.setAway(OWN_SELLER_ID, true);
-    expect(catalog.products()).toEqual([]);
-    sellers.setAway(OWN_SELLER_ID, false);
-    expect(catalog.products().length).toBe(count);
-  });
-
-  it('switches the store of the seller', async () => {
-    localStorage.clear();
-    const sellers = TestBed.inject(SellerAccountService);
-    const { element } = await render(HolidayMode, { seller: sellers.sellerById(OWN_SELLER_ID)! });
-    element.querySelector<HTMLElement>('input, button')!.click();
-    expect(sellers.sellerById(OWN_SELLER_ID)!.isAway).toBe(true);
+    signInAs({ role: 'seller' });
+    fakeApi()
+      .on('GET /seller/company', sampleCompany())
+      .on('PUT /seller/company', refuse(400, 'Not possible now.'));
+    const { element } = await render(StoreDetailsPage);
+    await vi.waitFor(() => expect(element.querySelector('[role=switch]')).not.toBeNull());
+    element.querySelector<HTMLElement>('[role=switch]')!.click();
+    await vi.waitFor(() => expect(element.textContent).toContain('Not possible now.'));
+    expect(fakeApi().bodies('PUT /seller/company')[0]).toMatchObject({ isAway: true });
   });
 });

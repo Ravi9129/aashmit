@@ -14,7 +14,7 @@ export class SupportTicketForm {
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly form = this.fb.group({
     subject: ['', [Validators.required, Validators.pattern(/\S/)]],
-    orderId: [''],
+    orderNumber: [''],
     text: ['', [Validators.required, Validators.pattern(/\S/)]],
   });
 
@@ -22,6 +22,10 @@ export class SupportTicketForm {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     this.sent.emit(this.form.getRawValue());
+  }
+
+  /** After the question was sent. */
+  clear(): void {
     this.form.reset();
   }
 }

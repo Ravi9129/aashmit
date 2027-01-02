@@ -2,7 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { PageContentService } from '@pages/services/page-content.service';
 import { Icon } from '@shared/components/icon/icon';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SITE_CONFIG } from '@shared/data/site.config';
+import { StoreDetailsService } from '@shared/services/store-details.service';
 
 @Component({
   selector: 'app-faq-page',
@@ -13,7 +13,7 @@ import { SITE_CONFIG } from '@shared/data/site.config';
 export class FaqPage {
   private readonly content = inject(PageContentService);
 
-  protected readonly supportEmail = SITE_CONFIG.supportEmail;
+  protected readonly details = inject(StoreDetailsService).details;
   protected readonly query = signal('');
 
   protected readonly topics = computed(() => {

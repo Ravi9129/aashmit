@@ -8,8 +8,8 @@
     <p>{{ card().message }}</p>
   }
   <p class="code">{{ code() }}</p>
-  @if (card().redeemedOn; as day) {
-    <p class="muted">Used on {{ day | date: 'd MMM y' }}</p>
+  @if (card().isRedeemed) {
+    <p class="muted">Used</p>
   } @else if (card().isBlocked) {
     <p class="problem">Stopped. Please ask our support team.</p>
   } @else {

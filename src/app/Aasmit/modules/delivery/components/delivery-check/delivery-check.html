@@ -7,17 +7,15 @@
       inputmode="numeric"
       maxlength="6"
       autocomplete="postal-code"
-      [value]="pinCode()"
+      [value]="pin.pinCode()"
     />
     <button type="submit" class="button button--outline button--small">Check</button>
   </div>
 </form>
 <p role="status">
-  @if (result(); as item) {
-    @if (item.arrivesOn) {
-      Arrives by <strong>{{ item.arrivesOn | date: 'EEEE, d MMMM' }}</strong>
-    } @else {
-      <span class="problem">{{ item.problem }}</span>
-    }
+  @if (problem() || pin.result()?.problem; as message) {
+    <span class="problem">{{ message }}</span>
+  } @else if (pin.arrivesOn(); as day) {
+    Arrives by <strong>{{ day | date: 'EEEE, d MMMM' }}</strong>
   }
 </p>

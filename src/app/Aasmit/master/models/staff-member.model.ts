@@ -1,11 +1,11 @@
 /** Someone who helps the owner. Opens only the chosen parts of the master area. */
 export interface StaffMember {
-  id: string;
-  name: string;
+  accountId: number;
+  fullName: string;
   email: string;
-  /** Paths from the master menu, for example `/master/orders`. */
+  /** Names of the rights, for example `orders` or `vendor-bills`. */
   sections: string[];
   isActive: boolean;
 }
 
-export type StaffDetails = Pick<StaffMember, 'name' | 'email' | 'sections'>;
+export type StaffDetails = Pick<StaffMember, 'fullName' | 'email' | 'sections'>;

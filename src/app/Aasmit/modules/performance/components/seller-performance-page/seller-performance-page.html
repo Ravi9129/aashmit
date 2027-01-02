@@ -1,39 +1,45 @@
-<app-console-page heading="Performance" description="The Aasmit team sees the same numbers.">
-  @if (performance().orders) {
-    <div class="tiles">
-      <app-stat-tile label="Orders" [value]="performance().orders" path="/seller/orders" />
-      <app-stat-tile
-        label="Packed late"
-        [value]="performance().late + '%'"
-        path="/seller/packing"
-      />
-      <app-stat-tile
-        label="Cancelled"
-        [value]="performance().cancelled + '%'"
-        path="/seller/orders"
-      />
-      <app-stat-tile
-        label="Returned"
-        [value]="performance().returned + '%'"
-        path="/seller/returns"
-      />
-      <app-stat-tile
-        label="Average stars"
-        [value]="performance().rating || 'None yet'"
-        path="/seller/feedback"
-      />
-    </div>
-    <h2>What to do</h2>
-    @if (advice().length) {
-      <ul>
-        @for (text of advice(); track text) {
-          <li>{{ text }}</li>
-        }
-      </ul>
+<app-console-page
+  heading="Performance"
+  description="The Aasmit team sees the same numbers."
+  [problem]="performance.problem()"
+>
+  @if (performance.value(); as item) {
+    @if (item.orders) {
+      <div class="tiles">
+        <app-stat-tile label="Orders" [value]="item.orders" path="/seller/orders" />
+        <app-stat-tile
+          label="Packed late"
+          [value]="item.latePercent + '%'"
+          path="/seller/packing"
+        />
+        <app-stat-tile
+          label="Cancelled"
+          [value]="item.cancelledPercent + '%'"
+          path="/seller/orders"
+        />
+        <app-stat-tile
+          label="Returned"
+          [value]="item.returnedPercent + '%'"
+          path="/seller/returns"
+        />
+        <app-stat-tile
+          label="Average stars"
+          [value]="item.rating || 'None yet'"
+          path="/seller/feedback"
+        />
+      </div>
+      <h2>What to do</h2>
+      @if (item.advice.length) {
+        <ul>
+          @for (text of item.advice; track text) {
+            <li>{{ text }}</li>
+          }
+        </ul>
+      } @else {
+        <p>Everything is fine. Keep going.</p>
+      }
     } @else {
-      <p>Everything is fine. Keep going.</p>
+      <app-empty-state heading="No orders yet" text="Your numbers appear after the first order." />
     }
-  } @else {
-    <app-empty-state heading="No orders yet" text="Your numbers appear after the first order." />
   }
 </app-console-page>

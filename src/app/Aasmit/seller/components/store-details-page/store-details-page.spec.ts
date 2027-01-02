@@ -1,23 +1,25 @@
-import { TestBed } from '@angular/core/testing';
-import { clickText, fill } from '@shared/testing/render';
-import { TEST_USERS } from '@users/core/data/test-users.data';
-import { SessionService } from '@users/core/services/session.service';
-import { SellerAccountService } from '../../services/seller-account.service';
+import { fakeApi } from '@shared/testing/fake-api';
+import { clickText, fill, render } from '@shared/testing/render';
+import { signInAs } from '@shared/testing/sign-in-as';
+import { sampleCompany } from '../../testing/sample-company';
 import { StoreDetailsPage } from './store-details-page';
 
 describe('StoreDetailsPage', () => {
-  it('saves the store name', async () => {
+  it('saves the store name and keeps holiday mode as it is', async () => {
     localStorage.clear();
-    TestBed.inject(SessionService).signIn(TEST_USERS[3]);
-    const fixture = TestBed.createComponent(StoreDetailsPage);
+    signInAs({ role: 'seller' });
+    fakeApi()
+      .on('GET /seller/company', sampleCompany({ isAway: true }))
+      .on('PUT /seller/company', ({ body }: { body: object }) => ({ ...sampleCompany(), ...body }));
+    const { fixture, element } = await render(StoreDetailsPage);
+    await vi.waitFor(() => expect(element.querySelector('app-seller-form')).not.toBeNull());
     await fixture.whenStable();
-    fill(fixture.nativeElement, 'app-seller-form input', 'Meera Studio');
-    clickText(fixture.nativeElement, 'Save details');
-    await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Saved.');
-    expect(TestBed.inject(SellerAccountService).sellerById('meera-crafts')).toMatchObject({
+    fill(element, 'app-seller-form input', 'Meera Studio');
+    clickText(element, 'Save details');
+    await vi.waitFor(() => expect(element.textContent).toContain('Saved.'));
+    expect(fakeApi().bodies('PUT /seller/company')[0]).toMatchObject({
       storeName: 'Meera Studio',
-      status: 'approved',
+      isAway: true,
     });
   });
 });

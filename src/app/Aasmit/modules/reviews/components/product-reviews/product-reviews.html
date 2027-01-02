@@ -2,14 +2,14 @@
   <h2 id="reviews-heading">Ratings and reviews</h2>
   <div class="layout">
     <div class="stack side">
-      @if (summary().count) {
+      @if (summary()?.count && summary(); as shown) {
         <app-rating-summary
-          [summary]="summary()"
+          [summary]="shown"
           [selectedStars]="stars()"
           (starsSelected)="stars.set($event)"
         />
       }
-      @if (canReview()) {
+      @if (reviewable()) {
         <button
           type="button"
           class="button button--outline"
@@ -23,18 +23,21 @@
       }
     </div>
     <div>
+      @if (problem(); as message) {
+        <p class="problem" role="alert">{{ message }}</p>
+      }
       @if (isWriting()) {
         <app-review-form [review]="ownReview()" [hasSizes]="hasSizes()" (saved)="save($event)" />
       }
-      @if (summary().count) {
+      @if (summary()?.count) {
         <app-review-highlights
-          [reviews]="allReviews()"
-          [selected]="topic()"
-          (changed)="topic.set($event)"
+          [highlights]="answer()?.highlights ?? []"
+          [selected]="topicId()"
+          (changed)="topicId.set($event)"
         />
         <app-review-filters [filter]="filter()" (changed)="filter.set($event)" />
       }
-      @if (visibleReviews().length) {
+      @if (reviews().length) {
         <label class="sort">
           Sort by
           <select #select (change)="changeSort(select.value)">
@@ -43,18 +46,23 @@
             }
           </select>
         </label>
-        @for (review of visibleReviews(); track review.id) {
+        @for (review of reviews(); track review.productReviewId) {
           <app-review-item
             [review]="review"
-            [customerId]="customerId()"
-            (helpfulToggled)="toggleHelpful(review.id)"
+            [canRate]="!!customerId() && review.productReviewId !== ownReview()?.productReviewId"
+            (helpfulToggled)="toggleHelpful(review)"
           />
+        }
+        @if (hasMore()) {
+          <button type="button" class="button button--outline" (click)="showMore()">
+            Show more reviews
+          </button>
         }
       } @else {
         <app-empty-state
-          [heading]="summary().count ? 'No review matches these filters' : 'No reviews yet'"
+          [heading]="summary()?.count ? 'No review matches these filters' : 'No reviews yet'"
           [text]="
-            summary().count ? 'Choose fewer filters.' : 'Be the first to review it after delivery.'
+            summary()?.count ? 'Choose fewer filters.' : 'Be the first to review it after delivery.'
           "
         />
       }

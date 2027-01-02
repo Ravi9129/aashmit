@@ -1,37 +1,42 @@
-/** Three colours. Every other colour of the store is made from them. */
 export interface ThemeColors {
-  /** Buttons, links and dark areas. */
   main: string;
-  /** Highlights and the button of a banner. */
   accent: string;
-  /** Behind the white blocks. */
   background: string;
 }
 
+/** Ready-made colours. */
 export interface Theme {
-  id: string;
+  themeId: number;
   name: string;
-  colors: ThemeColors;
+  mainColor: string;
+  accentColor: string;
+  backgroundColor: string;
 }
 
 export interface FontPair {
-  id: string;
+  fontPairId: number;
   name: string;
-  heading: string;
-  text: string;
+  headingFont: string;
+  textFont: string;
   headingWeight: number;
+}
+
+export interface AppearanceChoices {
+  themes: Theme[];
+  fontPairs: FontPair[];
 }
 
 export type TextSize = 'small' | 'normal' | 'large';
 
-/** How the whole store looks. Controlled by the master team. */
+/** How the whole store looks. */
 export interface StoreAppearance {
-  id: 'appearance';
-  colors: ThemeColors;
-  fontPairId: string;
+  mainColor: string;
+  accentColor: string;
+  backgroundColor: string;
+  fontPair: FontPair;
   textSize: TextSize;
-  /** Picture as a data address. Empty shows the built-in logo. */
-  logoUrl: string;
-  lightLogoUrl: string;
+  /** Null shows the Aasmit logo. */
+  logoUrl: string | null;
+  lightLogoUrl: string | null;
   tagline: string;
 }

@@ -12,7 +12,7 @@ import { Order, ORDER_STEPS } from '../../models/order.model';
   styleUrl: './order-timeline.css',
 })
 export class OrderTimeline {
-  readonly order = input.required<Order>();
+  readonly order = input.required<Pick<Order, 'events' | 'status' | 'shipment'>>();
 
   protected readonly steps = computed(() => {
     const { events, status } = this.order();

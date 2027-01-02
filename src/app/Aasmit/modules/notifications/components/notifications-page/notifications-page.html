@@ -1,26 +1,54 @@
 <app-page-header heading="Notifications" [parents]="parents" />
-<div class="container">
-  @if (items().length) {
+<div class="container stack">
+  @if (list.value().items.length) {
     <ul class="panel">
-      @for (item of items(); track item.id) {
+      @for (item of list.value().items; track item.customerNotificationId) {
         <li>
           <div>
             <a [routerLink]="item.path">{{ item.title }}</a>
             <p>{{ item.text }}</p>
           </div>
-          @if (item.stockAlertId; as alertId) {
-            <button type="button" class="text-button" (click)="remove(alertId)">Remove</button>
-          } @else {
-            <time class="muted">{{ item.on | date: 'd MMM, h:mm a' }}</time>
-          }
+          <time class="muted">{{ item.createdAt | date: 'd MMM, h:mm a' }}</time>
         </li>
       }
     </ul>
+  } @else if (list.problem()) {
+    <p class="problem" role="alert">{{ list.problem() }}</p>
+  } @else if (list.isLoading()) {
+    <p class="panel" role="status">Loading your news…</p>
   } @else {
     <app-empty-state
       class="panel"
       heading="Nothing new"
       text="Order updates, refunds and stock alerts appear here."
     />
+  }
+  @if (customerAlert.alerts.value().stockAlerts.length) {
+    <section class="panel" aria-labelledby="alerts-heading">
+      <h2 id="alerts-heading">You are waiting for</h2>
+      <ul>
+        @for (
+          alert of customerAlert.alerts.value().stockAlerts;
+          track alert.variant.productVariantId
+        ) {
+          <li>
+            <div>
+              <a [routerLink]="['/products', alert.variant.slug]">{{ alert.variant.name }}</a>
+              <p>
+                {{ alert.variant.color }}{{ alert.variant.size ? ', ' + alert.variant.size : ''
+                }}{{ alert.isReady ? ': back in stock' : '' }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="text-button"
+              (click)="customerAlert.setStockAlert('' + alert.variant.productVariantId, false)"
+            >
+              Remove
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
   }
 </div>

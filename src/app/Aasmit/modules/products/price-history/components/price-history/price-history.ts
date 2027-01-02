@@ -11,12 +11,8 @@ import { PriceHistoryService } from '../../services/price-history.service';
   styleUrl: './price-history.css',
 })
 export class PriceHistoryList {
-  private readonly priceHistory = inject(PriceHistoryService);
-
   readonly product = input.required<Product>();
   /** Newest first. */
-  protected readonly points = computed(() =>
-    [...this.priceHistory.points(this.product().id)].reverse(),
-  );
+  protected readonly points = inject(PriceHistoryService).points(() => this.product().id).value;
   protected readonly lowest = computed(() => Math.min(...this.points().map(({ price }) => price)));
 }

@@ -1,4 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { FormField } from '@shared/components/form-field/form-field';
@@ -17,6 +18,7 @@ export class BulkOrderPage {
 
   protected readonly minimum = MINIMUM_BULK_PIECES;
   protected readonly isSent = signal(false);
+  protected readonly problem = signal('');
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, Validators.pattern(/\S/)]],
     company: [''],
@@ -27,10 +29,15 @@ export class BulkOrderPage {
     text: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(1000)]],
   });
 
-  protected send(): void {
+  protected async send(): Promise<void> {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
-    this.bulkRequest.send(this.form.getRawValue());
-    this.isSent.set(true);
+    this.problem.set('');
+    try {
+      await this.bulkRequest.send(this.form.getRawValue());
+      this.isSent.set(true);
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    }
   }
 }

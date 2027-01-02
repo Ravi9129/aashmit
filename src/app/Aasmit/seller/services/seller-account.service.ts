@@ -1,55 +1,31 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { OWN_SELLER_ID } from '@shared/data/own-store.data';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId } from '@shared/utils/create-id';
-import { SELLER_ACCOUNTS } from '../data/seller-accounts.data';
-import { SellerAccount, SellerDetails, SellerStatus } from '../models/seller-account.model';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { Page } from '@shared/api/models/page.model';
+import { ApiQuery } from '@shared/api/utils/api-params';
+import { SellerAccount } from '../models/seller-account.model';
+import { SellerStatus } from '../models/seller-company.model';
 
+/** Sellers of the store, for the master team. */
 @Injectable({ providedIn: 'root' })
 export class SellerAccountService {
-  private readonly records = inject(LocalCollectionService).open<SellerAccount>(
-    'sellers',
-    SELLER_ACCOUNTS,
-  );
+  private readonly api = inject(ApiClient);
 
-  readonly sellers = this.records.all;
-  /** Everyone except our own store. */
-  readonly otherSellers = computed(() => this.sellers().filter(({ id }) => id !== OWN_SELLER_ID));
-
-  sellerById(id: string): SellerAccount | undefined {
-    return this.records.find(id);
-  }
-
-  apply(details: SellerDetails): SellerAccount {
-    const seller: SellerAccount = {
-      ...details,
-      id: createId('SEL'),
-      status: 'in-review',
-      appliedOn: new Date().toISOString(),
-    };
-    this.records.save(seller);
-    return seller;
-  }
-
-  updateDetails(id: string, details: SellerDetails): void {
-    const seller = this.sellerById(id);
-    // A rejected seller who corrects the details goes back to the review list.
-    const again = seller?.status === 'rejected';
-    this.records.update(id, {
-      ...details,
-      ...(again && { status: 'in-review', statusReason: undefined }),
+  sellers(query: () => ApiQuery): ApiData<Page<SellerAccount>> {
+    return this.api.load<Page<SellerAccount>>(() => ({ path: '/master/sellers', query: query() }), {
+      items: [],
+      total: 0,
     });
   }
 
-  setCashOnDelivery(id: string, isAllowed: boolean): void {
-    this.records.update(id, { cashOnDeliveryBlocked: !isAllowed });
+  /** The seller gets an email. */
+  async setStatus(sellerId: number, status: SellerStatus, reason = ''): Promise<void> {
+    await this.api.send(this.api.put(`/master/sellers/${sellerId}/status`, { status, reason }));
   }
 
-  setAway(id: string, isAway: boolean): void {
-    this.records.update(id, { isAway });
-  }
-
-  setStatus(id: string, status: SellerStatus, statusReason?: string): void {
-    if (id !== OWN_SELLER_ID) this.records.update(id, { status, statusReason });
+  async setCashOnDelivery(sellerId: number, isAllowed: boolean): Promise<void> {
+    await this.api.send(
+      this.api.put(`/master/sellers/${sellerId}/cash-on-delivery`, { isAllowed }),
+    );
   }
 }

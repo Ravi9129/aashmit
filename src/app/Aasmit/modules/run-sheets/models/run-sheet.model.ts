@@ -1,15 +1,15 @@
-import { Order } from '@modules/orders/models/order.model';
-
-export interface RunSheetStop {
-  order: Order;
-  /** Cash or UPI to collect at the door. 0 when it is paid. */
-  toCollect: number;
-}
+import { TeamOrderAnswer } from '@modules/orders/models/order-answer.model';
+import { TeamOrder } from '@modules/orders/models/team-order.model';
 
 /** Everything one courier delivers now. */
 export interface RunSheet {
+  courierId: number;
   courierName: string;
-  /** Sorted by PIN code, so near addresses are together. */
-  stops: RunSheetStop[];
   toCollect: number;
+  /** Sorted by PIN code, so near addresses are together. */
+  stops: TeamOrder[];
+}
+
+export interface RunSheetAnswer extends Omit<RunSheet, 'stops'> {
+  stops: TeamOrderAnswer[];
 }

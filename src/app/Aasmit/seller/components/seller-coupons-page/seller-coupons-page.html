@@ -1,20 +1,18 @@
 <app-console-page
   heading="Coupons"
   description="They work only for your products, and the discount is taken from your earnings."
+  [problem]="action.problem() || coupons.problem()"
 >
-  @for (item of coupons(); track item.id) {
+  @for (item of coupons.value(); track item.couponId) {
     <app-toggle-field
-      [label]="item.id"
-      [hint]="describe(item)"
+      [label]="item.code"
+      [hint]="describe(item, departments())"
       [checked]="item.isActive"
-      (changed)="setActive(item.id, $event)"
+      (changed)="setActive(item, $event)"
     />
   } @empty {
     <p class="muted">You have no coupons yet.</p>
   }
-  <h2>Add or replace a coupon</h2>
-  @if (problem()) {
-    <p class="problem" role="alert">{{ problem() }}</p>
-  }
-  <app-coupon-editor (saved)="save($event)" />
+  <h2>Add a coupon</h2>
+  <app-coupon-editor #editor (saved)="add($event, editor)" />
 </app-console-page>

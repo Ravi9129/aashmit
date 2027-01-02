@@ -14,5 +14,7 @@
     <router-outlet />
   } @else if (seller(); as item) {
     <app-seller-status-panel [seller]="item" />
+  } @else if (company.problem(); as problem) {
+    <p class="problem" role="alert">{{ problem }}</p>
   }
 </app-console-layout>

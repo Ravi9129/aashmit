@@ -1,8 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SessionService } from '../../core/services/session.service';
 import { CustomerService } from '../../services/customer.service';
 
 @Component({
@@ -13,24 +13,31 @@ import { CustomerService } from '../../services/customer.service';
 })
 export class ProfilePage {
   private readonly customer = inject(CustomerService);
-  private readonly customerId = inject(SessionService).customerId;
-  private readonly fb = inject(NonNullableFormBuilder);
 
-  protected readonly form = this.fb.group({
+  protected readonly form = inject(NonNullableFormBuilder).group({
     fullName: ['', [Validators.required, Validators.pattern(/\S/)]],
     phone: ['', Validators.pattern(/^[6-9]\d{9}$/)],
-    email: ['', Validators.email],
+    // The address for signing in, so it is only shown.
+    email: [{ value: '', disabled: true }],
   });
   protected readonly isSaved = signal(false);
+  protected readonly problem = signal('');
 
   constructor() {
-    this.form.patchValue(this.customer.profile(this.customerId()));
+    effect(() => this.form.patchValue(this.customer.profile.value()));
   }
 
-  protected save(): void {
+  protected async save(): Promise<void> {
     this.form.markAllAsTouched();
+    this.isSaved.set(false);
+    this.problem.set('');
     if (this.form.invalid) return;
-    this.customer.saveProfile({ id: this.customerId(), ...this.form.getRawValue() });
-    this.isSaved.set(true);
+    const { fullName, phone } = this.form.getRawValue();
+    try {
+      await this.customer.saveProfile(fullName.trim(), phone);
+      this.isSaved.set(true);
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    }
   }
 }

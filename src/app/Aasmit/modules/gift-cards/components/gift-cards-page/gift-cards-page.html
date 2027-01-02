@@ -15,7 +15,7 @@
   <section class="panel stack" aria-labelledby="own-gift-heading">
     <h2 id="own-gift-heading">Cards you bought</h2>
     <p role="status">{{ message() }}</p>
-    @for (card of cards(); track card.id) {
+    @for (card of cards(); track card.giftCardId) {
       <app-gift-card-tile [card]="card" />
     } @empty {
       <p class="muted">The code of a new card appears here.</p>
@@ -23,4 +23,4 @@
     <p>Did you get a gift card? <a routerLink="/wallet">Add it to your wallet</a></p>
   </section>
 </div>
-<app-online-payment [request]="paymentRequest()" (paid)="finish($event)" (failed)="fail($event)" />
+<app-online-payment [request]="paymentRequest()" (paid)="finish()" (failed)="fail($event)" />

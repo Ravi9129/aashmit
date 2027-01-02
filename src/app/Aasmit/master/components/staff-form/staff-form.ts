@@ -22,6 +22,8 @@ export class StaffForm {
 
   protected save(sections: string[]): void {
     this.form.markAllAsTouched();
-    if (this.form.valid) this.saved.emit({ ...this.form.getRawValue(), sections });
+    if (this.form.invalid) return;
+    const { name, email } = this.form.getRawValue();
+    this.saved.emit({ fullName: name.trim(), email: email.trim(), sections });
   }
 }

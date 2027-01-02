@@ -1,17 +1,15 @@
 <app-page-header heading="Brands" description="Every brand you can buy on Aasmit." />
+@if (problem()) {
+  <p class="container problem" role="alert">{{ problem() }}</p>
+}
 <ul class="container">
-  @for (item of brands(); track item.brand.id) {
+  @for (brand of brands(); track brand.brandId) {
     <li class="panel">
-      <a [routerLink]="['/brands', item.brand.id]">
-        <span class="pictures" aria-hidden="true">
-          @for (product of item.products.slice(0, 3); track product.id) {
-            <app-product-picture [artwork]="product.artwork" [imageUrl]="product.imageUrl" />
-          }
-        </span>
-        <strong>{{ item.brand.name }}</strong>
-        <span>{{ item.brand.description }}</span>
+      <a [routerLink]="['/brands', brand.slug]">
+        <strong>{{ brand.name }}</strong>
+        <span>{{ brand.description }}</span>
         <span class="muted">
-          {{ item.products.length }} {{ item.products.length === 1 ? 'product' : 'products' }}
+          {{ brand.productCount }} {{ brand.productCount === 1 ? 'product' : 'products' }}
         </span>
       </a>
     </li>

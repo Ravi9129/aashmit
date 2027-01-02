@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
+import { ApiAction } from '@shared/api/utils/api-action';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { StatusBadge } from '@shared/components/status-badge/status-badge';
@@ -21,6 +22,13 @@ const STATUS: Record<BulkRequestStatus, { label: string; tone: BadgeTone }> = {
   styleUrl: './team-bulk-orders-page.css',
 })
 export class TeamBulkOrdersPage {
-  protected readonly bulkRequest = inject(BulkRequestService);
+  private readonly bulkRequest = inject(BulkRequestService);
+  protected readonly requests = this.bulkRequest.list();
+  protected readonly action = new ApiAction();
   protected readonly status = STATUS;
+
+  protected async setStatus(id: number, status: BulkRequestStatus): Promise<void> {
+    await this.action.run(() => this.bulkRequest.setStatus(id, status));
+    this.requests.reload();
+  }
 }

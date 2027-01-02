@@ -1,8 +1,11 @@
 <button
   type="button"
   class="button button--outline button--small"
-  [disabled]="!orders().length"
+  [disabled]="isEmpty() || action.isBusy()"
   (click)="download()"
 >
   Download for Excel
 </button>
+@if (action.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}

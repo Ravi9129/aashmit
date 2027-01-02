@@ -19,15 +19,10 @@
               [control]="form.controls.invite"
             />
           }
-          @if (isInviteWrong()) {
-            <p class="problem" role="alert">
-              This invite code is not right. Check it, or leave it empty.
-            </p>
+          @if (problem()) {
+            <p class="problem" role="alert">{{ problem() }}</p>
           }
-          @if (isEmailTaken()) {
-            <p class="problem" role="alert">A shopper account with this email already exists.</p>
-          }
-          <button type="submit" class="button">Create account</button>
+          <button type="submit" class="button" [disabled]="isBusy()">Create account</button>
           <p>Already have an account? <a routerLink="/sign-in">Sign in</a></p>
           <p class="muted">
             Want to sell here? <a routerLink="/seller/register">Register as a seller</a>
@@ -36,10 +31,12 @@
       }
       @case ('code') {
         <app-otp-form
-          [codeId]="codeId()"
           [email]="form.controls.email.value"
-          (verified)="signUp()"
-          (emailChanged)="step.set('details')"
+          [problem]="problem()"
+          [isBusy]="isBusy()"
+          (entered)="signUp($event)"
+          (resendAsked)="sendCode()"
+          (emailChanged)="changeDetails()"
         />
       }
       @case ('done') {

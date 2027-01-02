@@ -2,7 +2,8 @@ import { Component, effect, inject, input, linkedSignal, output, signal } from '
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
 import { FIT_ANSWERS, FitAnswerId } from '../../data/fit-answers.data';
-import { ProductReview, ReviewDetails } from '../../models/review.model';
+import { ReviewDetails } from '../../models/review.model';
+import { StoreReview } from '../../models/store-review.model';
 import { ReviewPhotosField } from '../review-photos-field/review-photos-field';
 
 /** Stars, title and text. Starts with the earlier review when there is one. */
@@ -16,7 +17,7 @@ import { ReviewPhotosField } from '../review-photos-field/review-photos-field';
 export class ReviewForm {
   /** Asks how it fits. Only for products with sizes. */
   readonly hasSizes = input(false);
-  readonly review = input<ProductReview>();
+  readonly review = input<Pick<StoreReview, 'rating' | 'title' | 'text' | 'photoUrls' | 'fit'>>();
   readonly saved = output<ReviewDetails>();
 
   protected readonly fitAnswers = FIT_ANSWERS;
@@ -28,7 +29,9 @@ export class ReviewForm {
     text: ['', [Validators.required, Validators.maxLength(2000)]],
   });
   protected readonly photoUrls = linkedSignal(() => this.review()?.photoUrls ?? []);
-  protected readonly fit = linkedSignal<FitAnswerId | undefined>(() => this.review()?.fit);
+  protected readonly fit = linkedSignal<FitAnswerId | undefined>(
+    () => this.review()?.fit ?? undefined,
+  );
   protected readonly isRatingMissing = signal(false);
 
   constructor() {

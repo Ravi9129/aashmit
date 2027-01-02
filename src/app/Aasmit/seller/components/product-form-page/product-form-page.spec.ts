@@ -1,46 +1,46 @@
-import { TestBed } from '@angular/core/testing';
-import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
-import { CategoryService } from '@modules/products/categories/services/category.service';
-import { clickText, fill } from '@shared/testing/render';
-import { TEST_USERS } from '@users/core/data/test-users.data';
-import { SessionService } from '@users/core/services/session.service';
+import { fakeApi, refuse } from '@shared/testing/fake-api';
+import { clickText, fill, render } from '@shared/testing/render';
+import { sampleTeamProduct } from '@modules/products/catalog/testing/sample-team-product';
 import { ProductFormPage } from './product-form-page';
 
 describe('ProductFormPage', () => {
-  it('does not open the product of another seller', async () => {
-    localStorage.clear();
-    TestBed.inject(SessionService).signIn(TEST_USERS[3]);
-    const fixture = TestBed.createComponent(ProductFormPage);
-    fixture.componentRef.setInput('productId', 'blue-stone-ring');
-    await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Product not found');
-  });
+  const choices = {
+    categories: [{ categoryId: 4, slug: 'rings', label: 'Rings', departmentLabel: 'Jewellery' }],
+    brands: [{ brandId: 6, name: 'Meera' }],
+  };
 
-  it('saves changes to an own product and sends it for review', async () => {
-    localStorage.clear();
-    TestBed.inject(SessionService).signIn(TEST_USERS[3]);
-    const fixture = TestBed.createComponent(ProductFormPage);
-    fixture.componentRef.setInput('productId', 'meera-emerald-drops');
+  it('saves the changes of a product', async () => {
+    fakeApi()
+      .on('GET /seller/products/choices', choices)
+      .on('GET /seller/products/3', sampleTeamProduct())
+      .on('PUT /seller/products/3', sampleTeamProduct());
+    const { fixture, element } = await render(ProductFormPage, { productId: '3' });
+    fill(element, 'input', 'Silver Band');
+    clickText(element, 'Save product');
     await fixture.whenStable();
-    fill(fixture.nativeElement, 'app-form-field input', 'Emerald Drops Two');
-    clickText(fixture.nativeElement, 'Save product');
-    expect(TestBed.inject(ListedProductService).productById('meera-emerald-drops')).toMatchObject({
-      name: 'Emerald Drops Two',
-      brandId: 'meera',
-      status: 'in-review',
+    expect(fakeApi().bodies('PUT /seller/products/3')[0]).toMatchObject({
+      name: 'Silver Band',
+      brandId: 6,
+      hsnCode: '7117',
+      gstPercent: 3,
     });
   });
 
-  it('still saves a product when its category is off', async () => {
-    localStorage.clear();
-    TestBed.inject(SessionService).signIn(TEST_USERS[3]);
-    TestBed.inject(CategoryService).setCategoryActive('earrings', false);
-    const fixture = TestBed.createComponent(ProductFormPage);
-    fixture.componentRef.setInput('productId', 'meera-emerald-drops');
+  it('keeps the form and shows why a product was not saved', async () => {
+    fakeApi()
+      .on('GET /seller/products/choices', choices)
+      .on('GET /seller/products/3', sampleTeamProduct())
+      .on('PUT /seller/products/3', refuse(409, 'This name is taken.'));
+    const { fixture, element } = await render(ProductFormPage, { productId: '3' });
+    clickText(element, 'Save product');
     await fixture.whenStable();
-    fill(fixture.nativeElement, 'app-form-field input', 'Emerald Drops Two');
-    clickText(fixture.nativeElement, 'Save product');
-    const product = TestBed.inject(ListedProductService).productById('meera-emerald-drops');
-    expect(product).toMatchObject({ name: 'Emerald Drops Two', categorySlug: 'earrings' });
+    expect(element.textContent).toContain('This name is taken.');
+    expect(element.querySelector<HTMLInputElement>('input')!.value).toBe('Silver Ring');
+  });
+
+  it('sends a seller without a brand to the brands page', async () => {
+    fakeApi().on('GET /seller/products/choices', { ...choices, brands: [] });
+    const { element } = await render(ProductFormPage);
+    expect(element.querySelector('a[href="/seller/brands"]')).not.toBeNull();
   });
 });

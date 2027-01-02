@@ -8,8 +8,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { createId } from '@shared/utils/create-id';
-import { OnlinePayment } from '@modules/orders/models/order.model';
+import { PaymentKind } from '../../models/payment.model';
 
 /**
  * Stands in for Razorpay while no keys are set (see .env.example). It never asks for card or
@@ -24,16 +23,16 @@ import { OnlinePayment } from '@modules/orders/models/order.model';
 export class TestPaymentDialog {
   readonly amount = input.required<number>();
   readonly open = input.required<boolean>();
-  readonly paid = output<OnlinePayment>();
+  readonly paid = output<PaymentKind>();
   readonly failed = output<void>();
 
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-  protected readonly kinds: { value: OnlinePayment['kind']; label: string }[] = [
+  protected readonly kinds: { value: PaymentKind; label: string }[] = [
     { value: 'upi', label: 'UPI' },
     { value: 'card', label: 'Card' },
     { value: 'net-banking', label: 'Net banking' },
   ];
-  protected readonly kind = signal<OnlinePayment['kind']>('upi');
+  protected readonly kind = signal<PaymentKind>('upi');
 
   constructor() {
     afterRenderEffect(() => {
@@ -44,11 +43,6 @@ export class TestPaymentDialog {
   }
 
   protected pay(): void {
-    this.paid.emit({
-      kind: this.kind(),
-      reference: createId('TEST'),
-      isTest: true,
-      paidOn: new Date().toISOString(),
-    });
+    this.paid.emit(this.kind());
   }
 }

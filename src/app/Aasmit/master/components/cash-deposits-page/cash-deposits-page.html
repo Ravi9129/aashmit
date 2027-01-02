@@ -1,18 +1,24 @@
 <app-console-page
   heading="COD deposits"
   description="Compare each deposit with your bank. A seller is paid for a cash order only after the money is received."
+  [problem]="action.problem() || amounts.problem() || deposits.problem()"
 >
-  <app-amount-row [amounts]="amounts()" />
+  <app-amount-row [amounts]="amountRow()" />
   <h2>Deposits</h2>
-  <app-cash-deposit-table [deposits]="deposits()" [mayDecide]="true" />
-  @if (inHand().length) {
+  <app-cash-deposit-table
+    [deposits]="deposits.value().items"
+    [mayDecide]="true"
+    (confirmed)="confirm($event)"
+    (rejected)="reject($event.cashDepositId, $event.reason)"
+  />
+  @if (amounts.value().couriers.length) {
     <h2>Still with couriers</h2>
     <ul>
-      @for (item of inHand(); track item.courierName) {
+      @for (item of amounts.value().couriers; track item.courierId) {
         <li>
           <strong>{{ item.courierName }}</strong>: ₹{{ item.amount | number }} from
-          {{ item.orderIds.length }}
-          {{ item.orderIds.length === 1 ? 'order' : 'orders' }}
+          {{ item.orderCount }}
+          {{ item.orderCount === 1 ? 'order' : 'orders' }}
         </li>
       }
     </ul>

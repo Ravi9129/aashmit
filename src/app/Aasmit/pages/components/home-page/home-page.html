@@ -5,7 +5,9 @@
     @if (content.heroSlides().length) {
       <app-hero-banner [slides]="content.heroSlides()" />
     }
-    <app-offer-cards [offers]="content.offers()" />
+    @if (content.offers().length) {
+      <app-offer-cards [offers]="content.offers()" />
+    }
   </div>
   @if (timedDeals().length) {
     <app-product-carousel
@@ -25,12 +27,8 @@
       [products]="viewed()"
     />
   }
-  @if (bestsellers().length) {
-    <app-product-carousel
-      heading="Most bought"
-      headingId="most-bought"
-      [products]="bestsellers()"
-    />
+  @if (bestRated().length) {
+    <app-product-carousel heading="Best rated" headingId="best-rated" [products]="bestRated()" />
   }
   @if (content.moods().length) {
     <app-mood-collections [moods]="content.moods()" />
@@ -41,16 +39,10 @@
       <app-collection-list [collections]="collections().slice(0, 4)" />
     </section>
   }
-  @if (newArrivals().length) {
-    <app-product-carousel
-      heading="New arrivals"
-      headingId="new-arrivals"
-      [products]="newArrivals()"
-    />
+  @for (look of content.fullLooks(); track look.heading) {
+    @if (look.products.length > 1) {
+      <app-full-look-banner [look]="look" [products]="look.products" />
+    }
   }
-  @if (fullLookProducts().length > 1) {
-    <app-full-look-banner [look]="content.fullLook()" [products]="fullLookProducts()" />
-  }
-  <app-explore-products [products]="catalog.products()" />
-  <app-customer-reviews [reviews]="content.reviews()" />
+  <app-explore-products />
 </div>

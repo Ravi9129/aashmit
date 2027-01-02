@@ -1,8 +1,7 @@
 <app-product-listing
   heading="All products"
   description="Everything in the store, in one place."
-  [products]="catalog.products()"
   [categories]="catalog.filledCategories().slice(0, 16)"
-  [query]="q()"
+  [scope]="{ words: q() }"
   [sort]="sort()"
 />

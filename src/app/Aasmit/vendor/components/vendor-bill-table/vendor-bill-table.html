@@ -1,4 +1,4 @@
-@if (rows().length) {
+@if (bills().length) {
   <div class="table-scroll">
     <table class="data-table">
       <thead>
@@ -16,60 +16,60 @@
         </tr>
       </thead>
       <tbody>
-        @for (row of rows(); track row.bill.id) {
+        @for (bill of bills(); track bill.vendorBillId) {
           <tr>
             @if (mayDecide()) {
-              <td>{{ row.vendorName }}</td>
+              <td>{{ bill.vendorName }}</td>
             }
-            <td>{{ row.bill.invoiceNumber }}</td>
-            <td>{{ row.bill.purchaseOrderId }}</td>
-            <td>₹{{ row.bill.goods | number }}</td>
-            <td>₹{{ row.bill.tax | number }}</td>
+            <td>{{ bill.invoiceNumber }}</td>
+            <td>{{ bill.purchaseOrderNumber }}</td>
+            <td>₹{{ bill.goods | number }}</td>
+            <td>₹{{ bill.tax | number }}</td>
             <td>
-              <strong>₹{{ row.amount | number }}</strong>
+              <strong>₹{{ bill.total | number }}</strong>
             </td>
             <td>
-              {{ row.bill.dueOn | date: 'd MMM y' }}
-              @if (row.isLate) {
+              {{ bill.dueOn | date: 'd MMM y' }}
+              @if (bill.isLate) {
                 <br /><span class="problem">Late</span>
               }
             </td>
             <td>
               <app-status-badge
-                [label]="labels[row.bill.status].label"
-                [tone]="labels[row.bill.status].tone"
+                [label]="labels[bill.status].label"
+                [tone]="labels[bill.status].tone"
               />
-              @if (row.bill.statusReason ?? row.bill.reference; as note) {
+              @if (bill.reference || bill.statusReason; as note) {
                 <br /><span class="muted">{{ note }}</span>
               }
               @if (mayDecide()) {
-                @if (row.bill.status === 'sent') {
+                @if (bill.status === 'sent') {
                   <div class="actions">
                     <button
                       type="button"
                       class="button button--small"
-                      (click)="approve(row.bill.id)"
+                      (click)="approved.emit(bill.vendorBillId)"
                     >
                       Approve
                     </button>
                     <button
                       type="button"
                       class="text-button"
-                      (click)="rejectingId.set(row.bill.id)"
+                      (click)="rejectingId.set(bill.vendorBillId)"
                     >
                       Do not accept
                     </button>
                   </div>
-                } @else if (row.canPay) {
+                } @else if (bill.status === 'approved' && bill.bankAccount?.isVerified) {
                   <p class="muted">
-                    {{ row.account?.holderName }}, {{ row.account?.accountNumber }},
-                    {{ row.account?.ifsc }}
+                    {{ bill.bankAccount?.holderName }}, {{ bill.bankAccount?.accountNumber }},
+                    {{ bill.bankAccount?.ifsc }}
                   </p>
                   <app-reference-form
                     actionLabel="Save as paid"
-                    (saved)="pay(row.bill.id, $event)"
+                    (saved)="paid.emit({ vendorBillId: bill.vendorBillId, reference: $event })"
                   />
-                } @else if (row.bill.status === 'approved') {
+                } @else if (bill.status === 'approved') {
                   <p class="problem">Check the bank account of the vendor first.</p>
                 }
               }
@@ -85,7 +85,7 @@
 <app-reason-dialog
   heading="What should the vendor correct?"
   actionLabel="Send to vendor"
-  [open]="!!rejectingId()"
+  [open]="rejectingId() !== null"
   (confirmed)="reject($event)"
   (closed)="rejectingId.set(null)"
 />

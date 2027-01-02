@@ -1,12 +1,23 @@
 <app-page-header heading="Your orders" [parents]="[{ label: 'My account', path: '/dashboard' }]" />
 <div class="container">
   <div class="panel">
-    @for (order of orders(); track order.id) {
+    @for (order of orders.value().items; track order.id) {
       <app-order-card [order]="order" />
     } @empty {
-      <app-empty-state heading="No orders yet" text="Your orders and their tracking appear here.">
-        <a class="button" routerLink="/products">Shop all products</a>
-      </app-empty-state>
+      @if (orders.problem(); as message) {
+        <p class="problem" role="alert">{{ message }}</p>
+      } @else if (!orders.isLoaded()) {
+        <p role="status">Loading your orders…</p>
+      } @else {
+        <app-empty-state heading="No orders yet" text="Your orders and their tracking appear here.">
+          <a class="button" routerLink="/products">Shop all products</a>
+        </app-empty-state>
+      }
+    }
+    @if (hasMore()) {
+      <button type="button" class="button button--outline" (click)="showMore()">
+        Show more orders
+      </button>
     }
   </div>
 </div>

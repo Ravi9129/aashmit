@@ -11,6 +11,10 @@ import { CategoryRecord } from '../../models/category-record.model';
 })
 export class CategoryTable {
   readonly categories = input.required<readonly (CategoryRecord & { productCount: number })[]>();
-  readonly edited = output<string>();
-  readonly activeChanged = output<{ slug: string; isActive: boolean }>();
+  readonly edited = output<CategoryRecord>();
+  readonly activeChanged = output<CategoryRecord>();
+
+  protected withActive(category: CategoryRecord, isActive: boolean): CategoryRecord {
+    return { ...category, isActive };
+  }
 }

@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { render } from '@shared/testing/render';
 import { stubDialog } from '@shared/testing/stub-dialog';
 import { CartService } from '../../services/cart.service';
-import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
+import { loadProduct } from '@modules/products/catalog/testing/load-product';
+import { SAMPLE_SETTINGS } from '@master/testing/sample-settings';
+import { fakeApi } from '@shared/testing/fake-api';
 import { CartDrawer } from './cart-drawer';
 
 describe('CartDrawer', () => {
@@ -12,11 +14,12 @@ describe('CartDrawer', () => {
   });
 
   it('starts empty, then lists options and updates quantities', async () => {
+    fakeApi().on('GET /store/settings', SAMPLE_SETTINGS);
     const { fixture, element } = await render(CartDrawer);
     const cart = TestBed.inject(CartService);
     expect(element.textContent).toContain('Your bag is empty.');
 
-    const ring = SAMPLE_PRODUCTS.find((product) => product.id === 'blue-stone-ring')!;
+    const ring = await loadProduct('blue-stone-ring');
     cart.add(ring);
     await fixture.whenStable();
     expect(element.textContent).toContain('Silver and blue');

@@ -1,13 +1,14 @@
 import { DatePipe } from '@angular/common';
-import { afterNextRender, Component, computed, inject } from '@angular/core';
+import { Component, effect, inject, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { StockAlertService } from '@modules/products/catalog/services/stock-alert.service';
+import { CustomerAlertService } from '@modules/products/catalog/services/customer-alert.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SessionService } from '@users/core/services/session.service';
 import { NotificationService } from '../../services/notification.service';
 
-/** All news of the shopper. Opening the page marks them as read. */
+const PAGE_SIZE = 50;
+
+/** News of the shopper and the stock alerts that still wait. Opening the page marks news as read. */
 @Component({
   selector: 'app-notifications-page',
   imports: [DatePipe, EmptyState, PageHeader, RouterLink],
@@ -16,17 +17,16 @@ import { NotificationService } from '../../services/notification.service';
 })
 export class NotificationsPage {
   private readonly notification = inject(NotificationService);
-  private readonly stockAlert = inject(StockAlertService);
-  private readonly customerId = inject(SessionService).customerId;
+  protected readonly customerAlert = inject(CustomerAlertService);
 
   protected readonly parents = [{ label: 'My account', path: '/dashboard' }];
-  protected readonly items = computed(() => this.notification.notificationsFor(this.customerId()));
+  protected readonly list = this.notification.list(PAGE_SIZE);
 
   constructor() {
-    afterNextRender(() => this.notification.markRead(this.customerId()));
-  }
-
-  protected remove(stockAlertId: string): void {
-    this.stockAlert.remove(stockAlertId);
+    effect(() => {
+      const hasNews = this.list.value().items.some(({ isRead }) => !isRead);
+      // When this fails, they are still new on the next visit.
+      if (hasNews) untracked(() => void this.notification.markRead().catch(() => undefined));
+    });
   }
 }

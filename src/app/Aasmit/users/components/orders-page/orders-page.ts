@@ -1,10 +1,11 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { OrderService } from '@modules/orders/services/order.service';
+import { CustomerOrderService } from '@modules/orders/services/customer-order.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SessionService } from '../../core/services/session.service';
 import { OrderCard } from '../order-card/order-card';
+
+const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-orders-page',
@@ -13,7 +14,14 @@ import { OrderCard } from '../order-card/order-card';
   styleUrl: './orders-page.css',
 })
 export class OrdersPage {
-  private readonly order = inject(OrderService);
-  private readonly customerId = inject(SessionService).customerId;
-  protected readonly orders = computed(() => this.order.ordersByCustomer(this.customerId()));
+  protected readonly size = signal(PAGE_SIZE);
+  protected readonly orders = inject(CustomerOrderService).list(() => ({ pageSize: this.size() }));
+  /** The API sends at most 100 at once. */
+  protected readonly hasMore = computed(
+    () => this.orders.value().total > this.size() && this.size() < 100,
+  );
+
+  protected showMore(): void {
+    this.size.update((size) => size + PAGE_SIZE);
+  }
 }

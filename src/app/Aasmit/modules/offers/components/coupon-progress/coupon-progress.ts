@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { CouponService } from '@master/services/coupon.service';
+import { StoreOfferService } from '../../services/store-offer.service';
 import { CartItem } from '@modules/products/bag/models/cart-item.model';
 
 /** Says how little is missing for the nearest coupon. */
@@ -11,14 +11,14 @@ import { CartItem } from '@modules/products/bag/models/cart-item.model';
   styleUrl: './coupon-progress.css',
 })
 export class CouponProgress {
-  private readonly coupon = inject(CouponService);
+  private readonly storeOffer = inject(StoreOfferService);
 
   readonly items = input.required<readonly CartItem[]>();
   protected readonly nearest = computed(
     () =>
-      this.coupon
-        .availableCoupons()
-        .map((coupon) => ({ coupon, missing: this.coupon.missing(coupon, this.items()) }))
+      this.storeOffer
+        .coupons()
+        .map((coupon) => ({ coupon, missing: this.storeOffer.missing(coupon, this.items()) }))
         .filter(({ missing }) => missing)
         .sort((a, b) => a.missing - b.missing)[0],
   );

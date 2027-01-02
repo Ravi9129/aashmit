@@ -1,4 +1,4 @@
-<app-console-page [heading]="'Label for ' + orderId()">
+<app-console-page [heading]="'Label for ' + orderId()" [problem]="loaded.problem()">
   <a actions class="no-print" [routerLink]="[basePath(), orderId()]">Back to the order</a>
   @if (label(); as item) {
     <article>
@@ -19,8 +19,8 @@
       </p>
       <section>
         <h2>From</h2>
-        <p>{{ item.seller?.storeName }}</p>
-        <p>{{ item.seller?.pickupAddress }}</p>
+        <p>{{ item.order.storeName }}</p>
+        <p>{{ item.pickupAddress }}</p>
       </section>
       <section>
         <h2>In the parcel</h2>
@@ -40,7 +40,7 @@
     <p class="no-print">
       <button type="button" class="button" (click)="print()">Print label</button>
     </p>
-  } @else {
+  } @else if (!loaded.isLoading()) {
     <app-empty-state heading="No label for this order" />
   }
 </app-console-page>

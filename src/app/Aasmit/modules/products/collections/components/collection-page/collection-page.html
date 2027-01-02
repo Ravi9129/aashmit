@@ -7,7 +7,7 @@
     </p>
     <app-product-grid [products]="item.products" />
   </div>
-} @else {
+} @else if (collections.isLoaded()) {
   <app-page-header heading="Collection not found" [parents]="parents" />
   <div class="container content">
     <app-empty-state class="panel" heading="This collection is not open now">

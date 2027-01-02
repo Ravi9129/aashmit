@@ -19,7 +19,15 @@ export class RecentlyViewedService {
   );
 
   /** Last opened first. */
-  readonly products = computed(() => this.catalog.productsByIds(this.productIds()));
+  private readonly list = this.catalog.list(() =>
+    this.productIds().length ? { slugs: this.productIds(), pageSize: MAX_PRODUCTS + 1 } : undefined,
+  );
+  readonly products = computed(() => {
+    const order = new Map(this.productIds().map((id, index) => [id, index]));
+    return [...this.list.value().items].sort(
+      (a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0),
+    );
+  });
 
   add(productId: string): void {
     this.records.save({ id: productId, viewedOn: new Date().toISOString() });

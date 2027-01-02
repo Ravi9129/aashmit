@@ -9,6 +9,8 @@ export const RETURN_REASONS = [
 ] as const;
 
 export interface ReturnLine {
+  /** Number in the API. */
+  id?: number;
   productId: string;
   variantId: string;
   name: string;

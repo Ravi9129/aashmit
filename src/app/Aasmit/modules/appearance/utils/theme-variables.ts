@@ -1,5 +1,5 @@
-import { THEMES } from '../data/themes.data';
-import { ThemeColors } from '../models/store-appearance.model';
+import { DEFAULT_APPEARANCE } from '../data/default-appearance.data';
+import { StoreAppearance, ThemeColors } from '../models/store-appearance.model';
 import { contrast, mix } from './colors';
 
 const READABLE = 4.5;
@@ -8,15 +8,23 @@ const READABLE = 4.5;
 const deepOf = (main: string) => mix(main, '#000000', 0.4);
 const inkOf = (main: string) => mix(main, '#1a1416', 0.72);
 
+export function colorsOf({
+  mainColor,
+  accentColor,
+  backgroundColor,
+}: Pick<StoreAppearance, 'mainColor' | 'accentColor' | 'backgroundColor'>): ThemeColors {
+  return { main: mainColor, accent: accentColor, background: backgroundColor };
+}
+
 export function isSameTheme(one: ThemeColors, other: ThemeColors): boolean {
   return (
     one.main === other.main && one.accent === other.accent && one.background === other.background
   );
 }
 
-/** Values for the variables in styles.css. The first theme needs none: its values are there. */
+/** Values for the variables in styles.css. The default theme needs none: its values are there. */
 export function themeVariables(colors: ThemeColors): Record<string, string> {
-  if (isSameTheme(colors, THEMES[0].colors)) return {};
+  if (isSameTheme(colors, colorsOf(DEFAULT_APPEARANCE))) return {};
   const { main, accent, background } = colors;
   const ink = inkOf(main);
   const silk = `linear-gradient(115deg, transparent 20%, ${mix(accent, '#ffffff', 0.55)} 45%, ${accent} 60%, ${main} 82%)`;

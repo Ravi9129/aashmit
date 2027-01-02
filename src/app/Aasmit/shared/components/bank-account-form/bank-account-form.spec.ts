@@ -1,13 +1,12 @@
 import { BankDetails } from '../../models/bank-account.model';
-import { clickText, render } from '../../testing/render';
+import { clickText, fill, render } from '../../testing/render';
 import { BankAccountForm } from './bank-account-form';
 
 describe('BankAccountForm', () => {
   it('checks the account number and IFSC', async () => {
     const account = {
-      id: 's1',
       holderName: 'Test',
-      accountNumber: '12',
+      numberEnding: '0001',
       ifsc: 'TEST0000001',
       isVerified: false,
     };
@@ -16,8 +15,7 @@ describe('BankAccountForm', () => {
     fixture.componentInstance.saved.subscribe((details) => saved.push(details));
     clickText(element, 'Save bank account');
     expect(saved).toEqual([]);
-    fixture.componentRef.setInput('account', { ...account, accountNumber: '000000000001' });
-    await fixture.whenStable();
+    fill(element, 'app-form-field:nth-child(2) input', '000000000001');
     clickText(element, 'Save bank account');
     expect(saved).toEqual([
       { holderName: 'Test', accountNumber: '000000000001', ifsc: 'TEST0000001' },

@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { SizeGuide } from '@modules/products/size-guide/components/size-guide/size-guide';
-import { CategoryService } from '@modules/products/categories/services/category.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { SizeFinder } from '@modules/products/size-finder/components/size-finder/size-finder';
 import { FitSummary } from '@modules/reviews/components/fit-summary/fit-summary';
 import { Product } from '@shared/models/product.model';
@@ -16,7 +16,7 @@ import { ProductPicture } from '@modules/products/product-cards/components/produ
   styleUrl: './product-options.css',
 })
 export class ProductOptions {
-  private readonly category = inject(CategoryService);
+  private readonly catalog = inject(CatalogService);
 
   readonly product = input.required<Product>();
   readonly color = input.required<string>();
@@ -25,7 +25,7 @@ export class ProductOptions {
   readonly sizeChanged = output<string>();
 
   /** Only categories with a size table show the size help. */
-  protected readonly sizeGuide = computed(() => this.category.sizeGuideOf(this.product()));
+  protected readonly sizeGuide = computed(() => this.catalog.sizeGuideOf(this.product()));
 
   protected readonly sizes = computed(() =>
     sizesOf(this.product()).map((size) => ({

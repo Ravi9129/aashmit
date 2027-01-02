@@ -1,0 +1,28 @@
+<form class="stack" (submit)="save($event)">
+  <h2>Check the return of order {{ request().orderId }}</h2>
+  <p class="muted">
+    Count the pieces that can be sold again. Only those go back in stock.
+    @if (request().resolution === 'refund') {
+      After this the refund starts.
+    } @else {
+      Send the new product first.
+    }
+  </p>
+  @for (line of request().lines; track line.id) {
+    <label>
+      Good pieces of {{ line.name }}, {{ optionLabel(line) }} (of {{ line.quantity }})
+      <input
+        type="number"
+        required
+        min="0"
+        [max]="line.quantity"
+        [name]="'line-' + line.id"
+        [value]="line.quantity"
+      />
+    </label>
+  }
+  <div class="actions">
+    <button type="submit" class="button">Save</button>
+    <button type="button" class="text-button" (click)="closed.emit()">Not now</button>
+  </div>
+</form>

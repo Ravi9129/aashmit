@@ -2,11 +2,11 @@
   <app-product-listing
     [heading]="item.name"
     [description]="item.description"
-    [products]="products()"
+    [scope]="{ brand: item.slug }"
     [categories]="[]"
     [sort]="sort()"
   />
-} @else {
+} @else if (isLoaded()) {
   <div class="container">
     <app-empty-state heading="This brand is not available">
       <a class="button" routerLink="/products">See all products</a>

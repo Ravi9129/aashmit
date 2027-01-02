@@ -1,9 +1,9 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { ApiAction } from '@shared/api/utils/api-action';
 import { ConsolePage } from '@shared/components/console-page/console-page';
-import { SessionService } from '@users/core/services/session.service';
-import { PackingService } from '../../services/packing.service';
 import { PackingList } from '../packing-list/packing-list';
 import { PickList } from '../pick-list/pick-list';
+import { PackingService } from '../../services/packing.service';
 
 /** Confirms and packs many orders of the seller at once. */
 @Component({
@@ -13,10 +13,17 @@ import { PickList } from '../pick-list/pick-list';
   styleUrl: './packing-page.css',
 })
 export class PackingPage {
-  protected readonly packing = inject(PackingService);
-  private readonly sellerId = inject(SessionService).sellerId;
+  private readonly packing = inject(PackingService);
 
-  protected readonly newOrders = computed(() => this.packing.orders(this.sellerId(), 'placed'));
-  protected readonly toPack = computed(() => this.packing.orders(this.sellerId(), 'confirmed'));
-  protected readonly pickItems = computed(() => this.packing.pickItems(this.toPack()));
+  protected readonly newOrders = this.packing.orders('placed');
+  protected readonly toPack = this.packing.orders('confirmed');
+  protected readonly pickItems = this.packing.pickItems();
+  protected readonly action = new ApiAction();
+
+  protected async move(orderNumbers: readonly string[], status: 'confirmed' | 'packed') {
+    await this.action.run(() => this.packing.move(orderNumbers, status));
+    this.newOrders.reload();
+    this.toPack.reload();
+    this.pickItems.reload();
+  }
 }

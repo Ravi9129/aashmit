@@ -1,7 +1,7 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { MAX_DELIVERY_TRIES, Order } from '@modules/orders/models/order.model';
-import { OrderService } from '@modules/orders/services/order.service';
-import { FAILED_DELIVERY_REASONS } from '../../data/failed-delivery-reasons.data';
+import { TeamScope } from '@modules/orders/models/team-scope.model';
+import { FailedTryReasonService } from '../../services/failed-try-reason.service';
 
 /** The delivery team says why a parcel could not be handed over. */
 @Component({
@@ -10,14 +10,17 @@ import { FAILED_DELIVERY_REASONS } from '../../data/failed-delivery-reasons.data
   styleUrl: './failed-delivery-form.css',
 })
 export class FailedDeliveryForm {
-  private readonly orderService = inject(OrderService);
   readonly order = input.required<Order>();
-  protected readonly reasons = FAILED_DELIVERY_REASONS;
+  readonly scope = input.required<TeamScope>();
+  /** Number of the chosen reason. */
+  readonly saved = output<number>();
+
+  protected readonly reasons = inject(FailedTryReasonService).list(this.scope);
   protected readonly triesLeft = computed(
     () => MAX_DELIVERY_TRIES - (this.order().failedDeliveries?.length ?? 0),
   );
 
   protected save(reason: string): void {
-    if (reason) this.orderService.failDelivery(this.order().id, reason);
+    if (reason) this.saved.emit(Number(reason));
   }
 }

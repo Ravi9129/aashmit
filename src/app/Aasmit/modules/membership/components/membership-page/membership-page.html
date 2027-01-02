@@ -4,33 +4,47 @@
   [parents]="parents"
 />
 <div class="container stack">
-  <section class="panel">
-    <h2>{{ level().name }}</h2>
-    @if (next(); as goal) {
-      <progress [value]="spent()" [max]="goal.from" aria-label="Way to the next level"></progress>
-      <p>
-        Shop for <strong>₹{{ goal.from - spent() | number: '1.0-0' }}</strong> more to become
-        {{ goal.name }}.
+  @if (membership.value(); as item) {
+    <section class="panel">
+      <h2>{{ item.level.name }}</h2>
+      @if (item.nextLevel; as goal) {
+        <progress
+          [value]="item.spent"
+          [max]="goal.spentFrom"
+          aria-label="Way to the next level"
+        ></progress>
+        <p>
+          Shop for <strong>₹{{ item.missingForNext | number: '1.0-0' }}</strong> more to become
+          {{ goal.name }}.
+        </p>
+      } @else {
+        <p>This is the highest level. Thank you for shopping with us.</p>
+      }
+      <p class="muted">
+        We count delivered orders of the last 12 months, without products you returned.
       </p>
-    } @else {
-      <p>This is the highest level. Thank you for shopping with us.</p>
-    }
-    <p class="muted">
-      We count delivered orders of the last 12 months, without products you returned.
-    </p>
-  </section>
-  <ul>
-    @for (item of membership.levels(); track item.id) {
-      <li class="panel" [class.current]="item.id === level().id">
-        <h3>{{ item.name }}</h3>
-        <p>{{ item.from ? 'From ₹' + (item.from | number) : 'From your first order' }}</p>
-        @if (settings().rewardPoints) {
+    </section>
+    <ul>
+      @for (level of item.levels; track level.membershipLevelId) {
+        <li
+          class="panel"
+          [class.current]="level.membershipLevelId === item.level.membershipLevelId"
+        >
+          <h3>{{ level.name }}</h3>
           <p>
-            <strong>{{ settings().rewardPercent + item.extraPercent }}%</strong> back as reward
-            points
+            {{ level.spentFrom ? 'From ₹' + (level.spentFrom | number) : 'From your first order' }}
           </p>
-        }
-      </li>
-    }
-  </ul>
+          @if (settings().rewardPoints) {
+            <p>
+              <strong>{{ level.rewardPercent }}%</strong> back as reward points
+            </p>
+          }
+        </li>
+      }
+    </ul>
+  } @else if (membership.problem()) {
+    <p class="problem" role="alert">{{ membership.problem() }}</p>
+  } @else {
+    <p class="panel" role="status">Loading your membership…</p>
+  }
 </div>

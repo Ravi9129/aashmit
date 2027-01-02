@@ -4,7 +4,6 @@ import { NavGroup, NavMenu } from '@shared/models/navigation.model';
 import { Category } from '@shared/models/product.model';
 import { CatalogService } from '../../catalog/services/catalog.service';
 import { categoryPath, departmentPath } from '../utils/category-path';
-import { CategoryService } from './category.service';
 
 const MAX_LINKS = 8;
 /** More departments go together under "More", so the navbar never gets too long. */
@@ -16,11 +15,10 @@ const toGroup = ({ label, links }: NavMenu): NavGroup => ({ heading: label, link
 /** Links to departments and categories that have something to buy. */
 @Injectable({ providedIn: 'root' })
 export class CategoryMenuService {
-  private readonly category = inject(CategoryService);
   private readonly catalog = inject(CatalogService);
 
   readonly menus = computed<NavMenu[]>(() =>
-    this.category.departments().flatMap(({ slug, label }) => {
+    this.catalog.departments().flatMap(({ slug, label }) => {
       const links = this.catalog
         .filledCategories()
         .filter(({ department }) => department === slug)

@@ -1,43 +1,34 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { CatalogService } from '@modules/products/catalog/services/catalog.service';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId, toSlug } from '@shared/utils/create-id';
-import { SAMPLE_COLLECTIONS } from '../data/collections.data';
-import { Collection } from '../models/collection.model';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { Collection, CollectionDraft } from '../models/collection.model';
 
-export type CollectionDraft = Pick<Collection, 'name' | 'description' | 'productIds'>;
+const PATH = '/master/collections';
 
+/** Every collection, for the master team. Shoppers use StoreCollectionService. */
 @Injectable({ providedIn: 'root' })
 export class CollectionService {
-  private readonly catalog = inject(CatalogService);
-  private readonly records = inject(LocalCollectionService).open<Collection>(
-    'collections',
-    SAMPLE_COLLECTIONS,
-  );
+  private readonly api = inject(ApiClient);
 
-  readonly collections = this.records.all;
-  /** What shoppers see: active, and with products that can be bought now. */
-  readonly openCollections = computed(() =>
-    this.collections()
-      .filter(({ isActive }) => isActive)
-      .map((collection) => ({
-        ...collection,
-        products: this.catalog.productsByIds(collection.productIds),
-      }))
-      .filter(({ products }) => products.length),
-  );
-
-  add(draft: CollectionDraft): void {
-    const slug = toSlug(draft.name);
-    const id = !slug || this.records.find(slug) ? toSlug(`${slug} ${createId('C')}`) : slug;
-    this.records.save({ ...draft, id, isActive: true });
+  list(): ApiData<Collection[]> {
+    return this.api.load<Collection[]>(() => PATH, []);
   }
 
-  change(id: string, changes: Partial<Omit<Collection, 'id'>>): void {
-    this.records.update(id, changes);
+  add(draft: CollectionDraft): Promise<void> {
+    return this.api.send(this.api.post(PATH, { ...draft, isActive: true }));
   }
 
-  remove(id: string): void {
-    this.records.remove(id);
+  change(collection: Collection, changes: Partial<Collection>): Promise<void> {
+    const { collectionId, name, description, productIds, isActive } = {
+      ...collection,
+      ...changes,
+    };
+    return this.api.send(
+      this.api.put(`${PATH}/${collectionId}`, { name, description, productIds, isActive }),
+    );
+  }
+
+  remove(collectionId: number): Promise<void> {
+    return this.api.send(this.api.delete(`${PATH}/${collectionId}`));
   }
 }

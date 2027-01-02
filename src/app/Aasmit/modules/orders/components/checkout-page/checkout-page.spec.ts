@@ -1,43 +1,79 @@
 import { TestBed } from '@angular/core/testing';
-import { CartService } from '@modules/products/bag/services/cart.service';
-import { provideTestPayments } from '@modules/payments/testing/provide-test-payments';
-import { CatalogService } from '@modules/products/catalog/services/catalog.service';
-import { clickText } from '@shared/testing/render';
-import { TEST_USERS } from '@users/core/data/test-users.data';
-import { SessionService } from '@users/core/services/session.service';
-import { OrderService } from '../../services/order.service';
+import { Router } from '@angular/router';
+import { fakeApi, refuse } from '@shared/testing/fake-api';
+import { clickText, render } from '@shared/testing/render';
+import { signInAs } from '@shared/testing/sign-in-as';
+import { CheckoutQuote } from '../../models/checkout.model';
 import { sampleOrder } from '../../testing/sample-order';
+import { sampleOrderAnswer } from '../../testing/sample-team-order';
 import { CheckoutPage } from './checkout-page';
 
+const QUOTE: CheckoutQuote = {
+  amounts: sampleOrderAnswer().amounts,
+  walletBalance: 0,
+  pointBalance: 0,
+  onlineSaving: 0,
+  isPaidByWallet: false,
+  couponCode: null,
+  couponProblem: null,
+  delivery: null,
+  expectedOn: '2026-12-28',
+  cashProblem: null,
+  onlineProblem: null,
+  problem: null,
+};
+
 describe('CheckoutPage', () => {
-  it('needs an address, then places the order', async () => {
+  beforeEach(() => {
     localStorage.clear();
-    TestBed.configureTestingModule({ providers: [provideTestPayments()] });
-    TestBed.inject(SessionService).signIn(TEST_USERS[0]);
-    TestBed.inject(CartService).add(
-      TestBed.inject(CatalogService).productById('blue-stone-ring')!,
-      undefined,
-      2,
-    );
-    const fixture = TestBed.createComponent(CheckoutPage);
+    signInAs({ role: 'customer' });
+    fakeApi()
+      .on('GET /customer/bag', {
+        items: [{ variant: { productVariantId: 101, slug: 'zip-travel-hoodie' }, quantity: 2 }],
+        savedItems: [],
+      })
+      .on('GET /customer/addresses', [{ customerAddressId: 4, ...sampleOrder().address }])
+      .on('POST /customer/checkout/quote', QUOTE);
+  });
+
+  it('places the order with the amount the page showed', async () => {
+    fakeApi().on('POST /customer/checkout', {
+      checkoutId: 7,
+      status: 'placed',
+      amount: 1300,
+      payment: null,
+      orderNumbers: ['10000001'],
+    });
+    const { fixture, element } = await render(CheckoutPage);
     await fixture.whenStable();
-    const element: HTMLElement = fixture.nativeElement;
+    clickText(element, 'Place order');
+    await fixture.whenStable();
+    expect(fakeApi().bodies('POST /customer/checkout')).toEqual([
+      expect.objectContaining({
+        customerAddressId: 4,
+        paymentMethod: 'cash-on-delivery',
+        expectedTotal: 1300,
+      }),
+    ]);
+    expect(TestBed.inject(Router).url).toBe('/order-placed/7');
+  });
+
+  it('asks for an address first', async () => {
+    fakeApi().on('GET /customer/addresses', []);
+    const { fixture, element } = await render(CheckoutPage);
+    await fixture.whenStable();
     clickText(element, 'Place order');
     await fixture.whenStable();
     expect(element.textContent).toContain('Add a delivery address first.');
+    expect(fakeApi().bodies('POST /customer/checkout')).toEqual([]);
+  });
 
-    const { address } = sampleOrder();
-    const values = Object.entries(address);
-    element.querySelectorAll<HTMLInputElement>('app-address-form input').forEach((field, index) => {
-      field.value = values[index][1];
-      field.dispatchEvent(new Event('input'));
-    });
-    clickText(element, 'Save address');
+  it('stays on the page and shows why the order was refused', async () => {
+    fakeApi().on('POST /customer/checkout', refuse(409, 'The price has changed.'));
+    const { fixture, element } = await render(CheckoutPage);
     await fixture.whenStable();
     clickText(element, 'Place order');
     await fixture.whenStable();
-    const [order] = TestBed.inject(OrderService).ordersByCustomer('sample-shopper');
-    expect(order.address).toEqual(address);
-    expect(order.lines[0]).toMatchObject({ color: 'Silver and blue', quantity: 2 });
+    expect(element.textContent).toContain('The price has changed.');
   });
 });

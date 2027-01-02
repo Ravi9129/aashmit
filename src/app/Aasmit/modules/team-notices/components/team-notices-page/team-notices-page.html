@@ -1,6 +1,7 @@
 <app-console-page
   heading="Team notices"
   description="Shown on top of every page of the team, until each account closes it."
+  [problem]="action.problem() || notices.problem()"
 >
   <form class="stack" [formGroup]="form" (ngSubmit)="send()">
     <app-form-field
@@ -18,18 +19,18 @@
     <div><button type="submit" class="button">Show notice</button></div>
   </form>
   <h2>Notices</h2>
-  @for (notice of teamNotice.notices(); track notice.id) {
+  @for (notice of notices.value(); track notice.teamNoticeId) {
     <app-toggle-field
       [label]="notice.text"
       [hint]="
         labelOf(notice.audience) +
         ', ' +
-        (notice.createdOn | date: 'd MMM y') +
+        (notice.createdAt | date: 'd MMM y') +
         ', closed by ' +
-        notice.closedBy.length
+        notice.closedCount
       "
       [checked]="notice.isActive"
-      (changed)="teamNotice.setActive(notice.id, $event)"
+      (changed)="setActive(notice, $event)"
     />
   } @empty {
     <app-empty-state heading="No notices yet" />

@@ -3,17 +3,20 @@
     <thead>
       <tr>
         <th scope="col">Category</th>
-        <th scope="col">Products</th>
+        <th scope="col">Products on sale</th>
         <th scope="col">Shown</th>
         <th scope="col"><span class="visually-hidden">Change</span></th>
       </tr>
     </thead>
     <tbody>
-      @for (category of categories(); track category.slug) {
+      @for (category of categories(); track category.categoryId) {
         <tr>
           <td>
             <span class="name">
-              <app-product-picture [artwork]="category.artwork" [imageUrl]="category.imageUrl" />
+              <app-product-picture
+                [artwork]="category.artwork"
+                [imageUrl]="category.imageUrl ?? undefined"
+              />
               {{ category.label }}
             </span>
           </td>
@@ -25,7 +28,7 @@
               role="switch"
               [attr.aria-label]="'Show ' + category.label"
               [checked]="category.isActive"
-              (change)="activeChanged.emit({ slug: category.slug, isActive: shown.checked })"
+              (change)="activeChanged.emit(withActive(category, shown.checked))"
             />
           </td>
           <td>
@@ -33,7 +36,7 @@
               type="button"
               class="text-button"
               [attr.aria-label]="'Edit ' + category.label"
-              (click)="edited.emit(category.slug)"
+              (click)="edited.emit(category)"
             >
               Edit
             </button>

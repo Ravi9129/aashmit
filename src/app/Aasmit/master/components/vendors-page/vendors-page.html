@@ -1,21 +1,33 @@
 <app-console-page
   heading="Vendors and stock"
   description="Order stock for the Aasmit store. Marking an order as received adds it to the stock."
+  [problem]="action.problem() || vendors.problem() || orders.problem()"
 >
-  <app-purchase-order-table [orders]="orders()" [allowedSteps]="allowedSteps" />
+  <app-purchase-order-table
+    [orders]="orders.value().items"
+    area="/master"
+    (changed)="orders.reload()"
+  />
   <h2 id="order-stock">Order stock</h2>
   <app-purchase-order-form
-    [vendors]="vendors()"
-    [products]="products()"
+    [vendors]="vendors.value()"
+    [products]="products.value()"
     [draft]="draft()"
     (saved)="createOrder($event)"
   />
   <h2>Vendors</h2>
   <ul>
-    @for (vendor of vendors(); track vendor.id) {
+    @for (vendor of vendors.value(); track vendor.vendorId) {
       <li>
         <strong>{{ vendor.name }}</strong>
-        <span class="muted">{{ vendor.contactName }}, {{ vendor.phone }}</span>
+        <span class="muted">
+          {{ vendor.contactName }}, {{ vendor.phone }}{{ vendor.hasSignIn ? ', can sign in' : '' }}
+        </span>
+        <app-toggle-field
+          label="Active"
+          [checked]="vendor.isActive"
+          (changed)="setActive(vendor, $event)"
+        />
       </li>
     }
   </ul>

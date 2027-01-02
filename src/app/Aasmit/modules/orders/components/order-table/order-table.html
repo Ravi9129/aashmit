@@ -22,7 +22,7 @@
             </td>
             <td>{{ row.placedOn | date: 'd MMM y' }}</td>
             @if (showSeller()) {
-              <td>{{ row.sellerName }}</td>
+              <td>{{ row.order.storeName }}</td>
             }
             <td>{{ row.order.address.city }} {{ row.order.address.pinCode }}</td>
             <td>{{ row.pieces }}</td>

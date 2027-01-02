@@ -1,13 +1,14 @@
 <app-console-page
   heading="Activity log"
-  description="The last 300 changes made in the master area in this browser."
+  description="Who changed what in the master area. Nobody can edit this list."
+  [problem]="activities.problem()"
 >
-  @if (areas().length) {
+  @if (areas.value().length) {
     <p class="actions">
       <label for="activity-area">Part of the store</label>
-      <select #select id="activity-area" (change)="area.set(select.value)">
+      <select #select id="activity-area" (change)="choose(select.value)">
         <option value="">All</option>
-        @for (name of areas(); track name) {
+        @for (name of areas.value(); track name) {
           <option [value]="name">{{ name }}</option>
         }
       </select>
@@ -23,20 +24,26 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of activities(); track item.id) {
+          @for (item of activities.value().items; track $index) {
             <tr>
-              <td>{{ item.on | date: 'd MMM, h:mm a' }}</td>
+              <td>{{ item.createdAt | date: 'd MMM, h:mm a' }}</td>
               <td>{{ item.person }}</td>
               <td>
                 {{ item.area }}<br /><span class="muted">{{ item.recordId }}</span>
               </td>
-              <td>{{ item.change }}</td>
+              <td>
+                {{ item.change }}
+                @if (!item.isDone) {
+                  <br /><span class="problem">Not saved</span>
+                }
+              </td>
             </tr>
           }
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (areas.isLoaded()) {
     <app-empty-state heading="No changes yet" />
   }
+  <app-pager [total]="activities.value().total" [pageSize]="pageSize" [(page)]="page" />
 </app-console-page>

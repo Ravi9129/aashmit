@@ -60,7 +60,7 @@ export const LOGISTIC_ROUTES: Routes = [
       },
       {
         path: 'shipments/:orderId',
-        data: { ...shipmentPages, allowedSteps: ['shipped', 'out-for-delivery', 'delivered'] },
+        data: { ...shipmentPages },
         loadComponent: () =>
           import('@modules/orders/components/team-order-page/team-order-page').then(
             (m) => m.TeamOrderPage,
@@ -76,7 +76,7 @@ export const LOGISTIC_ROUTES: Routes = [
       },
       {
         path: 'pickups',
-        data: { scope: 'delivery', heading: 'Return pickups', allowedSteps: ['picked-up'] },
+        data: { scope: 'delivery', heading: 'Return pickups' },
         loadComponent: () =>
           import('@modules/orders/components/team-returns-page/team-returns-page').then(
             (m) => m.TeamReturnsPage,
@@ -105,6 +105,7 @@ export const LOGISTIC_ROUTES: Routes = [
       },
       {
         path: 'areas',
+        data: { scope: 'delivery' },
         loadComponent: () =>
           import('./components/delivery-areas-page/delivery-areas-page').then(
             (m) => m.DeliveryAreasPage,

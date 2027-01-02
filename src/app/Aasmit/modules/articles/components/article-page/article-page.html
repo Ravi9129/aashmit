@@ -6,7 +6,7 @@
         @for (paragraph of paragraphs(); track $index) {
           <p>{{ paragraph }}</p>
         }
-        <p class="muted">{{ item.publishedOn | date: 'd MMMM y' }}</p>
+        <p class="muted">{{ item.publishedAt | date: 'd MMMM y' }}</p>
       </div>
       @if (artwork(); as picture) {
         <app-product-picture [artwork]="picture" aria-hidden="true" />
@@ -20,7 +20,7 @@
       />
     }
   </div>
-} @else {
+} @else if (!loaded.isLoading()) {
   <div class="container stack">
     <app-empty-state class="panel" heading="This article is not available">
       <a class="button" routerLink="/style-guide">Open the style guide</a>

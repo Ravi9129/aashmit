@@ -2,18 +2,36 @@
   <input
     #field
     type="search"
-    placeholder="Order, name, phone, PIN code or product"
+    placeholder="Order number, name or phone"
     aria-label="Search orders"
-    (input)="search.set(field.value)"
+    (change)="search(field.value)"
   />
   <label>
     Status
-    <select #select (change)="status.set(select.value)">
-      <option value="">All ({{ orders().length }})</option>
+    <select #select (change)="choose(select.value)">
+      <option value="">All</option>
       @for (option of statuses; track option.value) {
-        <option [value]="option.value">{{ option.label }}</option>
+        <option [value]="option.value" [selected]="option.value === status()">
+          {{ option.label }}
+        </option>
       }
     </select>
   </label>
+  <app-order-export-button
+    [scope]="scope()"
+    [filter]="filter()"
+    [isEmpty]="!orders.value().total"
+  />
 </div>
-<app-order-table [orders]="visibleOrders()" [basePath]="basePath()" [showSeller]="showSeller()" />
+@if (orders.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+} @else if (orders.isLoaded()) {
+  <app-order-table
+    [orders]="orders.value().items"
+    [basePath]="basePath()"
+    [showSeller]="scope() !== 'own'"
+  />
+} @else {
+  <p class="muted">Loading…</p>
+}
+<app-pager [total]="orders.value().total" [pageSize]="pageSize" [(page)]="page" />

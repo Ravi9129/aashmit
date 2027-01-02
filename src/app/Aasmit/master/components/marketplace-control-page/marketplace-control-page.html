@@ -2,58 +2,68 @@
   heading="Marketplace control"
   description="Changes work at once in the store. Nothing is deleted when you switch something off."
 >
-  <h2>Who can sell</h2>
-  <app-toggle-field
-    label="Other sellers can sell"
-    hint="Off: only the Aasmit store sells. On: sellers you approved sell too."
-    [checked]="settings().sellersAllowed"
-    (changed)="change({ sellersAllowed: $event })"
-  />
-  <app-toggle-field
-    label="Other brands are shown"
-    hint="Off: shoppers see only the Aasmit brand. On: every approved brand is shown."
-    [checked]="settings().otherBrandsAllowed"
-    (changed)="change({ otherBrandsAllowed: $event })"
-  />
-  <h2>What you approve</h2>
-  <app-toggle-field
-    label="Check seller products first"
-    hint="New and changed products of other sellers wait for your approval."
-    [checked]="settings().productApprovalRequired"
-    (changed)="change({ productApprovalRequired: $event })"
-  />
-  <app-toggle-field
-    label="Check brand requests first"
-    hint="A seller can use a brand only after your approval. The Aasmit brand always needs it."
-    [checked]="settings().brandApprovalRequired"
-    (changed)="change({ brandApprovalRequired: $event })"
-  />
-  <h2>Payment</h2>
-  <app-toggle-field
-    label="Cash on delivery"
-    hint="You can also stop it for one seller on the Sellers page. Sellers can switch it off for a product."
-    [checked]="settings().cashOnDelivery"
-    (changed)="change({ cashOnDelivery: $event })"
-  />
-  <app-toggle-field
-    label="Online payment (Razorpay)"
-    hint="Without Razorpay keys on the server it only opens a test window. Switch it off before going live without keys."
-    [checked]="settings().onlinePayment"
-    (changed)="change({ onlinePayment: $event })"
-  />
-  <h2>Extras for shoppers</h2>
-  <app-toggle-field
-    label="Gift packing"
-    hint="Shoppers can add gift packing and a message at checkout."
-    [checked]="settings().giftWrap"
-    (changed)="change({ giftWrap: $event })"
-  />
-  <app-toggle-field
-    label="Reward points"
-    hint="Off: new orders earn no points. Points already earned can still be used."
-    [checked]="settings().rewardPoints"
-    (changed)="change({ rewardPoints: $event })"
-  />
-  <h2>Amounts and days</h2>
-  <app-marketplace-amounts [settings]="settings()" (saved)="change($event)" />
+  @if (problem() || settings.problem()) {
+    <p class="problem" role="alert">{{ problem() || settings.problem() }}</p>
+  }
+  <p role="status">{{ isSaved() ? 'Saved.' : '' }}</p>
+  @if (settings.value(); as rules) {
+    <h2>Who can sell</h2>
+    <app-toggle-field
+      label="Other sellers can sell"
+      hint="Off: only the Aasmit store sells. On: sellers you approved sell too."
+      [checked]="rules.sellersAllowed"
+      (changed)="change({ sellersAllowed: $event })"
+    />
+    <app-toggle-field
+      label="Other brands are shown"
+      hint="Off: shoppers see only the Aasmit brand. On: every approved brand is shown."
+      [checked]="rules.otherBrandsAllowed"
+      (changed)="change({ otherBrandsAllowed: $event })"
+    />
+    <h2>What you approve</h2>
+    <app-toggle-field
+      label="Check seller products first"
+      hint="New and changed products of other sellers wait for your approval."
+      [checked]="rules.productApprovalRequired"
+      (changed)="change({ productApprovalRequired: $event })"
+    />
+    <app-toggle-field
+      label="Check brand requests first"
+      hint="A seller can use a brand only after your approval. The Aasmit brand always needs it."
+      [checked]="rules.brandApprovalRequired"
+      (changed)="change({ brandApprovalRequired: $event })"
+    />
+    <h2>Payment</h2>
+    <app-toggle-field
+      label="Cash on delivery"
+      hint="You can also stop it for one seller on the Sellers page. Sellers can switch it off for a product."
+      [checked]="rules.cashOnDelivery"
+      (changed)="change({ cashOnDelivery: $event })"
+    />
+    <app-toggle-field
+      label="Online payment (Razorpay)"
+      hint="Without Razorpay keys on the server it only opens a test window. Switch it off before going live without keys."
+      [checked]="rules.onlinePayment"
+      (changed)="change({ onlinePayment: $event })"
+    />
+    <h2>Extras for shoppers</h2>
+    <app-toggle-field
+      label="Gift packing"
+      hint="Shoppers can add gift packing and a message at checkout."
+      [checked]="rules.giftWrap"
+      (changed)="change({ giftWrap: $event })"
+    />
+    <app-toggle-field
+      label="Reward points"
+      hint="Off: new orders earn no points. Points already earned can still be used."
+      [checked]="rules.rewardPoints"
+      (changed)="change({ rewardPoints: $event })"
+    />
+    <h2>Amounts and days</h2>
+    <app-marketplace-amounts [settings]="rules" (saved)="change($event)" />
+  }
+  <h2>Limits</h2>
+  <app-store-limits-form />
+  <h2>Company details</h2>
+  <app-store-details-form />
 </app-console-page>

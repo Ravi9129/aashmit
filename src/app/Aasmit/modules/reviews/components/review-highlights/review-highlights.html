@@ -1,19 +1,19 @@
 @if (highlights().length) {
   <h3>Shoppers write about</h3>
   <ul>
-    @for (item of highlights(); track item.id) {
+    @for (item of highlights(); track item.reviewTopicId) {
       <li>
         <button
           type="button"
-          [attr.aria-pressed]="item.id === selected()"
-          (click)="changed.emit(item.id === selected() ? null : item.id)"
+          [attr.aria-pressed]="item.reviewTopicId === selected()"
+          (click)="changed.emit(item.reviewTopicId === selected() ? null : item.reviewTopicId)"
         >
           {{ item.label }}
-          @if (item.happy) {
-            <span class="happy">{{ item.happy }} happy</span>
+          @if (item.happyCount) {
+            <span class="happy">{{ item.happyCount }} happy</span>
           }
-          @if (item.unhappy) {
-            <span class="unhappy">{{ item.unhappy }} not happy</span>
+          @if (item.unhappyCount) {
+            <span class="unhappy">{{ item.unhappyCount }} not happy</span>
           }
         </button>
       </li>

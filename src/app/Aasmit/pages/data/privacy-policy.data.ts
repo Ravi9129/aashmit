@@ -1,13 +1,18 @@
 import { SITE_CONFIG } from '@shared/data/site.config';
+import { StoreDetails } from '@shared/models/store-details.model';
 import { PolicyContent } from '@pages/models/policy.model';
 
-const { address, brandName, legalName, supportEmail } = SITE_CONFIG;
+const { brandName } = SITE_CONFIG;
 
-/** Draft text. Have it reviewed by a legal adviser and fill SITE_CONFIG before going live. */
-export const PRIVACY_POLICY: PolicyContent = {
+/** Draft text. Have it reviewed by a legal adviser before going live. */
+export const privacyPolicy = ({
+  address,
+  legalName,
+  supportEmail,
+}: StoreDetails): PolicyContent => ({
   title: 'Privacy policy',
   updatedOn: '2026-12-21',
-  intro: `This policy explains what personal data ${brandName}, run by ${legalName}, collects when you use this website, why we need it and the choices you have.`,
+  intro: `This policy explains what personal data ${brandName}${legalName && `, run by ${legalName},`} collects when you use this website, why we need it and the choices you have.`,
   sections: [
     {
       id: 'data-we-collect',
@@ -61,7 +66,7 @@ export const PRIVACY_POLICY: PolicyContent = {
       heading: 'Your rights',
       paragraphs: [
         'You can ask to see, correct or delete your personal data, or withdraw a permission you gave earlier. Some records must be kept by law even after such a request.',
-        `Write to ${supportEmail} and we will reply after confirming that the request comes from you.`,
+        `Write to ${supportEmail || 'us'} and we will reply after confirming that the request comes from you.`,
       ],
     },
     {
@@ -76,8 +81,8 @@ export const PRIVACY_POLICY: PolicyContent = {
       heading: 'Changes and contact',
       paragraphs: [
         'If we change this policy, we will post the new version here with a new date.',
-        `Questions or complaints: ${supportEmail}, or write to ${legalName}, ${address}.`,
+        `Questions or complaints: ${supportEmail && `${supportEmail}, or `}write to ${[legalName || brandName, address].filter(Boolean).join(', ')}.`,
       ],
     },
   ],
-};
+});

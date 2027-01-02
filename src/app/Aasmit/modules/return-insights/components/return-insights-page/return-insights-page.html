@@ -1,8 +1,9 @@
 <app-console-page
   heading="Why products come back"
   description="Returns of delivered orders, the most returned product first."
+  [problem]="insights.problem()"
 >
-  @if (insights().length) {
+  @if (insights.value().items.length) {
     <div class="table-scroll">
       <table class="data-table">
         <thead>
@@ -15,7 +16,7 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of insights(); track item.productId) {
+          @for (item of insights.value().items; track item.productId) {
             <tr>
               <td>{{ item.name }}</td>
               <td>{{ item.delivered }}</td>
@@ -27,7 +28,8 @@
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (insights.isLoaded()) {
     <app-empty-state heading="No returns yet" text="Reasons appear after the first return." />
   }
+  <app-pager [total]="insights.value().total" [pageSize]="pageSize" [(page)]="page" />
 </app-console-page>

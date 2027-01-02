@@ -1,12 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { BrandService } from '@modules/brands/services/brand.service';
-import { Product } from '@shared/models/product.model';
-import { sizesOf } from '@shared/utils/product-variants';
-import { PRICE_RANGES } from '../data/price-ranges.data';
-import { Facet, FacetOption } from '../models/facet.model';
-import { ProductFilter } from '../models/product-filter.model';
-import { ProductFilterService } from './product-filter.service';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { ApiQuery } from '@shared/api/utils/api-params';
+import { Facet } from '../models/facet.model';
+import { ProductFacetsAnswer } from '../models/product-facets-answer.model';
+import { ProductScope } from '../models/product-scope.model';
 
 /** Filter names in the address. */
 export const FACET_KEYS = [
@@ -22,12 +21,19 @@ export const FACET_KEYS = [
 type FacetKey = (typeof FACET_KEYS)[number];
 export type FacetValues = Record<FacetKey, readonly string[]>;
 
-/** Reads the filters from the address and works out the choices for a list of products. */
+/** Reads the filters from the address, and turns them into a question for the API. */
 @Injectable({ providedIn: 'root' })
 export class ProductFacetService {
-  private readonly brand = inject(BrandService);
-  private readonly productFilter = inject(ProductFilterService);
   private readonly router = inject(Router);
+  private readonly api = inject(ApiClient);
+
+  /** Choices of the filter menus, for the products of this question. */
+  load(query: () => ApiQuery): ApiData<ProductFacetsAnswer | null> {
+    return this.api.load<ProductFacetsAnswer | null>(
+      () => ({ path: '/store/products/filters', query: query() }),
+      null,
+    );
+  }
 
   /** Values are separated by commas: ?size=M,L */
   read(params: { get(name: string): string | null } | undefined): FacetValues {
@@ -36,29 +42,31 @@ export class ProductFacetService {
       brand: values('brand'),
       color: values('color'),
       size: values('size'),
-      price: values('price'),
+      price: values('price').filter((value) => /^\d+-\d+$/.test(value)),
       discount: values('discount'),
       rating: values('rating'),
       stock: values('stock'),
     };
   }
 
-  toFilter({ brand, color, size, price, discount, rating, stock }: FacetValues): ProductFilter {
+  toQuery(scope: ProductScope, values: FacetValues): ApiQuery {
     /** The lowest limit includes the higher ones. */
-    const lowest = (values: readonly string[]) => {
-      const numbers = values.map(Number).filter((value) => value > 0);
-      return numbers.length ? Math.min(...numbers) : undefined;
+    const lowest = (texts: readonly string[], maximum: number) => {
+      const numbers = texts.map(Number).filter((value) => value > 0 && value <= maximum);
+      return numbers.length ? Math.trunc(Math.min(...numbers)) : undefined;
     };
     return {
-      brandIds: brand,
-      colors: color,
-      sizes: size,
-      priceRanges: PRICE_RANGES.filter(({ value }) => price.includes(value)).map(
-        ({ range }) => range,
-      ),
-      minimumRating: lowest(rating),
-      minimumDiscount: lowest(discount),
-      inStockOnly: stock.includes('in'),
+      department: scope.department,
+      category: scope.category,
+      store: scope.store,
+      words: scope.words?.trim(),
+      brands: scope.brand ? [scope.brand] : values.brand,
+      colors: values.color,
+      sizes: values.size,
+      prices: values.price,
+      minimumRating: lowest(values.rating, 5),
+      minimumDiscount: lowest(values.discount, 99),
+      inStockOnly: values.stock.includes('in') || undefined,
     };
   }
 
@@ -71,61 +79,42 @@ export class ProductFacetService {
     this.navigate(Object.fromEntries(FACET_KEYS.map((key) => [key, null])));
   }
 
-  private navigate(queryParams: Record<string, string | null>): void {
-    void this.router.navigate([], { queryParams, queryParamsHandling: 'merge' });
-  }
-
-  /** Only choices that some product has, each with the number of products it would leave. */
-  facets(products: readonly Product[], selected: FacetValues): Facet[] {
-    const options = (values: string[]) =>
-      [...new Set(values)].map((value) => ({ value, label: value }));
-    const swatches = new Map(
-      products.flatMap(({ colors }) => colors.map(({ name, artwork }) => [name, artwork.color])),
-    );
-    const choices: Record<FacetKey, { label: string; options: Omit<FacetOption, 'count'>[] }> = {
-      brand: {
-        label: 'Brand',
-        options: options(products.map(({ brandId }) => brandId)).map(({ value }) => ({
-          value,
-          label: this.brand.brandById(value)?.name ?? value,
-        })),
-      },
-      color: {
-        label: 'Colour',
-        options: options(products.flatMap(({ colors }) => colors.map(({ name }) => name))).map(
-          (option) => ({ ...option, swatch: swatches.get(option.value) }),
-        ),
-      },
-      size: { label: 'Size', options: options(products.flatMap((product) => sizesOf(product))) },
-      price: {
-        label: 'Price',
-        options: PRICE_RANGES.filter(({ range }) =>
-          products.some(({ price }) => price >= range.from && price <= range.to),
-        ).map(({ value, label }) => ({ value, label })),
-      },
-      discount: {
-        label: 'Discount',
-        options: [10, 25, 40].map((percent) => ({
-          value: `${percent}`,
-          label: `${percent}% and more`,
-        })),
-      },
-      rating: {
-        label: 'Rating',
-        options: [4, 3].map((stars) => ({ value: `${stars}`, label: `${stars} stars and up` })),
-      },
-      stock: { label: 'Stock', options: [{ value: 'in', label: 'In stock only' }] },
-    };
-    const count = (key: FacetKey, value: string) =>
-      this.productFilter.apply(products, this.toFilter({ ...selected, [key]: [value] })).length;
-    return FACET_KEYS.map((key) => ({
+  facets(answer: ProductFacetsAnswer | null, selected: FacetValues): Facet[] {
+    if (!answer) return [];
+    const choices: [FacetKey, string, ProductFacetsAnswer['brands']][] = [
+      ['brand', 'Brand', answer.brands],
+      ['price', 'Price', answer.prices],
+      ['size', 'Size', answer.sizes],
+      ['color', 'Colour', answer.colors],
+      ['discount', 'Discount', answer.discounts],
+      ['rating', 'Rating', answer.ratings],
+      [
+        'stock',
+        'Stock',
+        [
+          {
+            value: 'in',
+            label: 'In stock only',
+            productCount: answer.inStockCount,
+            colorCode: null,
+          },
+        ],
+      ],
+    ];
+    return choices.map(([key, label, options]) => ({
       key,
-      label: choices[key].label,
+      label,
       values: selected[key],
-      options: choices[key].options.map((option) => ({
-        ...option,
-        count: count(key, option.value),
+      options: options.map((option) => ({
+        value: option.value,
+        label: option.label,
+        count: option.productCount,
+        swatch: option.colorCode ?? undefined,
       })),
     }));
+  }
+
+  private navigate(queryParams: Record<string, string | null>): void {
+    void this.router.navigate([], { queryParams, queryParamsHandling: 'merge' });
   }
 }

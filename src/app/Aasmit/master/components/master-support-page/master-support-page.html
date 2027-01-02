@@ -1,12 +1,14 @@
-<app-console-page heading="Support">
+<app-console-page heading="Support" [problem]="tickets.problem()">
   <app-toggle-field
     label="Only what waits for an answer"
     [checked]="onlyOpen()"
     (changed)="onlyOpen.set($event)"
   />
-  @for (ticket of tickets(); track ticket.id) {
-    <app-support-ticket-card [ticket]="ticket" viewer="team" />
+  @for (ticket of tickets.value().items; track ticket.supportTicketId) {
+    <app-support-ticket-card [ticket]="ticket" viewer="master" (changed)="tickets.reload()" />
   } @empty {
-    <app-empty-state heading="Nothing to answer" />
+    @if (tickets.isLoaded()) {
+      <app-empty-state heading="Nothing to answer" />
+    }
   }
 </app-console-page>

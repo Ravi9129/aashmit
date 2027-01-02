@@ -1,20 +1,30 @@
 <app-console-page
   heading="Payments"
-  [description]="'Aasmit pays a bill within ' + settings().vendorPaymentDays + ' days.'"
+  [description]="
+    summary.isLoaded() ? 'Aasmit pays a bill within ' + summary.value().paymentDays + ' days.' : ''
+  "
+  [problem]="summary.problem() || bills.problem()"
 >
   <app-amount-row [amounts]="amounts()" />
   <h2>Send a bill</h2>
-  <app-vendor-bill-form [orders]="billable()" [problem]="problem()" (sent)="send($event)" />
+  <app-vendor-bill-form
+    [orders]="billable.value()"
+    [problem]="action.problem()"
+    (sent)="send($event)"
+  />
   <h2>Bills</h2>
-  <app-vendor-bill-table [bills]="bills()" />
+  <app-vendor-bill-table [bills]="bills.value().items" />
   <h2>
     Bank account
-    @if (account(); as item) {
+    @if (account.value(); as item) {
       <app-status-badge
         [label]="item.isVerified ? 'Checked' : 'Waiting for check'"
         [tone]="item.isVerified ? 'good' : 'waiting'"
       />
     }
   </h2>
-  <app-bank-account-form [account]="account()" (saved)="saveAccount($event)" />
+  <app-bank-account-form [account]="account.value()" (saved)="saveAccount($event)" />
+  @if (bankAction.problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
 </app-console-page>

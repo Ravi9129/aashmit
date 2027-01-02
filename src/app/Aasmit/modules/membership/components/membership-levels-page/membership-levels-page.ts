@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
+import { ApiAction } from '@shared/api/utils/api-action';
 import { ConsolePage } from '@shared/components/console-page/console-page';
-import { MembershipService } from '../../services/membership.service';
+import { MembershipLevel } from '../../models/membership-level.model';
+import { MembershipLevelService } from '../../services/membership-level.service';
 
 /** The master team sets when a level starts and what it gives. */
 @Component({
@@ -10,14 +12,23 @@ import { MembershipService } from '../../services/membership.service';
   styleUrl: './membership-levels-page.css',
 })
 export class MembershipLevelsPage {
-  protected readonly membership = inject(MembershipService);
+  private readonly membershipLevel = inject(MembershipLevelService);
+  protected readonly levels = this.membershipLevel.list();
+  protected readonly action = new ApiAction();
 
   /** Wrong numbers are not saved, and the field shows the old one again. */
-  protected save(id: string, key: 'from' | 'extraPercent', field: HTMLInputElement): void {
-    const value = Number(field.value);
-    const level = this.membership.levels().find((item) => item.id === id);
-    if (!level) return;
-    if (field.value && field.checkValidity()) this.membership.change(id, { [key]: value });
+  protected async save(
+    level: MembershipLevel,
+    key: 'spentFrom' | 'extraPercent',
+    field: HTMLInputElement,
+  ): Promise<void> {
+    const isSaved =
+      !!field.value &&
+      field.checkValidity() &&
+      (await this.action.run(() =>
+        this.membershipLevel.change({ ...level, [key]: Number(field.value) }),
+      ));
+    if (isSaved) this.levels.reload();
     else field.value = `${level[key]}`;
   }
 }

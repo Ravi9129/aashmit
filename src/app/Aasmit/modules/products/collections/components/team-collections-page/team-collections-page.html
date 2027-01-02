@@ -1,22 +1,23 @@
 <app-console-page
   heading="Collections"
   description="Products for one occasion or theme, from any category. Shoppers see them on the home page."
+  [problem]="action.problem() || collections.problem()"
 >
-  @for (item of collection.collections(); track item.id) {
+  @for (item of collections.value(); track item.collectionId) {
     <div class="row">
       <app-toggle-field
         [label]="item.name"
         [hint]="item.productIds.length + ' products. ' + item.description"
         [checked]="item.isActive"
-        (changed)="collection.change(item.id, { isActive: $event })"
+        (changed)="change(item, { isActive: $event })"
       />
       <div class="actions">
         <button
           type="button"
           class="text-button"
           [attr.aria-label]="'Change collection ' + item.name"
-          [attr.aria-expanded]="editingId() === item.id"
-          (click)="editingId.set(editingId() === item.id ? null : item.id)"
+          [attr.aria-expanded]="editingId() === item.collectionId"
+          (click)="editingId.set(editingId() === item.collectionId ? null : item.collectionId)"
         >
           Change
         </button>
@@ -24,22 +25,18 @@
           type="button"
           class="text-button"
           [attr.aria-label]="'Delete collection ' + item.name"
-          (click)="collection.remove(item.id)"
+          (click)="remove(item)"
         >
           Delete
         </button>
       </div>
     </div>
-    @if (editingId() === item.id) {
-      <app-collection-editor
-        [products]="products()"
-        [collection]="item"
-        (saved)="change(item.id, $event)"
-      >
+    @if (editingId() === item.collectionId) {
+      <app-collection-editor [collection]="item" (saved)="change(item, $event)">
         <button type="button" class="text-button" (click)="editingId.set(null)">Cancel</button>
       </app-collection-editor>
     }
   }
   <h2>Add a collection</h2>
-  <app-collection-editor [products]="products()" (saved)="collection.add($event)" />
+  <app-collection-editor (saved)="add($event)" />
 </app-console-page>

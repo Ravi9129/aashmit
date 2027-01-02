@@ -10,7 +10,7 @@
       label="Category"
       type="select"
       [options]="categoryOptions()"
-      [control]="form.controls.categorySlug"
+      [control]="form.controls.categoryId"
     />
     <app-form-field
       label="Brand"
@@ -25,13 +25,24 @@
       hint="0 when there is no discount"
       [control]="form.controls.compareAtPrice"
     />
+    <app-form-field
+      label="HSN code"
+      hint="4 to 8 digits, for the GST invoice"
+      [control]="form.controls.hsnCode"
+    />
+    <app-form-field
+      label="GST percent"
+      type="number"
+      hint="Already part of the price"
+      [control]="form.controls.gstPercent"
+    />
   </div>
 
   <app-toggle-field
     label="Cash on delivery"
     hint="Off: shoppers must pay online for this product."
-    [checked]="form.controls.cashOnDelivery.value"
-    (changed)="form.controls.cashOnDelivery.setValue($event)"
+    [checked]="form.controls.isCashOnDeliveryAllowed.value"
+    (changed)="form.controls.isCashOnDeliveryAllowed.setValue($event)"
   />
 
   <h2>Colours and sizes</h2>
@@ -80,5 +91,5 @@
   @if (problem(); as text) {
     <p class="problem" role="alert">{{ text }}</p>
   }
-  <div><button type="submit" class="button">Save product</button></div>
+  <div><button type="submit" class="button" [disabled]="isSaving()">Save product</button></div>
 </form>

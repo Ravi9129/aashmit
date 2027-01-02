@@ -1,5 +1,7 @@
-import { Component, inject, input, signal } from '@angular/core';
-import { GiftCardService } from '@modules/gift-cards/services/gift-card.service';
+import { Component, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
+import { cleanGiftCardCode } from '@modules/gift-cards/utils/gift-card-code';
+import { WalletService } from '../../services/wallet.service';
 
 /** Adds the money of a gift card to the wallet. */
 @Component({
@@ -8,14 +10,18 @@ import { GiftCardService } from '@modules/gift-cards/services/gift-card.service'
   styleUrl: './gift-card-code-form.css',
 })
 export class GiftCardCodeForm {
-  private readonly giftCard = inject(GiftCardService);
-  readonly customerId = input.required<string>();
+  private readonly wallet = inject(WalletService);
+
   protected readonly result = signal<{ text: string; isProblem: boolean } | null>(null);
 
-  protected add(event: Event, field: HTMLInputElement): void {
+  protected async add(event: Event, field: HTMLInputElement): Promise<void> {
     event.preventDefault();
-    const problem = this.giftCard.redeem(field.value, this.customerId());
-    this.result.set({ text: problem ?? 'Added to your wallet.', isProblem: !!problem });
-    if (!problem) field.value = '';
+    try {
+      await this.wallet.redeem(cleanGiftCardCode(field.value));
+      this.result.set({ text: 'Added to your wallet.', isProblem: false });
+      field.value = '';
+    } catch (error) {
+      this.result.set({ text: apiErrorMessage(error), isProblem: true });
+    }
   }
 }

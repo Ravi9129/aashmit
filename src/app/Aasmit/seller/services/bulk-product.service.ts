@@ -1,14 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Brand } from '@modules/brands/models/brand.model';
-import { Category } from '@shared/models/product.model';
 import { parseCsv } from '@shared/utils/csv';
 import { BULK_COLUMNS } from '../data/bulk-template.data';
 import { BulkProductRow } from '../models/bulk-product.model';
-
-export interface BulkChoices {
-  categories: readonly Category[];
-  brands: readonly Brand[];
-}
+import { ProductChoices } from '../models/product-choices.model';
 
 const MAX_PRODUCTS = 200;
 const split = (cell: string) =>
@@ -22,7 +16,7 @@ const isSame = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 @Injectable({ providedIn: 'root' })
 export class BulkProductService {
   /** Returns the rows, or one problem that concerns the whole file. */
-  read(text: string, choices: BulkChoices): BulkProductRow[] | string {
+  read(text: string, choices: ProductChoices): BulkProductRow[] | string {
     const [header = [], ...rows] = parseCsv(text);
     const missing = BULK_COLUMNS.filter((column) => !header.some((cell) => isSame(cell, column)));
     if (missing.length) return `These columns are missing: ${missing.join(', ')}.`;
@@ -38,7 +32,7 @@ export class BulkProductService {
   private toRow(
     cell: (column: (typeof BULK_COLUMNS)[number]) => string,
     line: number,
-    { categories, brands }: BulkChoices,
+    { categories, brands }: ProductChoices,
   ): BulkProductRow {
     const category = categories.find(
       ({ slug, label }) => isSame(slug, cell('category')) || isSame(label, cell('category')),
@@ -47,6 +41,8 @@ export class BulkProductService {
     const price = Number(cell('price'));
     const earlierPrice = Number(cell('earlier price'));
     const stock = Number(cell('stock'));
+    const hsnCode = cell('hsn code');
+    const gst = cell('gst percent');
     const colors = split(cell('colours')).map((text) => /^(.+?)\s*(#[0-9a-f]{6})$/i.exec(text));
     const problems = [
       !cell('name') && 'Name is missing',
@@ -54,6 +50,8 @@ export class BulkProductService {
       !brand && `You cannot sell the brand "${cell('brand')}"`,
       !(price > 0) && 'Price must be a number above 0',
       !(earlierPrice >= 0) && 'Earlier price must be a number',
+      hsnCode !== '' && !/^\d{4,8}$/.test(hsnCode) && 'An HSN code has 4 to 8 digits',
+      !(Number(gst) >= 0 && Number(gst) <= 100) && 'GST percent must be from 0 to 100',
       !cell('description') && 'Description is missing',
       (!colors.length || colors.includes(null)) && 'Write colours like Maroon #7a0f2e',
       !(Number.isInteger(stock) && stock >= 0) && 'Stock must be a whole number',
@@ -64,19 +62,21 @@ export class BulkProductService {
       problems,
       draft: {
         name: cell('name'),
-        categorySlug: category?.slug ?? '',
-        brandId: brand?.id ?? '',
+        categoryId: `${category?.categoryId ?? ''}`,
+        brandId: `${brand?.brandId ?? ''}`,
         price,
         compareAtPrice: earlierPrice,
+        hsnCode,
+        gstPercent: gst === '' ? null : Number(gst),
         description: cell('description'),
         highlights: split(cell('highlights')).join('\n'),
         details: split(cell('details')).join('\n'),
         sizes: split(cell('sizes')).join(', '),
         colors: colors.flatMap((match) =>
-          match ? [{ name: match[1], color: match[2], photos: '', spinPhotos: '' }] : [],
+          match ? [{ name: match[1], colorCode: match[2], imageUrls: [], spinImageUrls: [] }] : [],
         ),
         startingStock: stock,
-        cashOnDelivery: !isSame(cell('cash on delivery'), 'no'),
+        isCashOnDeliveryAllowed: !isSame(cell('cash on delivery'), 'no'),
       },
     };
   }

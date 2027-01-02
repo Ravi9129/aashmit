@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { QuantityOfferService } from '../../services/quantity-offer.service';
+import { StoreOfferService } from '@modules/offers/services/store-offer.service';
 
 /** Buy more, save more: every step of the offer. */
 @Component({
@@ -8,5 +8,5 @@ import { QuantityOfferService } from '../../services/quantity-offer.service';
   styleUrl: './quantity-offer-list.css',
 })
 export class QuantityOfferList {
-  protected readonly offers = inject(QuantityOfferService).activeOffers;
+  protected readonly offers = inject(StoreOfferService).quantityOffers;
 }

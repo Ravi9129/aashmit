@@ -1,11 +1,16 @@
-<app-product-picture [artwork]="product().artwork" [imageUrl]="product().imageUrl" />
+<app-product-picture
+  [artwork]="product().colors[0].artwork"
+  [imageUrl]="product().colors[0].imageUrls[0]"
+/>
 <div class="details">
   <strong>{{ product().name }}</strong>
-  <span class="muted">{{ brandName() }}, ₹{{ product().price | number }}, stock {{ stock() }}</span>
+  <span class="muted"
+    >{{ product().brandName }}, ₹{{ product().price | number }}, stock {{ stock() }}</span
+  >
   <span class="muted"
     >{{ product().colors.length }} {{ product().colors.length === 1 ? 'colour' : 'colours' }},
-    {{ product().variants.length }}
-    {{ product().variants.length === 1 ? 'option' : 'options' }}</span
+    {{ variants().length }}
+    {{ variants().length === 1 ? 'option' : 'options' }}</span
   >
   @if (product().statusReason; as reason) {
     <span class="problem">{{ reason }}</span>

@@ -20,7 +20,7 @@
     <app-form-field
       label="Reason"
       type="select"
-      [options]="reasons"
+      [options]="reasons()"
       [control]="form.controls.reason"
     />
     <app-form-field
@@ -41,5 +41,8 @@
     <p class="problem" role="alert">Choose what we should send instead.</p>
   }
   <app-form-field label="Details (optional)" type="textarea" [control]="form.controls.note" />
+  @if (problem(); as message) {
+    <p class="problem" role="alert">{{ message }}</p>
+  }
   <div><button type="submit" class="button">Send request</button></div>
 </form>

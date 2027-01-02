@@ -1,36 +1,48 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { StorageService } from '@shared/services/storage.service';
-import { DeliveryAreaService, DeliveryCheck } from './delivery-area.service';
+import { DeliveryCheck, DeliveryCheckAnswer } from '../models/delivery-check.model';
+import { toDeliveryCheck } from '../utils/to-delivery-check';
 
 const STORAGE_KEY = 'aasmit.pin-code';
+const PATH = '/store/delivery-check';
 
-/** The PIN code of the shopper, set once and used on every page. */
+/** The PIN code of the shopper, remembered in this browser. */
 @Injectable({ providedIn: 'root' })
 export class PinCodeService {
-  private readonly deliveryArea = inject(DeliveryAreaService);
+  private readonly api = inject(ApiClient);
   private readonly storage = inject(StorageService);
   private readonly saved = signal('');
 
-  /** Empty until the shopper sets one that we deliver to. */
   readonly pinCode = this.saved.asReadonly();
-  readonly arrivesOn = computed(() =>
-    this.saved() ? this.deliveryArea.check(this.saved()).arrivesOn : undefined,
+  private readonly check = this.api.load<DeliveryCheckAnswer, DeliveryCheck | null>(
+    () => (this.saved() ? { path: PATH, query: { pinCode: this.saved() } } : undefined),
+    null,
+    toDeliveryCheck,
   );
+  readonly result = this.check.value;
+  readonly arrivesOn = computed(() => this.result()?.arrivesOn);
 
-  /** Called after the first browser render, so server and browser markup match. */
   restore(): void {
     const stored = this.storage.read(STORAGE_KEY);
     if (typeof stored === 'string') this.saved.set(stored);
   }
 
-  /** Saves the PIN code when we deliver there, and returns the answer for it. */
-  set(text: string): DeliveryCheck {
+  /** Remembers the PIN code only when we deliver there. */
+  async set(text: string): Promise<DeliveryCheck> {
     const pinCode = text.trim();
-    const check = this.deliveryArea.check(pinCode);
-    if (check.arrivesOn) {
-      this.saved.set(pinCode);
-      this.storage.write(STORAGE_KEY, pinCode);
+    if (!/^[1-9]\d{5}$/.test(pinCode)) return { problem: 'Enter a PIN code of 6 digits.' };
+    try {
+      const answer = await this.api.send(this.api.get<DeliveryCheckAnswer>(PATH, { pinCode }));
+      const check = toDeliveryCheck(answer);
+      if (check.arrivesOn) {
+        this.saved.set(pinCode);
+        this.storage.write(STORAGE_KEY, pinCode);
+      }
+      return check;
+    } catch (error) {
+      return { problem: apiErrorMessage(error) };
     }
-    return check;
   }
 }

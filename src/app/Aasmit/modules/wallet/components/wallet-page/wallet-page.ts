@@ -1,8 +1,8 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SessionService } from '@users/core/services/session.service';
+import { CREDIT_REASON_LABELS } from '../../data/credit-reasons.data';
 import { WalletService } from '../../services/wallet.service';
 import { GiftCardCodeForm } from '../gift-card-code-form/gift-card-code-form';
 
@@ -14,9 +14,7 @@ import { GiftCardCodeForm } from '../gift-card-code-form/gift-card-code-form';
   styleUrl: './wallet-page.css',
 })
 export class WalletPage {
-  private readonly wallet = inject(WalletService);
-  protected readonly customerId = inject(SessionService).customerId;
+  protected readonly wallet = inject(WalletService).wallet;
   protected readonly parents = [{ label: 'My account', path: '/dashboard' }];
-  protected readonly entries = computed(() => this.wallet.entries(this.customerId()));
-  protected readonly balance = computed(() => this.wallet.balance(this.customerId()));
+  protected readonly labels = CREDIT_REASON_LABELS;
 }

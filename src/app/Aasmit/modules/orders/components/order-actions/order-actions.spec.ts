@@ -1,54 +1,76 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeApi, refuse } from '@shared/testing/fake-api';
 import { clickText, fill, render } from '@shared/testing/render';
-import { stubDialog } from '@shared/testing/stub-dialog';
-import { OrderService } from '../../services/order.service';
-import { sampleOrder } from '../../testing/sample-order';
+import { OrderAnswer, TeamOrderAnswer } from '../../models/order-answer.model';
+import { sampleTeamOrder } from '../../testing/sample-team-order';
+import { toTeamOrder } from '../../utils/to-order';
 import { OrderActions } from './order-actions';
 
 describe('OrderActions', () => {
-  it('offers only the allowed step, and needs a courier to ship', async () => {
-    localStorage.clear();
-    stubDialog();
-    const orders = TestBed.inject(OrderService);
-    orders.place(sampleOrder());
-    const fixture = TestBed.createComponent(OrderActions);
-    const element: HTMLElement = fixture.nativeElement;
-    const refresh = async () => {
-      fixture.componentRef.setInput('order', orders.orderById('AAS-TEST'));
-      await fixture.whenStable();
-    };
-    fixture.componentRef.setInput('allowedSteps', ['shipped']);
-    await refresh();
-    expect(element.querySelector('.button:not(dialog *)')).toBeNull();
-
-    orders.advance('AAS-TEST', 'confirmed');
-    orders.advance('AAS-TEST', 'packed');
-    await refresh();
-    clickText(element, 'Hand to courier');
-    expect(orders.orderById('AAS-TEST')?.status).toBe('packed');
-    fill(element, 'select', 'Sample Courier');
-    fill(element, 'input', 'TRACK1');
-    clickText(element, 'Hand to courier');
-    expect(orders.orderById('AAS-TEST')?.shipment).toEqual({
-      courierName: 'Sample Courier',
-      trackingNumber: 'TRACK1',
+  const open = (order: Partial<OrderAnswer>, changes: Partial<TeamOrderAnswer>) =>
+    render(OrderActions, {
+      order: toTeamOrder(sampleTeamOrder(order, changes)),
+      scope: 'delivery',
+      mayCancel: true,
     });
+
+  it('confirms an order', async () => {
+    fakeApi().on(
+      'POST /logistic/shipments/10000001/next-step',
+      sampleTeamOrder({ status: 'confirmed' }, { nextStatus: 'packed' }),
+    );
+    const { fixture, element } = await open({}, {});
+    const statuses: string[] = [];
+    fixture.componentInstance.changed.subscribe(({ order }) => statuses.push(order.status));
+    clickText(element, 'Confirm order');
+    await fixture.whenStable();
+    expect(statuses).toEqual(['confirmed']);
   });
 
-  it('delivers only with the code of the shopper', async () => {
-    localStorage.clear();
-    stubDialog();
-    const orders = TestBed.inject(OrderService);
-    orders.place(sampleOrder({ status: 'shipped' }));
-    orders.advance('AAS-TEST', 'out-for-delivery');
-    const order = orders.orderById('AAS-TEST')!;
-    const { fixture, element } = await render(OrderActions, { order, allowedSteps: ['delivered'] });
+  it('needs a courier and a tracking number before shipping', async () => {
+    const path = 'POST /logistic/shipments/10000001/next-step';
+    fakeApi()
+      .on('GET /logistic/couriers', [
+        { courierId: 4, name: 'Fast', phone: '', isActive: true },
+        { courierId: 5, name: 'Stopped', phone: '', isActive: false },
+      ])
+      .on(path, sampleTeamOrder({ status: 'shipped' }));
+    const { fixture, element } = await open({ status: 'packed' }, { nextStatus: 'shipped' });
+    expect(element.textContent).not.toContain('Stopped');
+    clickText(element, 'Hand to courier');
+    expect(fakeApi().bodies(path)).toEqual([]);
+    fill(element, 'select', '4');
+    fill(element, 'input', ' T1 ');
+    clickText(element, 'Hand to courier');
+    await fixture.whenStable();
+    expect(fakeApi().bodies(path)).toEqual([
+      { status: 'shipped', courierId: 4, trackingNumber: 'T1' },
+    ]);
+  });
+
+  it('asks the delivery code and shows when it is wrong', async () => {
+    const path = 'POST /logistic/shipments/10000001/next-step';
+    fakeApi().on(path, refuse(400, 'The delivery code is wrong.'));
+    const { fixture, element } = await open(
+      { status: 'out-for-delivery' },
+      { nextStatus: 'delivered' },
+    );
+    clickText(element, 'Mark as delivered');
+    expect(fakeApi().bodies(path)).toEqual([]);
+    fill(element, 'input', '1234');
     clickText(element, 'Mark as delivered');
     await fixture.whenStable();
-    expect(element.textContent).toContain('This delivery code is not right.');
-    expect(orders.orderById('AAS-TEST')?.status).toBe('out-for-delivery');
-    fill(element, 'input[type=tel]', order.deliveryCode!);
-    clickText(element, 'Mark as delivered');
-    expect(orders.orderById('AAS-TEST')?.status).toBe('delivered');
+    expect(fakeApi().bodies(path)).toEqual([
+      { status: 'delivered', deliveryCode: '1234', collectedAs: 'cash' },
+    ]);
+    expect(element.textContent).toContain('The delivery code is wrong.');
+  });
+
+  it('hides cancel when the API does not allow it', async () => {
+    const { element } = await open({ canCancel: false }, {});
+    // The closed window with the reason has a button of the same name.
+    const buttons = [...element.querySelectorAll('button')].filter(
+      (item) => !item.closest('dialog'),
+    );
+    expect(buttons.map((item) => item.textContent)).not.toContain('Cancel order');
   });
 });

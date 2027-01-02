@@ -11,6 +11,6 @@ describe('StaffForm', () => {
     fill(element, 'input', 'Asha');
     fill(element, 'input[type=email]', 'asha@aasmit.test');
     clickText(element, 'Add staff member');
-    expect(saved).toEqual([{ name: 'Asha', email: 'asha@aasmit.test', sections: [] }]);
+    expect(saved).toEqual([{ fullName: 'Asha', email: 'asha@aasmit.test', sections: [] }]);
   });
 });

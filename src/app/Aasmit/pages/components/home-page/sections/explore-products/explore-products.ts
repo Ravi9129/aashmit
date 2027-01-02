@@ -1,8 +1,7 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProductGrid } from '@modules/products/product-cards/components/product-grid/product-grid';
 import { SectionHeading } from '@shared/components/section-heading/section-heading';
-import { Product } from '@shared/models/product.model';
 import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 
 const VISIBLE_PRODUCTS = 12;
@@ -17,7 +16,6 @@ const MAX_FILTERS = 6;
 export class ExploreProducts {
   private readonly catalog = inject(CatalogService);
 
-  readonly products = input.required<readonly Product[]>();
   protected readonly selectedSlug = signal<string | null>(null);
 
   protected readonly filters = computed(() => [
@@ -25,10 +23,9 @@ export class ExploreProducts {
     ...this.catalog.filledCategories().slice(0, MAX_FILTERS),
   ]);
 
-  protected readonly visibleProducts = computed(() => {
-    const slug = this.selectedSlug();
-    return this.products()
-      .filter((product) => !slug || product.categorySlug === slug)
-      .slice(0, VISIBLE_PRODUCTS);
-  });
+  private readonly list = this.catalog.list(() => ({
+    category: this.selectedSlug(),
+    pageSize: VISIBLE_PRODUCTS,
+  }));
+  protected readonly visibleProducts = computed(() => this.list.value().items);
 }

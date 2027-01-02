@@ -2,27 +2,29 @@
   heading="Staff access"
   description="You open everything. Staff open only what you choose here."
 >
-  @for (member of staff(); track member.id) {
+  @for (member of staff.value(); track member.accountId) {
     <app-toggle-field
-      [label]="member.name + ', ' + member.email"
+      [label]="member.fullName + ', ' + member.email"
       [hint]="sectionNames(member) || 'Only the overview'"
       [checked]="member.isActive"
-      (changed)="setActive(member.id, $event)"
+      (changed)="setActive(member, $event)"
     />
-    @if (editingId() === member.id) {
+    @if (editingId() === member.accountId) {
       <app-staff-sections
         [sections]="member.sections"
         actionLabel="Save access"
-        (saved)="saveSections(member.id, $event)"
+        (saved)="saveSections(member, $event)"
       />
     } @else {
-      <button type="button" class="text-button" (click)="editingId.set(member.id)">
+      <button type="button" class="text-button" (click)="editingId.set(member.accountId)">
         Change access
       </button>
     }
   } @empty {
-    <app-empty-state heading="No staff yet" />
+    @if (staff.isLoaded()) {
+      <app-empty-state heading="No staff yet" />
+    }
   }
   <h2>Add a staff member</h2>
-  <app-staff-form [problem]="problem()" (saved)="add($event)" />
+  <app-staff-form [problem]="problem() || staff.problem()" (saved)="add($event)" />
 </app-console-page>

@@ -1,41 +1,49 @@
-import { Component, computed, input, signal } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, signal } from '@angular/core';
+import { OrderExportButton } from '@modules/order-export/components/order-export-button/order-export-button';
+import { Pager } from '@shared/components/pager/pager';
 import { ORDER_STATUS_LABELS } from '../../data/order-status.data';
-import { Order } from '../../models/order.model';
+import { TeamScope } from '../../models/team-scope.model';
+import { TeamOrderService } from '../../services/team-order.service';
 import { OrderTable } from '../order-table/order-table';
-
-/** Order table with a search and a status filter. */
 
 @Component({
   selector: 'app-order-list',
-  imports: [OrderTable],
+  imports: [OrderExportButton, OrderTable, Pager],
   templateUrl: './order-list.html',
   styleUrl: './order-list.css',
 })
 export class OrderList {
-  readonly orders = input.required<readonly Order[]>();
-  readonly basePath = input.required<string>();
-  readonly showSeller = input(false);
+  private readonly teamOrder = inject(TeamOrderService);
 
-  protected readonly search = signal('');
-  protected readonly status = signal('');
+  readonly scope = input.required<TeamScope>();
+  readonly basePath = input.required<string>();
+  /** From the address, for example when it was opened on the overview page. */
+  readonly startStatus = input('');
+  protected readonly words = signal('');
+  protected readonly status = linkedSignal(this.startStatus);
+  protected readonly pageSize = 24;
+  protected readonly page = signal(1);
   protected readonly statuses = Object.entries(ORDER_STATUS_LABELS).map(([value, { label }]) => ({
     value,
     label,
   }));
-  protected readonly visibleOrders = computed(() =>
-    this.orders().filter(
-      (order) => (!this.status() || order.status === this.status()) && this.isFound(order),
-    ),
-  );
+  protected readonly filter = computed(() => ({
+    words: this.words() || undefined,
+    status: this.status() || undefined,
+  }));
+  protected readonly orders = this.teamOrder.orders(this.scope, () => ({
+    ...this.filter(),
+    page: this.page(),
+    pageSize: this.pageSize,
+  }));
 
-  private isFound({ id, address, shipment, lines }: Order): boolean {
-    const words = this.search().trim().toLowerCase();
-    if (!words) return true;
-    const { fullName, phone, city, pinCode } = address;
-    const names = lines.map(({ name }) => name);
-    return [id, fullName, phone, city, pinCode, shipment?.trackingNumber, ...names]
-      .join(' ')
-      .toLowerCase()
-      .includes(words);
+  protected search(words: string): void {
+    this.words.set(words.trim());
+    this.page.set(1);
+  }
+
+  protected choose(status: string): void {
+    this.status.set(status);
+    this.page.set(1);
   }
 }

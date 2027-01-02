@@ -1,24 +1,29 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId } from '@shared/utils/create-id';
-import { SAMPLE_COURIERS } from '../data/couriers.data';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { TeamScope } from '@modules/orders/models/team-scope.model';
 import { Courier } from '../models/courier.model';
 
+const PATH = '/logistic/couriers';
+
+/** Courier companies that take the parcels. */
 @Injectable({ providedIn: 'root' })
 export class CourierService {
-  private readonly records = inject(LocalCollectionService).open<Courier>(
-    'couriers',
-    SAMPLE_COURIERS,
-  );
+  private readonly api = inject(ApiClient);
 
-  readonly couriers = this.records.all;
-  readonly activeCouriers = computed(() => this.couriers().filter(({ isActive }) => isActive));
-
-  add(name: string, phone: string): void {
-    this.records.save({ id: createId('COU'), name, phone, isActive: true });
+  /** `undefined` loads nothing. */
+  list(scope: () => TeamScope | undefined = () => 'delivery'): ApiData<Courier[]> {
+    return this.api.load<Courier[]>(() => {
+      const wanted = scope();
+      return wanted && (wanted === 'all' ? '/master/couriers' : PATH);
+    }, []);
   }
 
-  setActive(id: string, isActive: boolean): void {
-    this.records.update(id, { isActive });
+  async add(name: string, phone: string): Promise<void> {
+    await this.api.send(this.api.post(PATH, { name, phone, isActive: true }));
+  }
+
+  async setActive({ courierId, name, phone }: Courier, isActive: boolean): Promise<void> {
+    await this.api.send(this.api.put(`${PATH}/${courierId}`, { name, phone, isActive }));
   }
 }

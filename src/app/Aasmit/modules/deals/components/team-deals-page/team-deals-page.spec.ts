@@ -1,23 +1,33 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeApi } from '@shared/testing/fake-api';
 import { clickText, fill, render } from '@shared/testing/render';
-import { TEST_USERS } from '@users/core/data/test-users.data';
-import { SessionService } from '@users/core/services/session.service';
+import { sampleTeamProduct } from '@modules/products/catalog/testing/sample-team-product';
 import { TeamDealsPage } from './team-deals-page';
 
 describe('TeamDealsPage', () => {
-  it('starts and stops a deal, and never shows another seller', async () => {
-    localStorage.clear();
-    TestBed.inject(SessionService).signIn(TEST_USERS[2]);
+  it('lets a seller start a deal', async () => {
+    fakeApi()
+      .on('GET /seller/products', { items: [sampleTeamProduct()], total: 1 })
+      .on('PUT /seller/products/3/deal', sampleTeamProduct());
     const { fixture, element } = await render(TeamDealsPage, { scope: 'own' });
-    expect(element.textContent).not.toContain('Emerald');
-    fill(element, 'select', 'zip-travel-hoodie');
-    fill(element, 'input[type="number"]', '999');
-    fill(element, 'input[type="datetime-local"]', '2030-01-01T10:00');
-    clickText(element, 'Start the deal');
+    fill(element, 'select', '3');
+    fill(element, 'input[type=number]', '400');
+    fill(element, 'input[type=datetime-local]', '2027-02-01T18:00');
+    clickText(element, 'Start');
     await fixture.whenStable();
-    expect(element.querySelector('tbody')?.textContent).toContain('₹999');
-    clickText(element, 'Stop now');
+    expect(fakeApi().bodies('PUT /seller/products/3/deal')).toEqual([
+      { price: 400, endsAt: new Date('2027-02-01T18:00').toISOString() },
+    ]);
+  });
+
+  it('lets the master team stop a deal, but not start one', async () => {
+    const deal = { price: 400, endsAt: '2027-02-01T12:30:00Z', isRunning: true };
+    fakeApi()
+      .on('GET /master/deals', { items: [sampleTeamProduct({ deal })], total: 1 })
+      .on('DELETE /master/deals/3');
+    const { fixture, element } = await render(TeamDealsPage, { scope: 'all' });
+    expect(element.querySelector('app-deal-editor')).toBeNull();
+    [...element.querySelectorAll<HTMLButtonElement>('td button')][0].click();
     await fixture.whenStable();
-    expect(element.querySelector('tbody')?.textContent).toContain('Ended');
+    expect(fakeApi().bodies('DELETE /master/deals/3').length).toBe(1);
   });
 });

@@ -2,6 +2,10 @@
   heading="Commission"
   description="The part of a sale that Aasmit keeps. Changes apply to new orders only."
 >
+  @if (problem() || defaultProblem()) {
+    <p class="problem" role="alert">{{ problem() || defaultProblem() }}</p>
+  }
+  <p role="status">{{ isSaved() ? 'Saved.' : '' }}</p>
   <label>
     Default for every category
     <span
@@ -10,7 +14,7 @@
         type="number"
         min="0"
         max="100"
-        [value]="settings().defaultCommissionPercent"
+        [value]="defaultPercent() ?? ''"
         (change)="setDefault(standard.value)"
       />
       %</span
@@ -19,7 +23,7 @@
   <h2>Different for a category</h2>
   <p class="muted">Leave empty to use the default.</p>
   <div class="categories">
-    @for (category of categories(); track category.slug) {
+    @for (category of categories.value(); track category.categoryId) {
       <label>
         {{ category.label }}
         <span
@@ -28,9 +32,9 @@
             type="number"
             min="0"
             max="100"
-            [placeholder]="settings().defaultCommissionPercent"
-            [value]="settings().categoryCommissions[category.slug] ?? ''"
-            (change)="setCategory(category.slug, own.value)"
+            [placeholder]="defaultPercent() ?? ''"
+            [value]="category.commissionPercent ?? ''"
+            (change)="setCategory(category.categoryId, own.value)"
           />
           %</span
         >

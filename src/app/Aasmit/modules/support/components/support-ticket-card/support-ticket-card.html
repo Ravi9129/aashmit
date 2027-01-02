@@ -1,23 +1,26 @@
 <details>
   <summary>
     <strong>{{ ticket().subject }}</strong>
-    @if (viewer() === 'team') {
-      <span class="muted">{{ ticket().owner.name }}, {{ ticket().owner.role }}</span>
+    @if (viewer() === 'master') {
+      <span class="muted">{{ ticket().ownerName }}, {{ ticket().ownerRole }}</span>
     }
     <app-status-badge [label]="status().label" [tone]="status().tone" />
   </summary>
-  @if (ticket().orderId; as orderId) {
-    <p class="muted">Order {{ orderId }}</p>
+  @if (ticket().orderNumber; as orderNumber) {
+    <p class="muted">Order {{ orderNumber }}</p>
   }
   <ol>
     @for (message of ticket().messages; track $index) {
       <li>
         <strong>{{ authorOf(message) }}</strong>
-        <span class="muted">{{ message.on | date: 'd MMM, h:mm a' }}</span>
+        <span class="muted">{{ message.createdAt | date: 'd MMM, h:mm a' }}</span>
         <p>{{ message.text }}</p>
       </li>
     }
   </ol>
+  @if (action.problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
   <form (submit)="reply($event, text)">
     <textarea #text rows="2" required aria-label="Your reply" placeholder="Your reply"></textarea>
     <div class="actions">

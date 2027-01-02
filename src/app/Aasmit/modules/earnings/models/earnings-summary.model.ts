@@ -12,5 +12,4 @@ export interface EarningsSummary {
   discounts: number;
   /** Good pieces received from vendors. */
   stockCost: number;
-  left: number;
 }

@@ -1,6 +1,6 @@
 <app-test-payment-dialog
-  [amount]="request()?.amount ?? 0"
+  [amount]="request()?.payment?.amount ?? 0"
   [open]="isTesting()"
-  (paid)="paid.emit($event)"
-  (failed)="failed.emit('The payment did not go through. Nothing was charged.')"
+  (paid)="payTest($event)"
+  (failed)="stop()"
 />

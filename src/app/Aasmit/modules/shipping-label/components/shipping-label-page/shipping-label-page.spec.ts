@@ -1,22 +1,15 @@
-import { TestBed } from '@angular/core/testing';
-import { OrderService } from '@modules/orders/services/order.service';
-import { sampleOrder } from '@modules/orders/testing/sample-order';
+import { fakeApi } from '@shared/testing/fake-api';
 import { render } from '@shared/testing/render';
+import { sampleTeamOrder } from '@modules/orders/testing/sample-team-order';
 import { ShippingLabelPage } from './shipping-label-page';
 
 describe('ShippingLabelPage', () => {
-  it('shows the address and the cash to collect', async () => {
-    localStorage.clear();
-    TestBed.inject(OrderService).place(sampleOrder());
-    const { fixture, element } = await render(ShippingLabelPage, {
-      orderId: 'AAS-TEST',
-      scope: 'all',
-      basePath: '/master/orders',
-    });
-    expect(element.textContent).toContain(sampleOrder().address.fullName);
-    expect(element.textContent).toContain('Collect ₹');
-    TestBed.inject(OrderService).cancel('AAS-TEST', 'x');
-    await fixture.whenStable();
-    expect(element.textContent).toContain('No label for this order');
+  it('prints the address, the sender and the cash to collect', async () => {
+    fakeApi().on('GET /seller/orders/10000001', sampleTeamOrder());
+    const inputs = { orderId: '10000001', scope: 'own', basePath: '/seller/orders' };
+    const { element } = await render(ShippingLabelPage, inputs);
+    expect(element.textContent).toContain('Test Shopper');
+    expect(element.textContent).toContain('12 Store Road, Pune');
+    expect(element.textContent).toContain('1,300');
   });
 });

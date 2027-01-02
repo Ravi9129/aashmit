@@ -1,4 +1,7 @@
-@if (requests().length) {
+@if (action.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
+@if (returns().length) {
   <div class="table-scroll">
     <table class="data-table">
       <thead>
@@ -12,7 +15,8 @@
         </tr>
       </thead>
       <tbody>
-        @for (request of requests(); track request.id) {
+        @for (item of returns(); track item.request.id) {
+          @let request = item.request;
           <tr>
             <td>
               {{ request.orderId }}<br /><span class="muted">{{
@@ -20,7 +24,7 @@
               }}</span>
             </td>
             <td>
-              @for (line of request.lines; track line.productId + line.variantId) {
+              @for (line of request.lines; track line.id) {
                 <div>{{ line.name }} ({{ optionLabel(line) }}) x {{ line.quantity }}</div>
               }
             </td>
@@ -34,7 +38,7 @@
               @if (request.resolution === 'refund') {
                 Refund ₹{{ request.refundAmount | number }}
               } @else if (request.resolution === 'exchange') {
-                @for (line of request.lines; track line.productId + line.variantId) {
+                @for (line of request.lines; track line.id) {
                   <div>Exchange for {{ line.exchange?.option }}</div>
                 }
               } @else {
@@ -44,38 +48,36 @@
             <td><app-return-status [status]="request.status" /></td>
             <td>
               <div class="actions">
-                @if (can(request, 'approved')) {
+                @if (can(item, 'approved')) {
                   <button
                     type="button"
                     class="button button--small"
-                    (click)="move(request.id, 'approved')"
+                    (click)="move(request.id, { status: 'approved' })"
                   >
                     Accept
                   </button>
                 }
-                @if (can(request, 'rejected')) {
+                @if (can(item, 'rejected')) {
                   <button type="button" class="text-button" (click)="rejectingId.set(request.id)">
                     Do not accept
                   </button>
                 }
-                @if (can(request, 'picked-up')) {
+                @if (can(item, 'picked-up')) {
                   <button
                     type="button"
                     class="button button--small"
-                    (click)="move(request.id, 'picked-up')"
+                    (click)="move(request.id, { status: 'picked-up' })"
                   >
                     Mark as picked up
                   </button>
                 }
-                @if (can(request, 'completed')) {
+                @if (can(item, 'completed')) {
                   <button
                     type="button"
                     class="button button--small"
-                    (click)="move(request.id, 'completed')"
+                    (click)="checkingId.set(request.id)"
                   >
-                    {{
-                      request.resolution === 'refund' ? 'Checked, start refund' : 'New product sent'
-                    }}
+                    {{ request.resolution === 'refund' ? 'Check and refund' : 'Check and finish' }}
                   </button>
                 }
               </div>
@@ -85,6 +87,13 @@
       </tbody>
     </table>
   </div>
+  @if (checked(); as item) {
+    <app-return-check-form
+      [request]="item.request"
+      (checked)="move(item.request.id, { status: 'completed', lines: $event })"
+      (closed)="checkingId.set(null)"
+    />
+  }
 } @else {
   <app-empty-state heading="No returns here" />
 }

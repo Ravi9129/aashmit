@@ -1,4 +1,4 @@
-<app-console-page heading="Overview">
+<app-console-page heading="Overview" [problem]="amounts.problem()">
   @if (isAway()) {
     <p>
       <strong>Holiday mode is on.</strong> Shoppers cannot see your products.
@@ -6,18 +6,22 @@
     </p>
   }
   <div class="tiles">
-    <app-stat-tile label="Orders to pack" [value]="newOrders().length" path="/seller/packing" />
-    <app-stat-tile label="Returns to answer" [value]="openReturns()" path="/seller/returns" />
+    <app-stat-tile label="Orders to pack" [value]="toPackCount()" path="/seller/packing" />
+    <app-stat-tile
+      label="Returns to answer"
+      [value]="openReturns.value().total"
+      path="/seller/returns"
+    />
     <app-stat-tile label="Live products" [value]="liveCount()" path="/seller/products" />
     <app-stat-tile label="Options low on stock" [value]="lowStockCount()" path="/seller/stock" />
     <app-stat-tile
       label="Ready to be paid"
-      [value]="'₹' + (ready() | number)"
+      [value]="'₹' + (amounts.value().ready | number)"
       path="/seller/payments"
     />
   </div>
   <h2>Orders to pack</h2>
-  @if (newOrders().length > 1) {
+  @if (toPackCount() > 1) {
     <p><a routerLink="/seller/packing">Pack several orders at once</a></p>
   }
   <app-order-table [orders]="newOrders()" basePath="/seller/orders" />

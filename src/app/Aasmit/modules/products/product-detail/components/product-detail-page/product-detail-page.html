@@ -40,6 +40,16 @@
       />
     }
   </div>
+} @else if (catalog.isLoading(productId())) {
+  <p class="container" role="status">Loading the product…</p>
+} @else if (catalog.problemOf(productId()); as problem) {
+  <div class="container missing">
+    <app-empty-state class="panel" heading="This product could not be loaded" [text]="problem">
+      <button type="button" class="button" (click)="catalog.refresh([productId()])">
+        Try again
+      </button>
+    </app-empty-state>
+  </div>
 } @else {
   <app-page-header heading="Product not found" />
   <div class="container missing">

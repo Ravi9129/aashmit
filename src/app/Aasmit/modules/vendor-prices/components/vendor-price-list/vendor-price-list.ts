@@ -1,6 +1,5 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, output } from '@angular/core';
-import { VendorService } from '@vendor/services/vendor.service';
+import { Component, inject, input, output } from '@angular/core';
 import { VendorPrice } from '../../models/vendor-price.model';
 import { VendorPriceService } from '../../services/vendor-price.service';
 
@@ -12,16 +11,9 @@ import { VendorPriceService } from '../../services/vendor-price.service';
   styleUrl: './vendor-price-list.css',
 })
 export class VendorPriceList {
-  private readonly vendorPrice = inject(VendorPriceService);
-  private readonly vendor = inject(VendorService);
-
+  /** Number of the product. */
   readonly productId = input.required<string>();
   readonly chosen = output<VendorPrice>();
 
-  protected readonly rows = computed(() =>
-    this.vendorPrice.pricesOfProduct(this.productId()).map((price) => ({
-      price,
-      vendorName: this.vendor.vendorById(price.vendorId)?.name ?? price.vendorId,
-    })),
-  );
+  protected readonly prices = inject(VendorPriceService).ofProduct(this.productId);
 }

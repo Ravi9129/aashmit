@@ -1,37 +1,12 @@
-import { StaffMember } from '../models/staff-member.model';
-
-/** Sample staff member for trying limited access. */
-export const SAMPLE_STAFF: StaffMember[] = [
-  {
-    id: 'sample-staff',
-    name: 'Order staff (sample)',
-    email: 'staff@aasmit.test',
-    sections: ['/master/orders', '/master/returns', '/master/support'],
-    isActive: true,
-  },
-];
-
-/** Ready choices for common jobs. */
+/** Ready choices for common jobs. The names are the rights of the API. */
 export const STAFF_TEMPLATES: { label: string; sections: string[] }[] = [
-  { label: 'Orders', sections: ['/master/orders', '/master/returns', '/master/support'] },
+  { label: 'Orders', sections: ['orders', 'returns', 'support'] },
   {
     label: 'Products',
-    sections: [
-      '/master/products',
-      '/master/brands',
-      '/master/reviews',
-      '/master/vendors',
-      '/master/stock-planning',
-    ],
+    sections: ['products', 'brands', 'reviews', 'vendors', 'stock-planning'],
   },
   {
     label: 'Accounts',
-    sections: [
-      '/master/refunds',
-      '/master/payouts',
-      '/master/vendor-bills',
-      '/master/cash-deposits',
-      '/master/reports',
-    ],
+    sections: ['refunds', 'payouts', 'vendor-bills', 'cash-deposits', 'reports'],
   },
 ];

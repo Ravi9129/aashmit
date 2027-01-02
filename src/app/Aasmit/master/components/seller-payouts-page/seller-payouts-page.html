@@ -1,35 +1,31 @@
 <app-console-page
   heading="Seller payouts"
   description="Pay the seller from your bank first, then save the bank reference here."
+  [problem]="action.problem() || requests.problem() || sellers.problem()"
 >
   <h2>Payment requests</h2>
-  @for (item of requests(); track item.payout.id) {
+  @for (item of requests.value().items; track item.payoutId) {
     <div class="row">
       <div>
-        <strong>{{ item.sellerName }}: ₹{{ item.payout.amount | number }}</strong>
+        <strong>{{ item.storeName }}: ₹{{ item.amount | number }}</strong>
         <p class="muted">
-          {{ item.payout.orderIds.join(', ') }}. Asked
-          {{ item.payout.requestedOn | date: 'd MMM y' }}
+          {{ orderNumbers(item) }}. Asked
+          {{ item.requestedAt | date: 'd MMM y' }}
         </p>
-        @if (item.account; as account) {
-          <p>{{ account.holderName }}, {{ account.accountNumber }}, {{ account.ifsc }}</p>
-        }
-        @if (item.payout.reference ?? item.payout.statusReason; as note) {
+        <p>{{ item.holderName }}, {{ item.accountNumber ?? 'number missing' }}, {{ item.ifsc }}</p>
+        @if (item.reference || item.statusReason; as note) {
           <p class="muted">{{ note }}</p>
         }
       </div>
-      <app-status-badge
-        [label]="labels[item.payout.status].label"
-        [tone]="labels[item.payout.status].tone"
-      />
-      @if (item.payout.status === 'requested') {
+      <app-status-badge [label]="labels[item.status].label" [tone]="labels[item.status].tone" />
+      @if (item.status === 'requested') {
         <div class="actions">
-          @if (item.account?.isVerified) {
-            <app-reference-form actionLabel="Save as paid" (saved)="pay(item.payout.id, $event)" />
+          @if (verifiedSellers().has(item.sellerId)) {
+            <app-reference-form actionLabel="Save as paid" (saved)="pay(item.payoutId, $event)" />
           } @else {
             <span class="problem">The bank account changed. Check it first.</span>
           }
-          <button type="button" class="text-button" (click)="rejectingId.set(item.payout.id)">
+          <button type="button" class="text-button" (click)="rejectingId.set(item.payoutId)">
             Do not pay
           </button>
         </div>
@@ -51,22 +47,23 @@
         </tr>
       </thead>
       <tbody>
-        @for (row of sellers(); track row.seller.id) {
+        @for (row of sellers.value().items; track row.sellerId) {
           <tr>
-            <td>{{ row.seller.storeName }}</td>
-            <td>₹{{ row.onHold | number }}</td>
-            <td>₹{{ row.ready | number }}</td>
-            <td>₹{{ row.paid | number }}</td>
+            <td>{{ row.storeName }}</td>
+            <td>₹{{ row.amounts.onHold | number }}</td>
+            <td>₹{{ row.amounts.ready | number }}</td>
+            <td>₹{{ row.amounts.paid | number }}</td>
             <td>
-              @if (row.account; as account) {
-                {{ account.holderName }}, {{ account.accountNumber }}, {{ account.ifsc }}<br />
+              @if (row.bankAccount; as account) {
+                {{ account.holderName }}, {{ account.accountNumber ?? 'number missing' }},
+                {{ account.ifsc }}<br />
                 @if (account.isVerified) {
                   <app-status-badge label="Checked" tone="good" />
                 } @else {
                   <button
                     type="button"
                     class="button button--small"
-                    (click)="verify(row.seller.id)"
+                    (click)="verify(row.sellerId, account.changedAt)"
                   >
                     Mark as checked
                   </button>
@@ -83,7 +80,7 @@
   <app-reason-dialog
     heading="Tell the seller why"
     actionLabel="Send to seller"
-    [open]="!!rejectingId()"
+    [open]="rejectingId() !== null"
     (confirmed)="reject($event)"
     (closed)="rejectingId.set(null)"
   />

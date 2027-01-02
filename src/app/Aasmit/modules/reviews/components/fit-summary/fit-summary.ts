@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { FIT_ANSWERS } from '../../data/fit-answers.data';
-import { ReviewService } from '../../services/review.service';
+import { ProductReviewService } from '../../services/product-review.service';
 
 /** Fewer answers would say nothing. */
 const MINIMUM_ANSWERS = 3;
@@ -12,16 +12,18 @@ const MINIMUM_ANSWERS = 3;
   styleUrl: './fit-summary.css',
 })
 export class FitSummary {
-  private readonly review = inject(ReviewService);
-
+  /** Name of the product in the address. */
   readonly productId = input.required<string>();
+
+  private readonly answer = inject(ProductReviewService).reviewsOf(this.productId, () => ({
+    pageSize: 1,
+  })).value;
   protected readonly summary = computed(() => {
-    const answers = this.review.reviewsFor(this.productId()).flatMap(({ fit }) => fit ?? []);
-    if (answers.length < MINIMUM_ANSWERS) return null;
-    const [top] = FIT_ANSWERS.map(({ id, summary }) => ({
-      summary,
-      count: answers.filter((answer) => answer === id).length,
-    })).sort((a, b) => b.count - a.count);
-    return { ...top, total: answers.length };
+    const answers = this.answer()?.summary.byFit ?? [];
+    const total = answers.reduce((sum, { count }) => sum + count, 0);
+    if (total < MINIMUM_ANSWERS) return null;
+    const [top] = [...answers].sort((a, b) => b.count - a.count);
+    const summary = FIT_ANSWERS.find(({ id }) => id === top.fit)!.summary;
+    return { summary, count: top.count, total };
   });
 }

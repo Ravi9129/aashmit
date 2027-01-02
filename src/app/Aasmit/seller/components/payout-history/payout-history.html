@@ -12,13 +12,13 @@
         </tr>
       </thead>
       <tbody>
-        @for (item of payouts(); track item.id) {
+        @for (item of payouts(); track item.payoutId) {
           <tr>
-            <td>{{ item.id }}</td>
+            <td>{{ item.payoutId }}</td>
             <td>₹{{ item.amount | number }}</td>
-            <td>{{ item.orderIds.length }}</td>
-            <td>{{ item.requestedOn | date: 'd MMM y' }}</td>
-            <td>{{ item.reference ?? '' }}</td>
+            <td>{{ item.orders.length }}</td>
+            <td>{{ item.requestedAt | date: 'd MMM y' }}</td>
+            <td>{{ item.reference }}</td>
             <td>
               <app-status-badge
                 [label]="labels[item.status].label"

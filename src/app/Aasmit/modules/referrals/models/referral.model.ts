@@ -1,18 +1,14 @@
-/** A shopper who joined with the invite code of another shopper. */
-export interface Referral {
-  /** Account of the new shopper. */
-  id: string;
-  friendName: string;
-  referrerId: string;
-  /** What each of them gets, as it was when the friend joined. */
+export interface InviteReward {
+  /** Null for the shopper who joined with an invite. */
+  friendName: string | null;
   amount: number;
-  joinedOn: string;
+  joinedAt: string;
+  /** Set when the money is in the wallet. */
+  paidAt: string | null;
 }
 
-export interface ReferralReward {
-  id: string;
-  label: string;
+export interface Invites {
+  code: string;
   amount: number;
-  /** Set when the money is in the wallet. */
-  readyOn?: string;
+  rewards: InviteReward[];
 }

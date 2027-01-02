@@ -1,14 +1,14 @@
-@if (brand(); as item) {
-  <a class="brand" [routerLink]="['/brands', item.id]">{{ item.name }}</a>
+@if (product().brandId; as brandId) {
+  <a class="brand" [routerLink]="['/brands', brandId]">{{ product().brandName }}</a>
 }
 <h1>{{ product().name }}</h1>
-@if (rating().count) {
+@if (product().reviewCount) {
   <a class="rating" [routerLink]="[]" fragment="reviews">
-    <app-star-rating [rating]="rating().average" [count]="rating().count" />
+    <app-star-rating [rating]="product().rating ?? 0" [count]="product().reviewCount ?? 0" />
     <span>See reviews</span>
   </a>
 }
-@if (boughtLately(); as pieces) {
+@if (product().soldLately; as pieces) {
   <p class="muted">{{ pieces }} bought in the last 30 days</p>
 }
 <app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />

@@ -1,28 +1,28 @@
-import { Session } from '@users/core/models/session.model';
+import { UserRole } from '@users/core/models/session.model';
 
 export type SupportTicketStatus = 'open' | 'answered' | 'closed';
 
 export interface SupportMessage {
-  from: 'owner' | 'team';
+  sender: 'owner' | 'team';
   text: string;
-  /** ISO date and time. */
-  on: string;
+  createdAt: string;
 }
 
 /** A question of a shopper, seller, vendor or the delivery team to the Aasmit team. */
 export interface SupportTicket {
-  id: string;
-  owner: Session;
+  supportTicketId: number;
+  ownerRole: UserRole;
+  ownerName: string;
   subject: string;
-  /** Order number, or empty. */
-  orderId: string;
+  orderNumber: string | null;
   status: SupportTicketStatus;
+  lastMessageAt: string;
   /** Oldest first. */
   messages: SupportMessage[];
 }
 
 export interface SupportTicketDetails {
   subject: string;
-  orderId: string;
+  orderNumber: string;
   text: string;
 }

@@ -1,13 +1,17 @@
-<app-console-page heading="Sellers" description="Your own Aasmit store is always approved.">
-  @for (seller of sellers(); track seller.id) {
+<app-console-page
+  heading="Sellers"
+  description="Your own Aasmit store is always approved."
+  [problem]="action.problem() || sellers.problem()"
+>
+  @for (seller of others(); track seller.sellerId) {
     <div class="row">
       <div class="details">
         <strong>{{ seller.storeName }}</strong>
         <span>{{ seller.contactName }}, {{ seller.phone }}, {{ seller.email }}</span>
         <span class="muted">{{ seller.pickupAddress }}</span>
         <span class="muted"
-          >Sells {{ seller.departments.join(' and ') }}. GSTIN {{ seller.gstin || 'not given' }}.
-          Applied {{ seller.appliedOn | date: 'd MMM y' }}</span
+          >Sells {{ departmentsOf(seller) }}. GSTIN {{ seller.gstin || 'not given' }}. Applied
+          {{ seller.appliedAt | date: 'd MMM y' }}</span
         >
         @if (seller.statusReason; as reason) {
           <span class="problem">{{ reason }}</span>
@@ -16,7 +20,7 @@
       <app-status-badge [label]="labels[seller.status].label" [tone]="labels[seller.status].tone" />
       <div class="actions">
         @if (seller.status !== 'approved') {
-          <button type="button" class="button button--small" (click)="approve(seller.id)">
+          <button type="button" class="button button--small" (click)="approve(seller.sellerId)">
             {{ seller.status === 'suspended' ? 'Allow again' : 'Approve' }}
           </button>
         }
@@ -24,7 +28,7 @@
           <button
             type="button"
             class="text-button"
-            (click)="pending.set({ id: seller.id, status: 'rejected' })"
+            (click)="pending.set({ id: seller.sellerId, status: 'rejected' })"
           >
             Do not approve
           </button>
@@ -33,14 +37,14 @@
           <button
             type="button"
             class="text-button"
-            (click)="setCashOnDelivery(seller.id, !!seller.cashOnDeliveryBlocked)"
+            (click)="setCashOnDelivery(seller.sellerId, seller.isCashOnDeliveryBlocked)"
           >
-            {{ seller.cashOnDeliveryBlocked ? 'Allow COD' : 'Stop COD' }}
+            {{ seller.isCashOnDeliveryBlocked ? 'Allow COD' : 'Stop COD' }}
           </button>
           <button
             type="button"
             class="text-button"
-            (click)="pending.set({ id: seller.id, status: 'suspended' })"
+            (click)="pending.set({ id: seller.sellerId, status: 'suspended' })"
           >
             Stop selling
           </button>
@@ -48,8 +52,11 @@
       </div>
     </div>
   } @empty {
-    <app-empty-state heading="No other sellers yet" />
+    @if (sellers.isLoaded()) {
+      <app-empty-state heading="No other sellers yet" />
+    }
   }
+  <app-pager [total]="sellers.value().total" [pageSize]="pageSize" [(page)]="page" />
   <app-reason-dialog
     heading="Tell the seller why"
     actionLabel="Send to seller"

@@ -25,7 +25,7 @@ describe('OptionDialog', () => {
     await fixture.whenStable();
     clickText(element, 'Add to bag');
     await fixture.whenStable();
-    expect(cart.items()[0].variant.id).toBe('maroon-m');
+    expect(cart.items()[0].variant).toMatchObject({ color: 'Maroon', size: 'M' });
     expect(cart.isOpen()).toBe(true);
     expect(element.querySelector('dialog')).toBeNull();
   });

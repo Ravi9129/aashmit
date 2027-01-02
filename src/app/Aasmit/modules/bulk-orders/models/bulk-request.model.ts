@@ -2,16 +2,19 @@ export type BulkRequestStatus = 'new' | 'contacted' | 'closed';
 
 /** Someone wants many pieces, for a company, a team or a wedding. */
 export interface BulkRequest {
-  id: string;
+  bulkRequestId: number;
   name: string;
   company: string;
   phone: string;
   email: string;
   pieces: number;
-  neededBy: string;
+  neededBy: string | null;
   text: string;
   status: BulkRequestStatus;
-  requestedOn: string;
+  requestedAt: string;
 }
 
-export type BulkRequestDetails = Omit<BulkRequest, 'id' | 'status' | 'requestedOn'>;
+export type BulkRequestDetails = Omit<
+  BulkRequest,
+  'bulkRequestId' | 'status' | 'requestedAt' | 'neededBy'
+> & { neededBy: string };

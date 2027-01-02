@@ -1,45 +1,36 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { SELLER_ACCOUNTS } from '@seller/data/seller-accounts.data';
-import { clickText, fill, render } from '@shared/testing/render';
-import { TEST_USERS } from '@users/core/data/test-users.data';
+import { fakeApi, refuse } from '@shared/testing/fake-api';
+import { clickText, fill, fillAll, render } from '@shared/testing/render';
+import { signInAs, signInResult } from '@shared/testing/sign-in-as';
 import { SessionService } from '@users/core/services/session.service';
-import { TestUserService } from '@users/core/services/test-user.service';
+import { sampleCompany } from '../../testing/sample-company';
 import { SellerForm } from '../seller-form/seller-form';
 import { SellerRegisterPage } from './seller-register-page';
 
 describe('SellerRegisterPage', () => {
-  it('says when the store is not open to sellers', async () => {
-    localStorage.clear();
-    const { fixture, element } = await render(SellerRegisterPage);
-    expect(element.querySelector('.notice')).not.toBeNull();
-    TestBed.inject(MarketplaceSettingsService).update({ sellersAllowed: true });
-    await fixture.whenStable();
-    expect(element.querySelector('.notice')).toBeNull();
-  });
-
   it('registers a store after the code, next to the shopper account', async () => {
     localStorage.clear();
-    const session = TestBed.inject(SessionService);
-    session.signIn(TEST_USERS[0]);
+    signInAs({ role: 'customer', accountId: '5' });
+    fakeApi()
+      .on('POST /store/seller-applications/send-code')
+      .on('POST /store/seller-applications', refuse(400, 'The code is wrong or too old.'));
     const { fixture, element } = await render(SellerRegisterPage);
-    element.querySelectorAll<HTMLInputElement>('input[type=password]').forEach((input) => {
-      input.value = 'long-enough';
-      input.dispatchEvent(new Event('input'));
-    });
-    const details = { ...SELLER_ACCOUNTS[1], email: 'shopper@aasmit.test' };
-    fixture.debugElement.query(By.directive(SellerForm)).componentInstance.saved.emit(details);
-    await fixture.whenStable();
-    expect(session.sessionOf('seller')).toBeNull();
-    fill(element, 'input', element.querySelector('.test-code strong')!.textContent!);
+    fillAll(element, 'input[type=password]', 'long-enough');
+    fixture.debugElement
+      .query(By.directive(SellerForm))
+      .componentInstance.saved.emit(sampleCompany());
+    await vi.waitFor(() => expect(element.textContent).toContain('6-digit code'));
+    fill(element, 'input', '123456');
     clickText(element, 'Confirm code');
-    await fixture.whenStable();
-    expect(element.textContent).toContain('Application sent');
-    expect(session.sessionOf('seller')?.name).toBe(details.storeName);
-    expect(session.customerId()).toBe('sample-shopper');
-    expect(
-      TestBed.inject(TestUserService).find('seller', 'shopper@aasmit.test', 'long-enough'),
-    ).toBeDefined();
+    await vi.waitFor(() => expect(element.textContent).toContain('wrong or too old'));
+    const session = TestBed.inject(SessionService);
+    expect(session.sessionOf('seller')).toBeNull();
+
+    fakeApi().on('POST /store/seller-applications', signInResult({ role: 'seller' }));
+    clickText(element, 'Confirm code');
+    await vi.waitFor(() => expect(element.textContent).toContain('Application sent'));
+    expect(session.sessionOf('seller')).not.toBeNull();
+    expect(session.customerId()).toBe('5');
   });
 });

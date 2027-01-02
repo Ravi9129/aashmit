@@ -1,27 +1,28 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeApi, refuse } from '@shared/testing/fake-api';
 import { clickText, fill, render } from '@shared/testing/render';
-import { TestUserService } from '@users/core/services/test-user.service';
+import { signInAs } from '@shared/testing/sign-in-as';
 import { DeliveryStaffPage } from './delivery-staff-page';
 
 describe('DeliveryStaffPage', () => {
-  it('adds a person once and removes the person again', async () => {
+  it('adds people and switches them off', async () => {
     localStorage.clear();
-    const users = TestBed.inject(TestUserService);
-    const { fixture, element } = await render(DeliveryStaffPage);
-    const add = async () => {
-      fill(element, 'input:not([type="email"])', 'Test Courier');
-      fill(element, 'input[type="email"]', 'courier@aasmit.test');
-      clickText(element, 'Add person');
-      await fixture.whenStable();
-    };
-    await add();
-    expect(users.isTaken('logistic', 'courier@aasmit.test')).toBe(true);
-    await add();
-    expect(element.textContent).toContain('already has a delivery account');
-    element.querySelector<HTMLButtonElement>('[aria-label="Remove Test Courier"]')!.click();
-    await fixture.whenStable();
-    clickText(element, 'Yes, remove');
-    await fixture.whenStable();
-    expect(users.isTaken('logistic', 'courier@aasmit.test')).toBe(false);
+    signInAs({ role: 'master' });
+    const member = { accountId: 9, fullName: 'Ravi', email: 'ravi@aasmit.test', isActive: true };
+    fakeApi()
+      .on('GET /master/delivery-team', [member])
+      .on('PUT /master/delivery-team/9', { ...member, isActive: false })
+      .on('POST /master/delivery-team', refuse(409, 'This email already has an account.'));
+    const { element } = await render(DeliveryStaffPage);
+    await vi.waitFor(() => expect(element.textContent).toContain('Ravi'));
+    element.querySelector<HTMLElement>('[role=switch]')!.click();
+    await vi.waitFor(() =>
+      expect(fakeApi().bodies('PUT /master/delivery-team/9')).toEqual([
+        { fullName: 'Ravi', isActive: false },
+      ]),
+    );
+    fill(element, 'form input', 'Asha');
+    fill(element, 'input[type=email]', 'ravi@aasmit.test');
+    clickText(element, 'Add person');
+    await vi.waitFor(() => expect(element.textContent).toContain('already has an account'));
   });
 });

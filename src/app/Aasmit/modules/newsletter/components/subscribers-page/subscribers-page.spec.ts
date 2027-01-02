@@ -1,12 +1,13 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeApi } from '@shared/testing/fake-api';
 import { clickText, render } from '@shared/testing/render';
-import { NewsletterService } from '../../services/newsletter.service';
 import { SubscribersPage } from './subscribers-page';
 
 describe('SubscribersPage', () => {
   it('lists and removes people', async () => {
-    localStorage.clear();
-    TestBed.inject(NewsletterService).subscribe('a@example.com');
+    let items = [{ subscriberId: 1, email: 'a@example.com', createdAt: '2026-12-20T10:00:00Z' }];
+    fakeApi()
+      .on('GET /master/newsletter', () => ({ items, total: items.length }))
+      .on('DELETE /master/newsletter/1', () => void (items = []));
     const { fixture, element } = await render(SubscribersPage);
     expect(element.textContent).toContain('a@example.com');
     clickText(element, 'Remove');

@@ -1,7 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { ApiAction } from '@shared/api/utils/api-action';
 import { ConsolePage } from '@shared/components/console-page/console-page';
-import { SessionService } from '@users/core/services/session.service';
-import { Vendor } from '../../models/vendor.model';
+import { VendorDetails } from '../../models/vendor.model';
 import { VendorService } from '../../services/vendor.service';
 import { VendorForm } from '../vendor-form/vendor-form';
 
@@ -13,12 +13,12 @@ import { VendorForm } from '../vendor-form/vendor-form';
 })
 export class VendorCompanyPage {
   private readonly vendorService = inject(VendorService);
-  private readonly vendorId = inject(SessionService).vendorId;
-  protected readonly vendor = computed(() => this.vendorService.vendorById(this.vendorId()));
+
+  protected readonly company = this.vendorService.company();
+  protected readonly action = new ApiAction();
   protected readonly isSaved = signal(false);
 
-  protected save(details: Omit<Vendor, 'id'>): void {
-    this.vendorService.save({ ...details, id: this.vendorId() });
-    this.isSaved.set(true);
+  protected async save(details: VendorDetails): Promise<void> {
+    this.isSaved.set(await this.action.run(() => this.vendorService.saveCompany(details)));
   }
 }

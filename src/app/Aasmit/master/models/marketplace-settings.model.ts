@@ -1,6 +1,5 @@
 /** Every rule the master team controls. */
 export interface MarketplaceSettings {
-  id: 'settings';
   /** Off: only our own store sells. On: approved sellers sell too. */
   sellersAllowed: boolean;
   /** Off: only our own brand is shown, whoever sells it. */
@@ -39,9 +38,27 @@ export interface MarketplaceSettings {
   /** Days to pay the bill of a vendor. */
   vendorPaymentDays: number;
   defaultCommissionPercent: number;
-  /** Category slug to percent. Other categories use the default. */
-  categoryCommissions: Record<string, number>;
 }
 
 /** The part shoppers read about in the FAQ and terms. */
 export type StorePolicy = Pick<MarketplaceSettings, 'freeShippingAbove' | 'returnWindowDays'>;
+
+/** What the API tells sellers and vendors. */
+export type PartnerTerms = Pick<
+  MarketplaceSettings,
+  | 'sellersAllowed'
+  | 'otherBrandsAllowed'
+  | 'defaultCommissionPercent'
+  | 'sellerOrderFee'
+  | 'payoutHoldDays'
+  | 'vendorPaymentDays'
+>;
+
+/** What the API tells shoppers. */
+export type StoreSettings = Omit<
+  MarketplaceSettings,
+  'productApprovalRequired' | 'brandApprovalRequired' | keyof PartnerTerms
+>;
+
+/** What the master team changes on the control page. Commission has its own page. */
+export type MasterSettings = Omit<MarketplaceSettings, 'defaultCommissionPercent'>;

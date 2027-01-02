@@ -9,7 +9,7 @@
       label="Department"
       type="select"
       [options]="departmentOptions()"
-      [control]="form.controls.department"
+      [control]="form.controls.departmentId"
     />
     <app-form-field
       label="Photo address (optional)"
@@ -26,7 +26,7 @@
     <app-form-field
       label="Size guide"
       type="select"
-      [options]="sizeGuides"
+      [options]="sizeGuides()"
       [control]="form.controls.sizeGuide"
     />
   </div>

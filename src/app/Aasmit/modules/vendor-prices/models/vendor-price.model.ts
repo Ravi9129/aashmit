@@ -1,18 +1,22 @@
-/** What a vendor asks for a product of our own store. */
-export interface VendorPrice {
-  /** Vendor and product, so there is one price for each. */
-  id: string;
-  vendorId: string;
-  productId: string;
+export interface VendorPriceDetails {
+  productId: number;
   /** Rupees for one piece. */
   unitCost: number;
   minimumPieces: number;
   /** Days until the vendor can send it. */
   readyInDays: number;
-  changedOn: string;
 }
 
-export type VendorPriceDetails = Pick<
-  VendorPrice,
-  'productId' | 'unitCost' | 'minimumPieces' | 'readyInDays'
->;
+/** What a vendor asks for a product of our own store. */
+export interface VendorPrice extends VendorPriceDetails {
+  vendorId: number;
+  vendorName: string;
+  productName: string;
+  changedAt: string;
+}
+
+/** A product of our own store that a vendor can offer a price for. */
+export interface VendorProduct {
+  productId: number;
+  name: string;
+}

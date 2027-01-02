@@ -23,12 +23,14 @@
   <section class="panel" aria-labelledby="joined-heading">
     <h2 id="joined-heading">Your invites</h2>
     <ul>
-      @for (reward of rewards(); track reward.id) {
+      @for (reward of rewards(); track $index) {
         <li>
-          <span>{{ reward.label }}</span>
+          <span>{{
+            reward.friendName ? reward.friendName + ' joined' : 'You joined with an invite'
+          }}</span>
           <strong>₹{{ reward.amount | number }}</strong>
           <span class="muted">
-            {{ reward.readyOn ? 'In your wallet' : 'After the first order' }}
+            {{ reward.paidAt ? 'In your wallet' : 'After the first order' }}
           </span>
         </li>
       } @empty {

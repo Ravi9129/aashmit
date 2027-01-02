@@ -6,7 +6,9 @@
       <p>Everyday clothing and artificial jewellery, made to be worn together.</p>
       <p>
         Need help?
-        <a class="contact" [href]="'mailto:' + site.supportEmail">{{ site.supportEmail }}</a>
+        @if (details().supportEmail; as email) {
+          <a class="contact" [href]="'mailto:' + email">{{ email }}</a>
+        }
       </p>
     </section>
     @for (group of groups(); track group.heading) {

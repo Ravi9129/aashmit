@@ -12,25 +12,37 @@
       <button type="button" class="open-filters" (click)="isFilterOpen.set(true)">
         Filters{{ chosenCount() ? ' (' + chosenCount() + ')' : '' }}
       </button>
-      <app-product-sort [count]="visibleProducts().length" [sort]="activeSort()" />
+      <app-product-sort [count]="total()" [sort]="activeSort()" />
     </div>
     <app-chosen-filters [facets]="facets()" />
-    @if (visibleProducts().length) {
-      <app-product-grid [products]="shownProducts()" [colors]="facetValues().color" />
+    @if (answer.problem()) {
+      <div class="panel empty">
+        <p class="problem" role="alert">{{ answer.problem() }}</p>
+        <button type="button" class="button" (click)="answer.reload()">Try again</button>
+      </div>
+    } @else if (products().length) {
+      <app-product-grid [products]="products()" [colors]="facetValues().color" />
       @if (hasMore()) {
-        <button type="button" class="button button--outline more" (click)="showMore()">
+        <button
+          type="button"
+          class="button button--outline more"
+          [disabled]="answer.isLoading()"
+          (click)="showMore()"
+        >
           Show more products
         </button>
       }
+    } @else if (answer.isLoading() || !answer.isLoaded()) {
+      <p class="panel empty" role="status">Loading products…</p>
     } @else {
       <div class="panel empty">
         <h2>No products found</h2>
         <p>Try a shorter search, fewer filters, or another category.</p>
         <a class="button" routerLink="/products">See all products</a>
       </div>
-      @if (otherProducts().length) {
+      @if (others.value().items.length) {
         <h2>You may like these</h2>
-        <app-product-grid [products]="otherProducts()" />
+        <app-product-grid [products]="others.value().items" />
       }
     }
   </div>
@@ -48,8 +60,8 @@
     </div>
     <div class="drawer-action">
       <button type="button" class="button" (click)="isFilterOpen.set(false)">
-        Show {{ visibleProducts().length }}
-        {{ visibleProducts().length === 1 ? 'product' : 'products' }}
+        Show {{ total() }}
+        {{ total() === 1 ? 'product' : 'products' }}
       </button>
     </div>
   }

@@ -6,14 +6,14 @@
   <div class="panel questions">
     <label>
       How much may it cost?
-      <select #cost (change)="answer({ budget: cost.value || null })">
-        <option value="">Any price</option>
-        @for (option of budgets; track option.value) {
-          <option [value]="option.value" [selected]="option.value === budget()">
-            {{ option.label }}
-          </option>
-        }
-      </select>
+      <input
+        #cost
+        type="number"
+        min="1"
+        placeholder="Any price (₹)"
+        [value]="budget() ?? ''"
+        (change)="answer({ budget: cost.value || null })"
+      />
     </label>
     <label>
       What kind of present?
@@ -36,15 +36,20 @@
       </select>
     </label>
   </div>
-  <p role="status">{{ gifts().length }} {{ gifts().length === 1 ? 'present' : 'presents' }}</p>
-  @if (gifts().length) {
-    <app-product-grid [products]="gifts()" />
-    <p class="muted">You can choose gift packing and write a card at checkout.</p>
-  } @else {
-    <app-empty-state
-      class="panel"
-      heading="No present fits these answers"
-      text="Try a higher price or another kind."
-    />
+  @if (gifts.problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  } @else if (gifts.isLoaded()) {
+    @let found = gifts.value();
+    <p role="status">{{ found.total }} {{ found.total === 1 ? 'present' : 'presents' }}</p>
+    @if (found.items.length) {
+      <app-product-grid [products]="found.items" />
+      <p class="muted">You can choose gift packing and write a card at checkout.</p>
+    } @else {
+      <app-empty-state
+        class="panel"
+        heading="No present fits these answers"
+        text="Try a higher price or another kind."
+      />
+    }
   }
 </div>

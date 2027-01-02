@@ -1,7 +1,7 @@
 @if (offers().length) {
   <h2>Buy more, save more</h2>
   <ul>
-    @for (offer of offers(); track offer.id) {
+    @for (offer of offers(); track offer.pieces) {
       <li>
         <strong>{{ offer.percent }}% off</strong>
         <span>{{ offer.pieces }} or more pieces</span>

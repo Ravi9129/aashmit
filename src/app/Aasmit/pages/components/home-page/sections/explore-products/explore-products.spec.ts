@@ -8,7 +8,6 @@ describe('ExploreProducts', () => {
     localStorage.clear();
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(ExploreProducts);
-    fixture.componentRef.setInput('products', SAMPLE_PRODUCTS);
     await fixture.whenStable();
     const element: HTMLElement = fixture.nativeElement;
     const count = () => element.querySelectorAll('app-product-card').length;
@@ -17,10 +16,10 @@ describe('ExploreProducts', () => {
       buttons.find((button) => button.textContent?.trim() === label)!.click();
       await fixture.whenStable();
     };
-    expect(count()).toBe(12);
+    expect(count()).toBe(SAMPLE_PRODUCTS.length);
     await press('Hoodies');
     expect(count()).toBe(2);
     await press('All');
-    expect(count()).toBe(12);
+    expect(count()).toBe(SAMPLE_PRODUCTS.length);
   });
 });

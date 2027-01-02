@@ -1,19 +1,19 @@
 <ul>
-  @for (pair of pairs; track pair.id) {
+  @for (pair of pairs(); track pair.fontPairId) {
     <li>
       <button
         type="button"
-        [attr.aria-pressed]="pair.id === fontPairId()"
-        (click)="changed.emit({ fontPairId: pair.id })"
+        [attr.aria-pressed]="pair.fontPairId === fontPairId()"
+        (click)="changed.emit({ fontPair: pair })"
       >
         <span
           class="sample"
           aria-hidden="true"
-          [style.font-family]="pair.heading"
+          [style.font-family]="pair.headingFont"
           [style.font-weight]="pair.headingWeight"
           >Festive sets, ₹1,299</span
         >
-        <span [style.font-family]="pair.text">{{ pair.name }}</span>
+        <span [style.font-family]="pair.textFont">{{ pair.name }}</span>
       </button>
     </li>
   }

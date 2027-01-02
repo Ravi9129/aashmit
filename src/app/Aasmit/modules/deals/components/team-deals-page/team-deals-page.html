@@ -1,6 +1,7 @@
 <app-console-page
   heading="Deals"
   description="A lower price for a limited time. The normal price comes back by itself."
+  [problem]="action.problem() || list().problem()"
 >
   @if (rows().length) {
     <div class="table-scroll">
@@ -14,14 +15,14 @@
           </tr>
         </thead>
         <tbody>
-          @for (row of rows(); track row.deal.id) {
+          @for (row of rows(); track row.productId) {
             <tr>
               <td>{{ row.name }}</td>
               <td>₹{{ row.deal.price | number }}</td>
-              <td>{{ row.deal.endsOn | date: 'd MMM y, h:mm a' }}</td>
+              <td>{{ row.deal.endsAt | date: 'd MMM y, h:mm a' }}</td>
               <td>
-                @if (row.isActive) {
-                  <button type="button" class="text-button" (click)="stop(row.deal.id)">
+                @if (row.deal.isRunning) {
+                  <button type="button" class="text-button" (click)="stop(row.productId)">
                     Stop now
                   </button>
                 } @else {
@@ -33,9 +34,13 @@
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (list().isLoaded()) {
     <app-empty-state heading="No deals yet" />
   }
-  <h2>Start a deal</h2>
-  <app-deal-editor [products]="products()" [problem]="problem()" (started)="start($event)" />
+  @if (scope() === 'own') {
+    <h2>Start a deal</h2>
+    <app-deal-editor [products]="products()" (started)="start($event)" />
+  } @else {
+    <p class="muted">Each seller starts deals in the seller area. The Aasmit store does too.</p>
+  }
 </app-console-page>

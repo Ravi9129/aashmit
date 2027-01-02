@@ -1,56 +1,34 @@
 import { inject, Injectable } from '@angular/core';
-import { Order, OrderStatusId } from '@modules/orders/models/order.model';
-import { OrderService } from '@modules/orders/services/order.service';
-import { addDays } from '@shared/utils/dates';
-import { optionLabel } from '@shared/utils/product-variants';
-import { PACKING_DAYS } from '../data/packing-days.data';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { Page } from '@shared/api/models/page.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { TeamOrder } from '@modules/orders/models/team-order.model';
+import { TeamOrderService } from '@modules/orders/services/team-order.service';
 import { PickItem } from '../models/pick-item.model';
 
-/** What a seller has to confirm and pack, and until when. */
+/** Orders the seller still has to confirm or pack. */
 @Injectable({ providedIn: 'root' })
 export class PackingService {
-  private readonly order = inject(OrderService);
+  private readonly api = inject(ApiClient);
+  private readonly teamOrder = inject(TeamOrderService);
 
-  /** Oldest first, because that one is due first. */
-  orders(sellerId: string, status: OrderStatusId): Order[] {
-    return this.order
-      .ordersBySeller(sellerId)
-      .filter((order) => order.status === status)
-      .reverse();
+  /** The oldest hundred, because the oldest is due first. The next ones follow. */
+  orders(status: 'placed' | 'confirmed'): ApiData<Page<TeamOrder>> {
+    return this.teamOrder.orders(
+      () => 'own',
+      () => ({ status, isOldestFirst: true, pageSize: 100 }),
+    );
   }
 
-  packBy(order: Order): Date {
-    return addDays(this.order.placedOn(order), PACKING_DAYS);
+  /** What to take from the shelf for all confirmed orders. */
+  pickItems(): ApiData<PickItem[]> {
+    return this.api.load<PickItem[]>(() => '/seller/orders/pick-list', []);
   }
 
-  /** Packed too late, or still not packed after the last moment. */
-  isLate(order: Order, now = new Date()): boolean {
-    const packed = order.events.find(({ status }) => status === 'packed');
-    if (!packed && order.status === 'cancelled') return false;
-    return (packed ? new Date(packed.on) : now) > this.packBy(order);
-  }
-
-  /** Every colour and size once, with the pieces of all orders. */
-  pickItems(orders: readonly Order[]): PickItem[] {
-    const items = new Map<string, PickItem>();
-    for (const { id, lines } of orders) {
-      for (const line of lines) {
-        const key = `${line.productId}/${line.variantId}`;
-        const item = items.get(key);
-        items.set(key, {
-          key,
-          name: line.name,
-          option: optionLabel(line),
-          quantity: (item?.quantity ?? 0) + line.quantity,
-          orderIds: [...(item?.orderIds ?? []), id],
-        });
-      }
+  /** Moves the orders one after the other. It stops at the first one that the API refuses. */
+  async move(orderNumbers: readonly string[], status: 'confirmed' | 'packed'): Promise<void> {
+    for (const orderNumber of orderNumbers) {
+      await this.teamOrder.move('own', orderNumber, { status });
     }
-    return [...items.values()].sort((a, b) => a.name.localeCompare(b.name));
-  }
-
-  /** Moves the orders one step. Orders that cannot take this step stay as they are. */
-  move(orderIds: readonly string[], status: 'confirmed' | 'packed'): void {
-    orderIds.forEach((id) => this.order.advance(id, status));
   }
 }

@@ -1,0 +1,38 @@
+@for (guide of guides.value(); track guide.sizeGuideId) {
+  <p>
+    {{ guide.label }}
+    <button
+      type="button"
+      class="text-button"
+      [attr.aria-label]="'Edit size guide ' + guide.label"
+      (click)="edit(guide)"
+    >
+      Edit
+    </button>
+  </p>
+} @empty {
+  <p class="muted">No size guides yet.</p>
+}
+@if (guides.problem() || action.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
+<h3>{{ heading() }}</h3>
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <app-form-field
+    label="Name of the size guide"
+    hint="For example Tops"
+    [control]="form.controls.label"
+  />
+  <app-form-field
+    label="Table in centimetres"
+    type="textarea"
+    hint="First line: Size, Chest, Length. Then one line for each size, such as S, 102, 68"
+    [control]="form.controls.table"
+  />
+  <div class="actions">
+    <button type="submit" class="button" [disabled]="action.isBusy()">Save size guide</button>
+    @if (edited()) {
+      <button type="button" class="text-button" (click)="edit(undefined)">Do not change it</button>
+    }
+  </div>
+</form>

@@ -1,36 +1,25 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { toSlug } from '@shared/utils/create-id';
-import { ARTICLES } from '../data/articles.data';
-import { Article } from '../models/article.model';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { ArticleDraft } from '../models/article.model';
+import { StoreArticle } from '../models/store-article.model';
 
-export type ArticleDraft = Pick<Article, 'title' | 'summary' | 'text' | 'categorySlug'>;
+const PATH = '/master/articles';
 
+/** Articles for the master team, also those that are hidden. */
 @Injectable({ providedIn: 'root' })
 export class ArticleService {
-  private readonly records = inject(LocalCollectionService).open<Article>('articles', ARTICLES);
+  private readonly api = inject(ApiClient);
 
-  /** Newest first. */
-  readonly articles = computed(() =>
-    [...this.records.all()].sort((a, b) => b.publishedOn.localeCompare(a.publishedOn)),
-  );
-  readonly published = computed(() => this.articles().filter(({ isPublished }) => isPublished));
-
-  /** Returns what is wrong, or null when it was published. */
-  publish(draft: ArticleDraft): string | null {
-    const id = toSlug(draft.title);
-    if (!id) return 'Use English letters or numbers in the title.';
-    if (this.records.find(id)) return 'Another article has this title.';
-    this.records.save({
-      ...draft,
-      id,
-      publishedOn: new Date().toISOString().slice(0, 10),
-      isPublished: true,
-    });
-    return null;
+  list(): ApiData<StoreArticle[]> {
+    return this.api.load<StoreArticle[]>(() => PATH, []);
   }
 
-  setPublished(id: string, isPublished: boolean): void {
-    this.records.update(id, { isPublished });
+  add(draft: ArticleDraft): Promise<void> {
+    return this.api.send(this.api.post(PATH, draft));
+  }
+
+  change({ articleId, ...article }: StoreArticle): Promise<void> {
+    return this.api.send(this.api.put(`${PATH}/${articleId}`, article));
   }
 }

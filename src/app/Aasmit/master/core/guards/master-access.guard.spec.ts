@@ -1,15 +1,16 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { SessionService } from '@users/core/services/session.service';
 import { masterAccessGuard } from './master-access.guard';
+import { signInAs } from '@shared/testing/sign-in-as';
 
 describe('masterAccessGuard', () => {
   it('keeps staff out of pages they may not open', async () => {
     localStorage.clear();
-    TestBed.inject(SessionService).signIn({
+    signInAs({
       role: 'master',
       name: 'M',
-      accountId: 'sample-staff',
+      isOwner: false,
+      sections: ['orders'],
     });
     const router = TestBed.inject(Router);
     router.resetConfig([

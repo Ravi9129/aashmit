@@ -4,10 +4,7 @@
     <p>You can stop at any time.</p>
   </div>
   @if (subscribedEmail(); as address) {
-    <p role="status">
-      {{ address }} is on the list.
-      <button type="button" (click)="undo()">Remove it</button>
-    </p>
+    <p role="status">{{ address }} is on the list.</p>
   } @else {
     <form novalidate (submit)="subscribe($event, field)">
       <label class="visually-hidden" for="newsletter-email">Email address</label>
@@ -22,6 +19,8 @@
       <button type="submit" class="button">Subscribe</button>
       @if (isWrong()) {
         <p id="newsletter-problem" role="alert">Enter an address like name@example.com.</p>
+      } @else if (problem()) {
+        <p role="alert">{{ problem() }}</p>
       }
     </form>
   }

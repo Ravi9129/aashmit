@@ -1,3 +1,4 @@
+import { loadProduct } from '@modules/products/catalog/testing/load-product';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { clickText, render } from '@shared/testing/render';
@@ -11,7 +12,10 @@ describe('ProductPurchase', () => {
   beforeEach(() => localStorage.clear());
 
   it('asks for a size, then adds the chosen option and quantity', async () => {
-    const { fixture, element } = await render(ProductPurchase, { product, color: 'Maroon' });
+    const { fixture, element } = await render(ProductPurchase, {
+      product: await loadProduct(product.id),
+      color: 'Maroon',
+    });
     const cart = TestBed.inject(CartService);
     clickText(element, 'Add to bag');
     await fixture.whenStable();
@@ -25,9 +29,9 @@ describe('ProductPurchase', () => {
     await fixture.whenStable();
     clickText(element, 'Buy now');
     await fixture.whenStable();
-    expect(cart.items().map(({ variant, quantity }) => [variant.id, quantity])).toEqual([
-      ['maroon-l', 2],
-    ]);
+    expect(
+      cart.items().map(({ variant, quantity }) => [variant.color, variant.size, quantity]),
+    ).toEqual([['Maroon', 'L', 2]]);
     expect(TestBed.inject(Router).url).toBe('/checkout');
   });
 

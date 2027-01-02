@@ -1,18 +1,15 @@
-import { Component, computed, inject, signal } from '@angular/core';
-import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { Component, computed, inject } from '@angular/core';
+import { ApiAction } from '@shared/api/utils/api-action';
 import { AmountRow } from '@shared/components/amount-row/amount-row';
 import { BankAccountForm } from '@shared/components/bank-account-form/bank-account-form';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { StatusBadge } from '@shared/components/status-badge/status-badge';
 import { BankDetails } from '@shared/models/bank-account.model';
-import { SessionService } from '@users/core/services/session.service';
 import { VendorBillDetails } from '../../models/vendor-bill.model';
-import { VendorBankService } from '../../services/vendor-bank.service';
 import { VendorBillService } from '../../services/vendor-bill.service';
+import { VendorService } from '../../services/vendor.service';
 import { VendorBillForm } from '../vendor-bill-form/vendor-bill-form';
 import { VendorBillTable } from '../vendor-bill-table/vendor-bill-table';
-
-/** Bills, money still to come and the bank account of the signed-in vendor. */
 
 @Component({
   selector: 'app-vendor-payments-page',
@@ -22,25 +19,32 @@ import { VendorBillTable } from '../vendor-bill-table/vendor-bill-table';
 })
 export class VendorPaymentsPage {
   private readonly vendorBill = inject(VendorBillService);
-  private readonly bank = inject(VendorBankService);
-  private readonly vendorId = inject(SessionService).vendorId;
-  protected readonly settings = inject(MarketplaceSettingsService).settings;
+  private readonly vendor = inject(VendorService);
 
-  protected readonly bills = computed(() => this.vendorBill.billsByVendor(this.vendorId()));
-  protected readonly billable = computed(() => this.vendorBill.billable(this.vendorId()));
-  protected readonly account = computed(() => this.bank.accountOf(this.vendorId()));
-  protected readonly amounts = computed(() => [
-    { label: 'Waiting for check', value: this.vendorBill.total(this.vendorId(), 'sent') },
-    { label: 'Approved, to be paid', value: this.vendorBill.total(this.vendorId(), 'approved') },
-    { label: 'Paid', value: this.vendorBill.total(this.vendorId(), 'paid') },
-  ]);
-  protected readonly problem = signal<string | null>(null);
+  protected readonly summary = this.vendor.summary();
+  protected readonly bills = this.vendorBill.bills('/vendor/bills');
+  protected readonly billable = this.vendorBill.billable();
+  protected readonly account = this.vendor.bankAccount();
+  protected readonly action = new ApiAction();
+  protected readonly bankAction = new ApiAction();
+  protected readonly amounts = computed(() => {
+    const { waitingForCheck, approved, paid } = this.summary.value();
+    return [
+      { label: 'Waiting for check', value: waitingForCheck },
+      { label: 'Approved, to be paid', value: approved },
+      { label: 'Paid', value: paid },
+    ];
+  });
 
-  protected send(details: VendorBillDetails): void {
-    this.problem.set(this.vendorBill.send(this.vendorId(), details));
+  protected async send(details: VendorBillDetails): Promise<void> {
+    await this.action.run(() => this.vendorBill.send(details));
+    this.summary.reload();
+    this.bills.reload();
+    this.billable.reload();
   }
 
-  protected saveAccount(details: BankDetails): void {
-    this.bank.save(this.vendorId(), details);
+  protected async saveAccount(details: BankDetails): Promise<void> {
+    await this.bankAction.run(() => this.vendor.saveBankAccount(details));
+    this.account.reload();
   }
 }

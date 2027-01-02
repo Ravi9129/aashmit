@@ -1,13 +1,21 @@
-<app-console-page heading="Overview">
+<app-console-page heading="Overview" [problem]="toShip.problem()">
   <div class="tiles">
     <app-stat-tile
       label="Packed, waiting for courier"
-      [value]="toShip().length"
+      [value]="toShip.value().total"
       path="/logistic/shipments"
     />
     <app-stat-tile label="On the way" [value]="onTheWay()" path="/logistic/run-sheet" />
-    <app-stat-tile label="Returns to pick up" [value]="pickups()" path="/logistic/pickups" />
+    <app-stat-tile
+      label="Returns to pick up"
+      [value]="pickups.value().total"
+      path="/logistic/pickups"
+    />
   </div>
   <h2>Hand to courier</h2>
-  <app-order-table [orders]="toShip()" basePath="/logistic/shipments" [showSeller]="true" />
+  <app-order-table
+    [orders]="toShip.value().items"
+    basePath="/logistic/shipments"
+    [showSeller]="true"
+  />
 </app-console-page>

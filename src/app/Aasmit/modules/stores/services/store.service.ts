@@ -1,67 +1,51 @@
-import { inject, Injectable } from '@angular/core';
-import { CatalogService } from '@modules/products/catalog/services/catalog.service';
-import { ReviewService } from '@modules/reviews/services/review.service';
-import { SellerAccountService } from '@seller/services/seller-account.service';
-import { Product } from '@shared/models/product.model';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { StoreFollow } from '../models/store-follow.model';
+import { inject, Injectable, signal } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
+import { SessionService } from '@users/core/services/session.service';
+import { Store } from '../models/store.model';
 
-export interface StoreSummary {
-  id: string;
-  name: string;
-  products: Product[];
-  /** Average of all product reviews, or 0 without reviews. */
-  rating: number;
-  reviewCount: number;
-}
+const FOLLOWED_PATH = '/customer/followed-stores';
 
-/** The public side of a seller. */
+/** Stores that shoppers can open and follow. */
 @Injectable({ providedIn: 'root' })
 export class StoreService {
-  private readonly catalog = inject(CatalogService);
-  private readonly review = inject(ReviewService);
-  private readonly seller = inject(SellerAccountService);
-  private readonly follows = inject(LocalCollectionService).open<StoreFollow>('store-follows', []);
+  private readonly api = inject(ApiClient);
+  private readonly customerId = inject(SessionService).customerId;
 
-  /** Undefined for a store that shoppers may not see, or that has nothing to sell. */
-  storeById(sellerId: string): StoreSummary | undefined {
-    const products = this.catalog.products().filter((product) => product.sellerId === sellerId);
-    const seller = this.seller.sellerById(sellerId);
-    if (!seller || !products.length) return undefined;
-    const ratings = products.map(({ id }) => this.review.summary(id));
-    const reviewCount = ratings.reduce((sum, { count }) => sum + count, 0);
-    const stars = ratings.reduce((sum, { average, count }) => sum + average * count, 0);
-    return {
-      id: sellerId,
-      name: seller.storeName,
-      products,
-      rating: reviewCount ? Math.round((stars / reviewCount) * 10) / 10 : 0,
-      reviewCount,
-    };
+  readonly followed = this.api.load<Store[]>(
+    () => (this.customerId() ? FOLLOWED_PATH : undefined),
+    [],
+  );
+  readonly problem = signal('');
+
+  store(slug: () => string): ApiData<Store | null> {
+    return this.api.load<Store, Store | null>(
+      () => `/store/stores/${encodeURIComponent(slug())}`,
+      null,
+    );
   }
 
-  followedBy(customerId: string): StoreSummary[] {
-    return this.follows
-      .all()
-      .filter((follow) => follow.customerId === customerId)
-      .flatMap(({ sellerId }) => this.storeById(sellerId) ?? []);
+  followerCount(slug: () => string): ApiData<number> {
+    return this.api.load<{ followerCount: number }, number>(
+      () => `/store/stores/${encodeURIComponent(slug())}/followers`,
+      0,
+      ({ followerCount }) => followerCount,
+    );
   }
 
-  followerCount(sellerId: string): number {
-    return this.follows.all().filter((follow) => follow.sellerId === sellerId).length;
+  isFollowing(sellerId: number): boolean {
+    return this.followed.value().some((store) => store.sellerId === sellerId);
   }
 
-  isFollowing(customerId: string, sellerId: string): boolean {
-    return !!this.follows.find(this.followId(customerId, sellerId));
-  }
-
-  toggleFollow(customerId: string, sellerId: string): void {
-    const id = this.followId(customerId, sellerId);
-    if (this.follows.find(id)) this.follows.remove(id);
-    else this.follows.save({ id, customerId, sellerId });
-  }
-
-  private followId(customerId: string, sellerId: string): string {
-    return `${customerId}:${sellerId}`;
+  async toggleFollow(sellerId: number): Promise<void> {
+    const path = `${FOLLOWED_PATH}/${sellerId}`;
+    this.problem.set('');
+    try {
+      await this.api.send(this.isFollowing(sellerId) ? this.api.delete(path) : this.api.put(path));
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    }
+    this.followed.reload();
   }
 }

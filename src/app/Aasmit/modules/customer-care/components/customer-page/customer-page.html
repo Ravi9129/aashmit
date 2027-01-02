@@ -1,48 +1,50 @@
-<app-console-page [heading]="customer()?.name ?? 'Customer'">
+<app-console-page
+  [heading]="customer.value()?.customer?.fullName ?? 'Customer'"
+  [problem]="action.problem() || values.problem()"
+>
   <a actions routerLink="/master/customers">All customers</a>
-  @if (customer(); as item) {
-    <p>{{ item.phone }}, {{ item.city }}</p>
-    <dl>
-      <div>
-        <dt>Bought for</dt>
-        <dd>₹{{ item.spent | number }}</dd>
-      </div>
-      <div>
-        <dt>Orders</dt>
-        <dd>{{ item.orders }}</dd>
-      </div>
-      <div>
-        <dt>Cancelled</dt>
-        <dd>{{ item.cancelled }}</dd>
-      </div>
-      <div>
-        <dt>Returned</dt>
-        <dd>{{ item.returned }}</dd>
-      </div>
-      <div>
-        <dt>Wallet</dt>
-        <dd>₹{{ balance() | number }}</dd>
-      </div>
-    </dl>
+  @if (customer.value(); as item) {
+    <p>{{ item.customer.phone || value()?.phone }}, {{ item.customer.email }}</p>
+    @if (value(); as numbers) {
+      <p class="muted">{{ numbers.city }}</p>
+      <dl>
+        <div>
+          <dt>Bought for</dt>
+          <dd>₹{{ numbers.spent | number }}</dd>
+        </div>
+        <div>
+          <dt>Orders</dt>
+          <dd>{{ numbers.orders }}</dd>
+        </div>
+        <div>
+          <dt>Cancelled</dt>
+          <dd>{{ numbers.cancelled }}</dd>
+        </div>
+        <div>
+          <dt>Returned</dt>
+          <dd>{{ numbers.returned }}</dd>
+        </div>
+      </dl>
+    }
     <app-toggle-field
       label="Cash on delivery"
       hint="Switch it off when parcels are often refused at the door."
-      [checked]="!care().isCashOnDeliveryBlocked"
+      [checked]="!item.customer.isCashOnDeliveryBlocked"
       (changed)="setCashOnDelivery($event)"
     />
-    <h2>Orders</h2>
-    <app-order-table [orders]="orders()" basePath="/master/orders" [showSeller]="true" />
-    <h2>Messages to support</h2>
-    @for (message of tickets(); track message.id) {
-      <p>
-        {{ message.subject }} <span class="muted">{{ message.status }}</span>
-      </p>
-    } @empty {
-      <p class="muted">No messages.</p>
+    @if (canSeeOrders) {
+      <h2>Orders with this phone number</h2>
+      <app-order-table
+        [orders]="orders.value().items"
+        basePath="/master/orders"
+        [showSeller]="true"
+      />
     }
     <h2>Notes</h2>
-    <app-customer-notes [notes]="care().notes" (added)="addNote($event)" />
+    <app-customer-notes [notes]="item.notes" (added)="addNote($event)" />
+  } @else if (customer.isLoading()) {
+    <p class="muted">Loading…</p>
   } @else {
-    <app-empty-state heading="Customer not found" />
+    <app-empty-state heading="Customer not found" [text]="customer.problem()" />
   }
 </app-console-page>

@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
-import { CustomerNote } from '../../models/customer-care.model';
+import { CustomerNote } from '../../models/customer.model';
 
 /** Notes only the team can read. */
 @Component({

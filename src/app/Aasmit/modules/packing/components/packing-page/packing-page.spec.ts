@@ -1,25 +1,29 @@
-import { TestBed } from '@angular/core/testing';
-import { OrderService } from '@modules/orders/services/order.service';
-import { sampleOrder } from '@modules/orders/testing/sample-order';
-import { clickText, render } from '@shared/testing/render';
-import { SessionService } from '@users/core/services/session.service';
+import { fakeApi } from '@shared/testing/fake-api';
+import { render } from '@shared/testing/render';
+import { sampleTeamOrder } from '@modules/orders/testing/sample-team-order';
 import { PackingPage } from './packing-page';
 
 describe('PackingPage', () => {
-  it('confirms and packs all orders of the seller', async () => {
-    localStorage.clear();
-    TestBed.inject(SessionService).signIn({ role: 'seller', name: 'S', accountId: 'aasmit' });
-    const orders = TestBed.inject(OrderService);
-    orders.place(sampleOrder());
-    orders.place(sampleOrder({ id: 'OTHER', sellerId: 'meera-crafts' }));
-    const { fixture, element } = await render(PackingPage);
-    for (const label of ['Confirm (1)', 'Mark as packed (1)']) {
-      element.querySelector<HTMLInputElement>('input[type=checkbox]')!.click();
-      await fixture.whenStable();
-      clickText(element, label);
-      await fixture.whenStable();
-    }
-    expect(orders.orderById('AAS-TEST')?.status).toBe('packed');
-    expect(orders.orderById('OTHER')?.status).toBe('placed');
+  it('shows new orders, orders to pack and the shelf list', async () => {
+    fakeApi()
+      .on('GET /seller/orders', { items: [sampleTeamOrder()], total: 1 })
+      .on('GET /seller/orders/pick-list', [
+        {
+          productVariantId: 101,
+          name: 'Blue Stone Ring',
+          color: 'Silver',
+          size: 'M',
+          quantity: 3,
+          orderNumbers: ['10000001'],
+        },
+      ]);
+    const { element } = await render(PackingPage);
+    expect(element.textContent).toContain('10000001');
+    expect(element.textContent).toContain('Silver, M');
+    const asked = fakeApi()
+      .requests.map(({ query }) => query)
+      .join(' ');
+    expect(asked).toContain('status=placed');
+    expect(asked).toContain('status=confirmed');
   });
 });

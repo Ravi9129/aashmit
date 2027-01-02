@@ -1,5 +1,5 @@
 import { Component, input, linkedSignal, output } from '@angular/core';
-import { STAFF_PATH } from '../../core/services/master-access.service';
+import { sectionOf, STAFF_PATH } from '../../core/services/master-access.service';
 import { MASTER_LINKS } from '../../data/master-navigation.data';
 import { STAFF_TEMPLATES } from '../../data/staff.data';
 
@@ -16,14 +16,19 @@ export class StaffSections {
   readonly saved = output<string[]>();
 
   protected readonly templates = STAFF_TEMPLATES;
+  /** One right can open two pages, such as returns and return reasons. */
   protected readonly options = MASTER_LINKS.filter(
     ({ path }) => path !== '/master' && path !== STAFF_PATH,
-  );
+  )
+    .map(({ path, label }) => ({ section: sectionOf(path), label }))
+    .filter(
+      ({ section }, index, all) => all.findIndex((item) => item.section === section) === index,
+    );
   protected readonly chosen = linkedSignal(() => [...this.sections()]);
 
-  protected toggle(path: string): void {
+  protected toggle(section: string): void {
     this.chosen.update((chosen) =>
-      chosen.includes(path) ? chosen.filter((item) => item !== path) : [...chosen, path],
+      chosen.includes(section) ? chosen.filter((item) => item !== section) : [...chosen, section],
     );
   }
 }

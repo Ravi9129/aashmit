@@ -7,32 +7,42 @@
         settings().payoutHoldDays +
         ' days after delivery, when the money has reached Aasmit and no return is open.'
   "
+  [problem]="totals.problem() || earnings.problem()"
 >
   @if (!isOwnStore()) {
     <app-amount-row [amounts]="amounts()" />
     <div class="actions">
-      <button type="button" class="button" [disabled]="ready() <= 0" (click)="request()">
+      <button
+        type="button"
+        class="button"
+        [disabled]="totals.value().ready <= 0 || action.isBusy()"
+        (click)="request()"
+      >
         Ask for payment
       </button>
-      @if (problem(); as text) {
+      @if (action.problem(); as text) {
         <span class="problem" role="alert">{{ text }}</span>
       }
     </div>
     <h2>Payment requests</h2>
-    <app-payout-history [payouts]="payouts()" />
+    <app-payout-history [payouts]="payouts.value().items" />
   }
   <h2>Earnings by order</h2>
-  <app-earnings-table [earnings]="earnings()" [showState]="!isOwnStore()" />
+  <app-earnings-table [earnings]="earnings.value().items" [showState]="!isOwnStore()" />
+  <app-pager [total]="earnings.value().total" [pageSize]="pageSize" [(page)]="page" />
   @if (!isOwnStore()) {
     <h2>
       Bank account
-      @if (account(); as item) {
+      @if (account.value(); as item) {
         <app-status-badge
           [label]="item.isVerified ? 'Checked' : 'Waiting for check'"
           [tone]="item.isVerified ? 'good' : 'waiting'"
         />
       }
     </h2>
-    <app-bank-account-form [account]="account()" (saved)="saveAccount($event)" />
+    <app-bank-account-form [account]="account.value()" (saved)="saveAccount($event)" />
+    @if (bankAction.problem(); as text) {
+      <p class="problem" role="alert">{{ text }}</p>
+    }
   }
 </app-console-page>

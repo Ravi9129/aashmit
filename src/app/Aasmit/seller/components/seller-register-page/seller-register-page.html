@@ -6,12 +6,9 @@
   <div class="panel stack">
     @switch (step()) {
       @case ('details') {
-        @if (!settings().sellersAllowed) {
-          <p class="notice" role="note">
-            Aasmit sells only its own products right now. You can apply, and your products go live
-            when we open the store to sellers.
-          </p>
-        }
+        <p class="notice" role="note">
+          You can apply at any time. Your products go live when the store is open to sellers.
+        </p>
         <p>Already registered? <a routerLink="/seller/sign-in">Seller sign in</a></p>
         <app-seller-form
           actionLabel="Send application"
@@ -20,16 +17,18 @@
         >
           <app-password-fields [group]="passwords" />
         </app-seller-form>
-        @if (isEmailTaken()) {
-          <p class="problem" role="alert">A seller with this email is already registered.</p>
+        @if (problem()) {
+          <p class="problem" role="alert">{{ problem() }}</p>
         }
       }
       @case ('code') {
         <app-otp-form
-          [codeId]="codeId()"
           [email]="details()?.email ?? ''"
-          (verified)="register()"
-          (emailChanged)="step.set('details')"
+          [problem]="problem()"
+          [isBusy]="isBusy()"
+          (entered)="register($event)"
+          (resendAsked)="sendCode(details()!)"
+          (emailChanged)="changeDetails()"
         />
       }
       @case ('done') {

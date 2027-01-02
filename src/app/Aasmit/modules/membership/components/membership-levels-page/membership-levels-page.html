@@ -1,6 +1,7 @@
 <app-console-page
   heading="Membership"
   description="Extra reward points for shoppers who buy more. Changes are saved as soon as you leave the field."
+  [problem]="action.problem() || levels.problem()"
 >
   <div class="table-scroll">
     <table class="data-table">
@@ -12,21 +13,21 @@
         </tr>
       </thead>
       <tbody>
-        @for (level of membership.levels(); track level.id) {
+        @for (level of levels.value(); track level.membershipLevelId) {
           <tr>
             <td>
               <strong>{{ level.name }}</strong>
             </td>
             <td>
-              @if (level.from) {
+              @if (level.spentFrom) {
                 <input
                   #from
                   type="number"
                   min="1"
                   step="1"
-                  [value]="level.from"
+                  [value]="level.spentFrom"
                   [attr.aria-label]="level.name + ': spent in 12 months'"
-                  (change)="save(level.id, 'from', from)"
+                  (change)="save(level, 'spentFrom', from)"
                 />
               } @else {
                 Everyone
@@ -41,7 +42,7 @@
                 step="0.5"
                 [value]="level.extraPercent"
                 [attr.aria-label]="level.name + ': extra points'"
-                (change)="save(level.id, 'extraPercent', extra)"
+                (change)="save(level, 'extraPercent', extra)"
               />
             </td>
           </tr>

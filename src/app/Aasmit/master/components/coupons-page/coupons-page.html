@@ -1,15 +1,16 @@
 <app-console-page
   heading="Coupons"
   description="Aasmit pays for these coupons. A coupon made by a seller is paid by that seller."
+  [problem]="action.problem() || coupons.problem()"
 >
-  @for (item of coupons(); track item.id) {
+  @for (item of coupons.value(); track item.couponId) {
     <app-toggle-field
-      [label]="item.id"
-      [hint]="describe(item)"
+      [label]="item.code"
+      [hint]="describe(item, departments())"
       [checked]="item.isActive"
-      (changed)="setActive(item.id, $event)"
+      (changed)="setActive(item, $event)"
     />
   }
-  <h2>Add or replace a coupon</h2>
-  <app-coupon-editor (saved)="save($event)" />
+  <h2>Add a coupon</h2>
+  <app-coupon-editor #editor (saved)="add($event, editor)" />
 </app-console-page>

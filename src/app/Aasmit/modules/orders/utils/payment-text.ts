@@ -6,6 +6,7 @@ export const ONLINE_KIND_LABELS: Record<OnlinePayment['kind'], string> = {
   'net-banking': 'net banking',
   'payment-app': 'payment app',
   wallet: 'wallet',
+  other: 'another way',
 };
 
 /** How an order was paid, in words. */

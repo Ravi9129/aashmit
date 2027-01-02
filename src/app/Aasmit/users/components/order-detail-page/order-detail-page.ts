@@ -1,16 +1,14 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BuyAgainButton } from '@modules/orders/components/buy-again-button/buy-again-button';
-import { OrderActions } from '@modules/orders/components/order-actions/order-actions';
+import { CancelOrderButton } from '@modules/orders/components/cancel-order-button/cancel-order-button';
+import { CustomerOrder } from '@modules/orders/models/customer-order.model';
+import { CustomerOrderService } from '@modules/orders/services/customer-order.service';
 import { OrderView } from '@modules/orders/components/order-view/order-view';
-import { OrderService } from '@modules/orders/services/order.service';
-import { ReturnRequestService } from '@modules/orders/services/return-request.service';
 import { ChangeDeliveryForm } from '@modules/order-changes/components/change-delivery-form/change-delivery-form';
-import { OrderChangeService } from '@modules/order-changes/services/order-change.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SessionService } from '../../core/services/session.service';
 import { ReturnForm } from './sections/return-form/return-form';
 import { ReturnSummary } from './sections/return-summary/return-summary';
 
@@ -20,10 +18,10 @@ import { ReturnSummary } from './sections/return-summary/return-summary';
   selector: 'app-order-detail-page',
   imports: [
     BuyAgainButton,
+    CancelOrderButton,
     ChangeDeliveryForm,
     DatePipe,
     EmptyState,
-    OrderActions,
     OrderView,
     PageHeader,
     ReturnForm,
@@ -34,10 +32,6 @@ import { ReturnSummary } from './sections/return-summary/return-summary';
   styleUrl: './order-detail-page.css',
 })
 export class OrderDetailPage {
-  private readonly orderService = inject(OrderService);
-  private readonly returnRequest = inject(ReturnRequestService);
-  private readonly customerId = inject(SessionService).customerId;
-
   /** From the address. */
   readonly orderId = input.required<string>();
 
@@ -45,23 +39,14 @@ export class OrderDetailPage {
     { label: 'My account', path: '/dashboard' },
     { label: 'Your orders', path: '/orders' },
   ];
-  protected readonly order = computed(() => {
-    const order = this.orderService.orderById(this.orderId());
-    return order?.customerId === this.customerId() ? order : undefined;
-  });
-  protected readonly request = computed(() => this.returnRequest.requestByOrder(this.orderId()));
-  protected readonly returnableUntil = computed(() => {
-    const order = this.order();
-    return order && this.returnRequest.canRequest(order)
-      ? this.returnRequest.returnableUntil(order)
-      : undefined;
-  });
-  private readonly orderChange = inject(OrderChangeService);
-  protected readonly canChange = computed(() => {
-    const order = this.order();
-    return !!order && this.orderChange.canChange(order);
-  });
+  protected readonly order = inject(CustomerOrderService).order(this.orderId);
   protected readonly isChanging = signal(false);
   protected readonly isReturning = signal(false);
-  protected readonly noSteps = [];
+
+  /** Shows the order as the API answered after a change. */
+  protected show(order: CustomerOrder): void {
+    this.order.set(order);
+    this.isChanging.set(false);
+    this.isReturning.set(false);
+  }
 }

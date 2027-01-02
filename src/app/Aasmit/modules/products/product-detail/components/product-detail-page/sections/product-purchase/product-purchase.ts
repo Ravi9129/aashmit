@@ -2,12 +2,12 @@ import { Component, computed, inject, input, linkedSignal, output } from '@angul
 import { Router } from '@angular/router';
 import { Icon } from '@shared/components/icon/icon';
 import { Product } from '@shared/models/product.model';
-import { LOW_STOCK } from '@modules/products/catalog/data/stock-levels.data';
-import { CartService, MAX_QUANTITY } from '@modules/products/bag/services/cart.service';
+import { CartService } from '@modules/products/bag/services/cart.service';
 import { WishlistService } from '@modules/products/wishlist/services/wishlist.service';
 import { QuantityPicker } from '@modules/products/bag/components/quantity-picker/quantity-picker';
 import { ProductOptions } from '../product-options/product-options';
 import { StockAlertButton } from '../stock-alert-button/stock-alert-button';
+import { ShopperLimitsService } from '@modules/products/catalog/services/shopper-limits.service';
 
 /** Options, stock, quantity and the two buy buttons. */
 
@@ -18,6 +18,7 @@ import { StockAlertButton } from '../stock-alert-button/stock-alert-button';
   styleUrl: './product-purchase.css',
 })
 export class ProductPurchase {
+  protected readonly limits = inject(ShopperLimitsService).limits;
   private readonly cart = inject(CartService);
   private readonly wishlist = inject(WishlistService);
   private readonly router = inject(Router);
@@ -61,10 +62,10 @@ export class ProductPurchase {
     const stock = this.variant()?.stock;
     if (stock === undefined) return '';
     if (stock === 0) return 'Sold out in this size';
-    return stock <= LOW_STOCK ? `Only ${stock} left` : 'In stock';
+    return stock <= this.limits().lowStock ? `Only ${stock} left` : 'In stock';
   });
   protected readonly canAddMore = computed(
-    () => this.quantity() < Math.min(this.variant()?.stock ?? 1, MAX_QUANTITY),
+    () => this.quantity() < Math.min(this.variant()?.stock ?? 1, this.limits().maximumQuantity),
   );
 
   protected changeQuantity(quantity: number): void {
@@ -80,7 +81,7 @@ export class ProductPurchase {
   }
 
   protected toggleSaved(): void {
-    this.wishlist.toggle(this.product().id);
+    this.wishlist.toggle(this.product());
   }
 
   private add(): boolean {

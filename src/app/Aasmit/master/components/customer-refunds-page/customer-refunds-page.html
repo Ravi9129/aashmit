@@ -1,9 +1,10 @@
 <app-console-page
   heading="Customer refunds"
-  description="Send the refund first, then save its reference here."
+  description="Online payments go back from here. Send the others by UPI first, then save the reference."
+  [problem]="action.problem() || refunds.problem()"
 >
   <app-amount-row [amounts]="amounts()" />
-  @if (refunds().length) {
+  @if (refunds.value().items.length) {
     <div class="table-scroll">
       <table class="data-table">
         <thead>
@@ -17,28 +18,37 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of refunds(); track item.orderId) {
+          @for (item of refunds.value().items; track item.refundId) {
             <tr>
               <td>
-                <a [routerLink]="['/master/orders', item.orderId]">{{ item.orderId }}</a>
+                <a [routerLink]="['/master/orders', item.orderNumber]">{{ item.orderNumber }}</a>
               </td>
               <td>{{ item.customerName }}</td>
-              <td>{{ item.reason }}</td>
+              <td>{{ reasons[item.reason] }}</td>
               <td>₹{{ item.amount | number }}</td>
               <td>{{ item.destination || 'Shopper has not added a UPI ID' }}</td>
               <td>
-                <app-status-badge
-                  [label]="labels[item.state].label"
-                  [tone]="labels[item.state].tone"
-                />
-                @if (item.payment; as payment) {
-                  <br /><span class="muted">{{ payment.reference }}</span>
+                <app-status-badge [label]="labelOf(item).label" [tone]="labelOf(item).tone" />
+                @if (item.reference) {
+                  <br /><span class="muted">{{ item.reference }}</span>
                 }
-                @if (item.state === 'due') {
+                @if (item.problem) {
+                  <br /><span class="problem">{{ item.problem }}</span>
+                }
+                @if (item.status === 'due' && item.isOnline) {
+                  <button
+                    type="button"
+                    class="button button--small"
+                    [disabled]="action.isBusy()"
+                    (click)="send(item.refundId)"
+                  >
+                    Send refund
+                  </button>
+                } @else if (item.status === 'due' && !item.needsAccount) {
                   <app-reference-form
                     label="Refund reference"
                     actionLabel="Save as refunded"
-                    (saved)="pay(item.orderId, $event)"
+                    (saved)="pay(item.refundId, $event)"
                   />
                 }
               </td>
@@ -47,7 +57,8 @@
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (refunds.isLoaded()) {
     <app-empty-state heading="No refunds" />
   }
+  <app-pager [total]="refunds.value().total" [pageSize]="pageSize" [(page)]="page" />
 </app-console-page>

@@ -1,11 +1,11 @@
 import { clickText, fill, render } from '@shared/testing/render';
-import { DEFAULT_MARKETPLACE_SETTINGS } from '../../data/marketplace-settings.data';
+import { SAMPLE_SETTINGS } from '@master/testing/sample-settings';
 import { MarketplaceAmounts } from './marketplace-amounts';
 
 describe('MarketplaceAmounts', () => {
   it('does not save a minus amount', async () => {
     const { fixture, element } = await render(MarketplaceAmounts, {
-      settings: DEFAULT_MARKETPLACE_SETTINGS,
+      settings: SAMPLE_SETTINGS,
     });
     const saved: unknown[] = [];
     fixture.componentInstance.saved.subscribe((changes) => saved.push(changes));

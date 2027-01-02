@@ -1,7 +1,8 @@
 import { Component, inject, input, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { CartService } from '@modules/products/bag/services/cart.service';
 import { Order } from '../../models/order.model';
-import { ReorderService } from '../../services/reorder.service';
+import { CustomerOrderService } from '../../services/customer-order.service';
 
 /** Adds every product of an order to the bag again. */
 @Component({
@@ -10,15 +11,22 @@ import { ReorderService } from '../../services/reorder.service';
   styleUrl: './buy-again-button.css',
 })
 export class BuyAgainButton {
-  private readonly reorder = inject(ReorderService);
+  private readonly customerOrder = inject(CustomerOrderService);
   private readonly cart = inject(CartService);
 
   readonly order = input.required<Order>();
-  protected readonly missing = signal<string[]>([]);
+  protected readonly problem = signal('');
 
-  protected buyAgain(): void {
-    const { lines } = this.order();
-    this.missing.set(this.reorder.addToBag(this.order()));
-    if (this.missing().length < lines.length) this.cart.isOpen.set(true);
+  protected async buyAgain(): Promise<void> {
+    const { id, lines } = this.order();
+    this.problem.set('');
+    try {
+      const missing = await this.customerOrder.buyAgain(id);
+      if (missing.length) this.problem.set(`Not available now: ${missing.join(', ')}`);
+      this.cart.reload();
+      if (missing.length < lines.length) this.cart.isOpen.set(true);
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    }
   }
 }

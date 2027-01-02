@@ -2,8 +2,11 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Order } from '@modules/orders/models/order.model';
-import { RETURN_REASONS, ReturnRequest } from '@modules/orders/models/return-request.model';
-import { ReturnRequestService } from '@modules/orders/services/return-request.service';
+import { ReturnRequest } from '@modules/orders/models/return-request.model';
+import { CustomerOrder } from '@modules/orders/models/customer-order.model';
+import { CustomerOrderService } from '@modules/orders/services/customer-order.service';
+import { ReturnReasonService } from '@modules/orders/services/return-reason.service';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { FormField } from '@shared/components/form-field/form-field';
 import { optionLabel } from '@shared/utils/product-variants';
 import { ExchangeChoice } from '../exchange-options/exchange-options';
@@ -18,16 +21,21 @@ import { ExchangeOptions } from '../exchange-options/exchange-options';
   styleUrl: './return-form.css',
 })
 export class ReturnForm {
-  private readonly returnRequest = inject(ReturnRequestService);
+  private readonly customerOrder = inject(CustomerOrderService);
 
   readonly order = input.required<Order>();
-  readonly sent = output<void>();
+  readonly sent = output<CustomerOrder>();
 
   protected readonly optionLabel = optionLabel;
-  protected readonly reasons = [
+  private readonly reasonList = inject(ReturnReasonService).reasons.value;
+  protected readonly reasons = computed(() => [
     { value: '', label: 'Choose a reason' },
-    ...RETURN_REASONS.map((reason) => ({ value: reason, label: reason })),
-  ];
+    ...this.reasonList().map(({ returnReasonId, text }) => ({
+      value: `${returnReasonId}`,
+      label: text,
+    })),
+  ]);
+  protected readonly problem = signal('');
   protected readonly resolutions = [
     { value: 'refund', label: 'Refund my money' },
     { value: 'exchange', label: 'Send another colour or size' },
@@ -71,20 +79,34 @@ export class ReturnForm {
     this.isExchangeMissing.set(false);
   }
 
-  protected send(): void {
-    const isExchange = this.form.controls.resolution.value === 'exchange';
-    const lines = this.order().lines.flatMap(
-      ({ productId, variantId, name, color, size }, index) => {
-        const quantity = this.quantities()[index] ?? 0;
-        const exchange = isExchange ? (this.exchanges()[index] ?? undefined) : undefined;
-        return quantity ? [{ productId, variantId, name, color, size, quantity, exchange }] : [];
-      },
-    );
+  protected async send(): Promise<void> {
+    const { reason, resolution, note } = this.form.getRawValue();
+    const isExchange = resolution === 'exchange';
+    const lines = this.order().lines.flatMap(({ id }, index) => {
+      const quantity = this.quantities()[index] ?? 0;
+      const variantId = isExchange ? this.exchanges()[index]?.variantId : undefined;
+      return quantity && id
+        ? [
+            {
+              orderLineId: id,
+              quantity,
+              ...(variantId && { newProductVariantId: Number(variantId) }),
+            },
+          ]
+        : [];
+    });
     this.isEmpty.set(!lines.length);
-    this.isExchangeMissing.set(isExchange && lines.some(({ exchange }) => !exchange));
+    this.isExchangeMissing.set(
+      isExchange && lines.some(({ newProductVariantId }) => !newProductVariantId),
+    );
     this.form.markAllAsTouched();
     if (!lines.length || this.isExchangeMissing() || this.form.invalid) return;
-    this.returnRequest.request(this.order(), { lines, ...this.form.getRawValue() });
-    this.sent.emit();
+    this.problem.set('');
+    try {
+      const details = { returnReasonId: Number(reason), resolution, note, lines };
+      this.sent.emit(await this.customerOrder.requestReturn(this.order().id, details));
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    }
   }
 }

@@ -97,21 +97,15 @@ The pages share these parts from `users/core/components`:
 
 ### Test logins
 
-These accounts are only for trying the site. They protect nothing, so never use a real email or password here, and remove them before going live.
+The API adds these accounts on your computer only. The password is `Test@123`.
 
-| User                    | Sign-in page        | Email                    | Password   | What to try                                                    |
-| ----------------------- | ------------------- | ------------------------ | ---------- | -------------------------------------------------------------- |
-| Sample shopper          | `/sign-in`          | `shopper@aasmit.test`    | `Test@123` | Shopping, orders, returns, payments and refunds                |
-| Second shopper          | `/sign-in`          | `shopper2@aasmit.test`   | `Test@123` | A new shopper without orders                                   |
-| Aasmit store team       | `/seller/sign-in`   | `store@aasmit.test`      | `Test@123` | Our own products, stock and orders                             |
-| Meera Crafts (sample)   | `/seller/sign-in`   | `seller@aasmit.test`     | `Test@123` | Another seller with its own brand and payouts                  |
-| North Loom (sample)     | `/seller/sign-in`   | `new-seller@aasmit.test` | `Test@123` | A seller who waits for approval                                |
-| Shree Textiles (sample) | `/vendor/sign-in`   | `vendor@aasmit.test`     | `Test@123` | Supplies stock to the Aasmit store and sends bills             |
-| Delivery team           | `/logistic/sign-in` | `delivery@aasmit.test`   | `Test@123` | Shipments, return pickups and cash on delivery                 |
-| Master team (owner)     | `/master/sign-in`   | `master@aasmit.test`     | `Test@123` | Controls sellers, brands, products, orders, payments and rules |
-| Order staff (sample)    | `/master/sign-in`   | `staff@aasmit.test`      | `Test@123` | Master area with only orders, returns and support              |
-
-On `/sign-in`, choose **Add test orders** first. It adds orders in every stage, so every payment page has something to try.
+| User                | Sign-in page        | Email                  |
+| ------------------- | ------------------- | ---------------------- |
+| Shopper             | `/sign-in`          | `shopper@aasmit.test`  |
+| Aasmit store team   | `/seller/sign-in`   | `store@aasmit.test`    |
+| Vendor              | `/vendor/sign-in`   | `vendor@aasmit.test`   |
+| Delivery team       | `/logistic/sign-in` | `delivery@aasmit.test` |
+| Master team (owner) | `/master/sign-in`   | `master@aasmit.test`   |
 
 ### Product page, top to bottom
 
@@ -132,7 +126,6 @@ On `/sign-in`, choose **Add test orders** first. It adds orders in every stage, 
 | Coupons                              | `modules/products/product-detail/components/product-detail-page/sections/product-offers`      |
 | Delivery, returns, seller            | `modules/products/product-detail/components/product-detail-page/sections/product-promises`    |
 | Description and details              | `modules/products/product-detail/components/product-detail-page/sections/product-description` |
-| Size guide                           | `modules/products/size-guide/components/size-guide`                                           |
 | Reviews                              | `modules/reviews/components/product-reviews`                                                  |
 | Questions                            | `modules/reviews/components/product-questions`                                                |
 
@@ -284,58 +277,43 @@ An exchange or replacement takes the new piece out of stock when the return is a
 
 ## What do I edit to change...
 
-| Change                                         | File                                                                                                            |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| First colours and fonts, spacing               | `src/styles.css` (then change them in `/master/appearance`)                                                     |
-| Ready-made themes and fonts to choose from     | `src/app/Aasmit/modules/appearance/data`                                                                        |
-| Form of the order number                       | `src/app/Aasmit/modules/orders/services/order-number.service.ts`                                                |
-| Text size after sign-in                        | `src/app/Aasmit/shared/components/console-layout/console-layout.css`                                            |
-| Built-in logo (A + asmit), light and dark      | `public/images/aasmit-logo.svg`, `aasmit-logo-light.svg`. Originals and PNG in `src/app/assets`                 |
-| Browser tab icon                               | `public/favicon.svg`, `public/favicon.ico`                                                                      |
-| Company name, address, email                   | `src/app/Aasmit/shared/data/site.config.ts`                                                                     |
-| First delivery charge, return days, commission | `src/app/Aasmit/master/data/marketplace-settings.data.ts` (then change them in `/master/control`)               |
-| First delivery areas and days                  | `src/app/Aasmit/modules/delivery/data`                                                                          |
-| Days to pack an order                          | `src/app/Aasmit/modules/packing/data/packing-days.data.ts`                                                      |
-| When performance is shown as a problem         | `src/app/Aasmit/modules/performance/data/performance-limits.data.ts`                                            |
-| Questions and words of the help button         | `src/app/Aasmit/modules/help-assistant/data/help-topics.data.ts`                                                |
-| First coupons                                  | `src/app/Aasmit/master/data/coupons.data.ts`                                                                    |
-| Test users                                     | `src/app/Aasmit/users/core/data/test-users.data.ts`                                                             |
-| Size guide                                     | `src/app/Aasmit/modules/products/size-guide/data/size-guide.data.ts`                                            |
-| Navbar and footer links                        | `src/app/Aasmit/shared/data/navigation.data.ts`                                                                 |
-| First banners, offers, moods, reviews          | `src/app/Aasmit/pages/data/home.data.ts`                                                                        |
-| FAQ text                                       | `src/app/Aasmit/pages/data/faq.data.ts`                                                                         |
-| Policy text                                    | `src/app/Aasmit/pages/data/privacy-policy.data.ts`, `src/app/Aasmit/pages/data/terms-conditions.data.ts`        |
-| First departments and categories               | `src/app/Aasmit/modules/products/categories/data/categories.data.ts` (then change them in `/master/categories`) |
-| Products of our own brand                      | `src/app/Aasmit/modules/products/catalog/data/own-products.data.ts`                                             |
+| Change                                         | File                                                                                                     |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| First colours and fonts, spacing               | `src/styles.css` (then change them in `/master/appearance`)                                              |
+| Text size after sign-in                        | `src/app/Aasmit/shared/components/console-layout/console-layout.css`                                     |
+| Built-in logo (A + asmit), light and dark      | `public/images/aasmit-logo.svg`, `aasmit-logo-light.svg`. Originals and PNG in `src/app/assets`          |
+| Browser tab icon                               | `public/favicon.svg`, `public/favicon.ico`                                                               |
+| Address of the API                             | `src/environments/environment.development.ts` (your computer), `environment.ts` (live)                   |
+| Company details, limits, size guides           | `/master/control` and `/master/categories`                                                               |
+| Coupons, areas, banners, themes, categories    | Their pages in `/master`                                                                                 |
+| Products                                       | `/seller/products`                                                                                       |
+| Brand name and tagline                         | `src/app/Aasmit/shared/data/site.config.ts`                                                              |
+| First delivery charge, return days, commission | `/master/control`                                                                                        |
+| Questions and words of the help button         | `src/app/Aasmit/modules/help-assistant/data/help-topics.data.ts`                                         |
+| Navbar and footer links                        | `src/app/Aasmit/shared/data/navigation.data.ts`                                                          |
+| FAQ text                                       | `src/app/Aasmit/pages/data/faq.data.ts`                                                                  |
+| Policy text                                    | `src/app/Aasmit/pages/data/privacy-policy.data.ts`, `src/app/Aasmit/pages/data/terms-conditions.data.ts` |
 
 A product without photos shows a drawing. Add `imageUrl` for the main photo and `imageUrls` for each colour.
 
 ## Order and receipt numbers
 
-`AA-C-10000001` is our mark, the first letter of the product category (C for clothing, J for jewellery) and a running number that starts with eight digits. When one order has products of several categories, the one with the highest amount gives the letter. The receipt has the same number: `RC-C-10000001`. The backend must give out the numbers later, because a browser only knows its own orders.
+`AA-C-10000001` is our mark, the first letter of the product category (C for clothing, J for jewellery) and a running number that starts with eight digits. When one order has products of several categories, the one with the highest amount gives the letter. The receipt has the same number: `RC-C-10000001`. The API gives out the numbers.
 
 ## Razorpay
 
-1. Copy `.env.example` to `.env` and fill in the **test** key and secret from the Razorpay dashboard. `.env` is never pushed.
-2. Start the store again. The checkout and the gift cards now open the Razorpay window. Without keys they open a built-in test window.
-
-The browser asks our server (`src/server/payments`) to start the payment. After the payment the server checks the signature, asks Razorpay for the status and captures the money. The secret stays on the server.
-
-Before real money:
-
-- The amount still comes from the browser, so a shopper could change it. The backend must count the amount of each order itself. Until then live keys are refused, unless `RAZORPAY_ALLOW_LIVE=yes`.
-- Add the Razorpay webhook in the backend, so an order is not lost when the shopper closes the page right after paying.
-- Refunds are made in the Razorpay dashboard. Save their number in `/master/refunds`.
+The API counts every amount, starts the payment and checks it. The store only opens the Razorpay window. Keys belong in `appsettings.Local.json` of the API, never in this project. Without keys the API uses a test payment that takes no money. Nothing was tried with a real Razorpay account yet.
 
 ## Store design
 
 `/master/appearance` changes the logo, theme, fonts and text size, `/master/banners` the banners with their photos. Every other colour is made from three: main, highlight and page (`modules/appearance/utils/theme-variables.ts`). Colours that make words hard to read are refused. Components use the variables of `src/styles.css`, never a brand colour directly.
 
-Like all data, the design is saved in the browser of the master team for now. Shoppers see it on their devices when the backend is ready.
+The design is saved in the database, so every shopper sees it.
 
 ## Folder rules
 
 - `shared` holds only common UI, such as buttons, form fields and tables, and small helpers. Features never go here. It never imports from `modules` or `pages`.
+- `shared/api` holds everything for calling the API. There is no general `core` folder: each role has its own.
 - `modules/<name>` holds one product area with its own `components`, `data`, `models`, `services` and routes.
 - `modules/products` holds everything about products of **any** category. There is no folder for one category, such as clothing: departments and categories are data. Its sub-features each have their own `components`, `services`, `data` and `models`:
   - `catalog`: all products, what shoppers may see, stock, recently viewed
@@ -354,28 +332,30 @@ Like all data, the design is saved in the browser of the master team for now. Sh
 - One component does one job. A page only puts its sections together.
 - Import across folders with `@shared/...`, `@modules/...`, `@pages/...`, `@users/...`, `@seller/...`, `@vendor/...`, `@logistic/...` and `@master/...`.
 
-## Connecting the backend
+## The API
 
-There is no backend yet. Orders, products, sellers and settings are saved **in the browser**, so each browser has its own copy. `/sign-in` has buttons to add test orders and to clear everything.
+The store reads and saves everything through the Aasmit API (.NET, MSSQL). Start the API first: the address for your computer is `http://localhost:5080/api`.
 
-- Services give components signals, so only the files in `services` folders change. Those that call `LocalCollectionService` or `StorageService` save in the browser now and should call the API instead.
-- `users/core/services/session.service.ts` keeps who is signed in. `test-user.service.ts` checks test users, and `one-time-code.service.ts` makes the codes and shows them on the page. Replace all three with the API. Passwords are saved unprotected in the browser now, so never use a real one.
-- The rules in the services (stock, prices, coupons, order steps, roles) must be checked again on the server. A browser can be changed by its user.
-- Gift card codes, the wallet balance, invites and delivery codes are worth money. The server must create and check them.
+- `environment.development.ts` is used by `ng serve` and the tests, `environment.ts` by `ng build`. Both are sent to every browser, so they must never hold a secret.
+- Only services call the API, with `ApiClient` from `shared/api`: `load` and `loadAll` for lists that follow signals, `send` for changes. Pages use the services.
+- Every module has its own service for its own data.
+- The API checks all rules again. What the store hides is only for comfort.
+- Only these stay in the browser: who is signed in, the bag of a visitor, compare, recently viewed, recent searches and the PIN code.
+- Tests use `fakeApi()` from `shared/testing` and need no API.
 - Search by voice uses the speech service of the browser, so the sound can go to the maker of the browser. Say so in the privacy policy.
-- Still needs the backend: counting the amount of an online payment, sending codes, product photo upload, a safe place for review photos (now small copies in the browser), a real activity log, emails and SMS, PAN and bank details of sellers, courier booking, GST invoices.
 
 ## Adding a category
 
 No code is needed. Open `/master/categories`, add the department when it is new, then the category. Sellers can choose it at once. Shoppers see it in the menus, filters, search and home page as soon as it has a live product.
 
 - Give it a photo address, or choose a drawing. "Parcel" fits every kind of product.
-- For sizes that need help, choose a size guide. A new size table goes in `modules/products/size-guide/data/size-guide.data.ts`.
+- For sizes that need help, choose a size guide. Add a new size table on the same page.
 - The navbar shows two departments and puts the others under "More".
 
 ## Before going live
 
-- Replace the placeholders in `site.config.ts`, and have the policy texts checked by a legal adviser.
-- Replace the sample products, offers and reviews, and remove the sample sellers, brands, vendors and accounts (`data` folders). Made-up reviews must not go live.
+- Write the real address of the API in `environment.ts`.
+- Fill in the company details in `/master/control`, and have the policy texts checked by a legal adviser.
+- Put in real products and photos. The test products and test accounts of your computer must not go live.
 - Confirm the delivery charge, commission, return days, delivery days, reward points, gift packing price, invite amount and size guide. Ask a legal adviser about the rules for gift cards and a wallet.
 - Add the real domain to `security.allowedHosts` in `angular.json`. Other hosts are refused.

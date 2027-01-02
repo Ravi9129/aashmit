@@ -5,12 +5,12 @@
         label="Courier"
         type="select"
         [options]="courierOptions()"
-        [control]="shipping.controls.courierName"
+        [control]="shipping.controls.courierId"
       />
       <app-form-field label="Tracking number" [control]="shipping.controls.trackingNumber" />
     </div>
   }
-  @if (status === 'delivered' && amountToCollect(); as amount) {
+  @if (status === 'delivered' && order().toCollect; as amount) {
     <app-form-field
       type="select"
       [label]="'Collect ₹' + (amount | number) + ' first. Paid by'"
@@ -18,23 +18,29 @@
       [control]="collectedAs"
     />
   }
-  @if (status === 'delivered' && order().deliveryCode) {
+  @if (status === 'delivered') {
     <app-form-field
       label="Delivery code"
       type="tel"
       hint="4 digits the customer sees in the order"
       [control]="deliveryCode"
     />
-    @if (isCodeWrong()) {
-      <p class="problem" role="alert">This delivery code is not right.</p>
-    }
   }
-  <button type="button" class="button" (click)="advance(status)">{{ labels[status] }}</button>
+  <button type="button" class="button" [disabled]="action.isBusy()" (click)="advance(status)">
+    {{ labels[status] }}
+  </button>
 }
 @if (next() === 'delivered') {
-  <app-failed-delivery-form [order]="order()" />
+  <app-failed-delivery-form
+    [order]="order().order"
+    [scope]="scope()"
+    (saved)="saveFailedTry($event)"
+  />
 }
-@if (canCancel()) {
+@if (action.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
+@if (mayCancel() && order().canCancel) {
   <button type="button" class="text-button" (click)="isCancelling.set(true)">Cancel order</button>
 }
 <app-reason-dialog

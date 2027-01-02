@@ -1,8 +1,8 @@
-import { Component, computed, inject } from '@angular/core';
-import { OrderService } from '@modules/orders/services/order.service';
+import { Component, computed, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
+import { CustomerOrderService } from '@modules/orders/services/customer-order.service';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SessionService } from '../../core/services/session.service';
-import { RefundService } from '../../services/refund.service';
+import { CustomerRefundService } from '../../services/customer-refund.service';
 import { PaymentHistory } from './sections/payment-history/payment-history';
 import { RefundAccountForm } from './sections/refund-account-form/refund-account-form';
 import { RefundList } from './sections/refund-list/refund-list';
@@ -16,16 +16,21 @@ import { RefundList } from './sections/refund-list/refund-list';
   styleUrl: './payments-page.css',
 })
 export class PaymentsPage {
-  private readonly order = inject(OrderService);
-  private readonly refund = inject(RefundService);
-  private readonly customerId = inject(SessionService).customerId;
+  private readonly refund = inject(CustomerRefundService);
 
   protected readonly parents = [{ label: 'My account', path: '/dashboard' }];
-  protected readonly orders = computed(() => this.order.ordersByCustomer(this.customerId()));
-  protected readonly refunds = computed(() => this.refund.refundsByCustomer(this.customerId()));
-  protected readonly upiId = computed(() => this.refund.accountOf(this.customerId())?.upiId ?? '');
+  private readonly list = inject(CustomerOrderService).list(() => ({ pageSize: 100 }));
+  protected readonly orders = computed(() => this.list.value().items);
+  protected readonly refunds = this.refund.refunds.value;
+  protected readonly upiId = this.refund.upiId;
+  protected readonly problem = signal('');
 
-  protected saveUpiId(upiId: string): void {
-    this.refund.saveAccount(this.customerId(), upiId);
+  protected async saveUpiId(upiId: string): Promise<void> {
+    this.problem.set('');
+    try {
+      await this.refund.saveUpiId(upiId);
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    }
   }
 }

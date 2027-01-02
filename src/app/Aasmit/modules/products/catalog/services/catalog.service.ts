@@ -1,115 +1,152 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { BrandService } from '@modules/brands/services/brand.service';
-import { DealService } from '@modules/deals/services/deal.service';
-import { SellerAccountService } from '@seller/services/seller-account.service';
-import { OWN_BRAND_ID, OWN_SELLER_ID } from '@shared/data/own-store.data';
-import { Category, Product } from '@shared/models/product.model';
-import { CategoryService } from '@modules/products/categories/services/category.service';
-import { ListedProductService } from './listed-product.service';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { Page } from '@shared/api/models/page.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { apiErrorMessage, isApiStatus } from '@shared/api/utils/api-error';
+import { ApiQuery } from '@shared/api/utils/api-params';
+import { SizeGuideService } from '@modules/products/size-guide/services/size-guide.service';
+import { SizeGuideTable } from '@modules/products/size-guide/models/size-guide.model';
+import { Category, Department, Product } from '@shared/models/product.model';
+import { ProductAnswer, ProductCardAnswer } from '../models/product-answer.model';
+import { StoreDepartmentAnswer } from '../models/store-department.model';
+import { answerToProduct, cardToProduct } from '../utils/to-product';
 
-/** What shoppers can see: live products that the master settings, category, brand and seller allow. */
+const PATH = '/store/products';
+
+interface KnownProduct {
+  /** Undefined while it loads, and for a product that shoppers may not see. */
+  product?: Product;
+  isLoading: boolean;
+  problem: string;
+}
+
+/** What shoppers can see. The API leaves out everything that is hidden, off or not approved. */
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
-  private readonly category = inject(CategoryService);
-  private readonly listed = inject(ListedProductService);
-  private readonly brand = inject(BrandService);
-  private readonly seller = inject(SellerAccountService);
-  private readonly deal = inject(DealService);
-  private readonly settings = inject(MarketplaceSettingsService).settings;
+  private readonly api = inject(ApiClient);
+  private readonly sizeGuide = inject(SizeGuideService);
 
-  /** Every category that is on, for the teams. */
-  readonly categories = this.category.categories;
-  /** Only categories with something to buy, for shoppers. */
-  readonly filledCategories = computed<readonly Category[]>(() => {
-    const used = new Set(this.products().map(({ categorySlug }) => categorySlug));
-    return this.categories().filter(({ slug }) => used.has(slug));
-  });
+  /** Departments and categories with something to buy. */
+  private readonly tree = this.api.load<StoreDepartmentAnswer[]>(() => '/store/departments', []);
+  readonly isTreeLoaded = this.tree.isLoaded;
+  readonly departments = computed<readonly Department[]>(() => this.tree.value());
+  readonly filledCategories = computed<readonly Category[]>(() =>
+    this.tree.value().flatMap(({ slug: department, categories }) =>
+      categories.map(({ slug, label, artwork, imageUrl, sizeGuide }) => ({
+        slug,
+        label,
+        department,
+        artwork,
+        imageUrl: imageUrl ?? undefined,
+        sizeGuide: sizeGuide ?? undefined,
+      })),
+    ),
+  );
 
-  readonly products = computed<readonly Product[]>(() => {
-    const { otherBrandsAllowed, sellersAllowed } = this.settings();
-    const brandIds = new Set(
-      this.brand
-        .brands()
-        .filter(({ id, isActive }) => isActive && (otherBrandsAllowed || id === OWN_BRAND_ID))
-        .map(({ id }) => id),
-    );
-    const sellerIds = new Set(
-      this.seller
-        .sellers()
-        .filter(
-          ({ id, status, isAway }) =>
-            status === 'approved' && !isAway && (sellersAllowed || id === OWN_SELLER_ID),
-        )
-        .map(({ id }) => id),
-    );
-    const categorySlugs = new Set(this.categories().map(({ slug }) => slug));
-    const deals = new Map(this.deal.activeDeals().map((deal) => [deal.id, deal]));
-    return this.listed
-      .products()
-      .filter(
-        (product) =>
-          product.status === 'live' &&
-          categorySlugs.has(product.categorySlug) &&
-          brandIds.has(product.brandId) &&
-          sellerIds.has(product.sellerId),
-      )
-      .map((product) => {
-        const deal = deals.get(product.id);
-        return deal && deal.price < product.price
-          ? {
-              ...product,
-              price: deal.price,
-              compareAtPrice: product.compareAtPrice ?? product.price,
-              dealEndsOn: deal.endsOn,
-            }
-          : product;
-      });
-  });
+  /** Products on sale by category. */
+  readonly productCounts = computed(
+    () =>
+      new Map(
+        this.tree
+          .value()
+          .flatMap(({ categories }) => categories)
+          .map(({ slug, productCount }) => [slug, productCount] as const),
+      ),
+  );
 
+  /** Whole products by address. Prices and stock come from the API, never from the browser. */
+  private readonly known = signal<ReadonlyMap<string, KnownProduct>>(new Map());
+  private readonly asked = new Set<string>();
+
+  departmentBySlug(slug: string | undefined): Department | undefined {
+    return this.departments().find((department) => department.slug === slug);
+  }
+
+  categoryBySlug(slug: string | undefined): Category | undefined {
+    return this.filledCategories().find((category) => category.slug === slug);
+  }
+
+  sizeGuideOf({ sizeGuide }: Pick<Product, 'sizeGuide'>): SizeGuideTable | undefined {
+    return this.sizeGuide.bySlug(sizeGuide);
+  }
+
+  /** Loads the product the first time somebody asks. Until then it is undefined. */
   productById(id: string): Product | undefined {
-    return this.products().find((product) => product.id === id);
+    this.ask(id);
+    return this.known().get(id)?.product;
   }
 
   productsByIds(ids: readonly string[]): Product[] {
     return ids.flatMap((id) => this.productById(id) ?? []);
   }
 
-  productsByBadge(badge: string): Product[] {
-    return this.products().filter((product) => product.badge === badge);
+  isLoading(id: string): boolean {
+    return this.known().get(id)?.isLoading ?? true;
   }
 
-  productsByDepartment(department: string): Product[] {
-    return this.products().filter((product) => product.department === department);
+  /** Why the product could not be loaded. Empty when it only does not exist. */
+  problemOf(id: string): string {
+    return this.known().get(id)?.problem ?? '';
   }
 
-  productsByBrand(brandId: string): Product[] {
-    return this.products().filter((product) => product.brandId === brandId);
+  /** Reads price and stock again, for example before paying. */
+  refresh(ids: readonly string[]): void {
+    ids.forEach((id) => void this.fetch(id));
+  }
+
+  /** Products of a list, by the filters of the API. `undefined` loads nothing. */
+  list(query: () => ApiQuery | undefined): ApiData<Page<Product>> {
+    return this.api.load<Page<ProductCardAnswer>, Page<Product>>(
+      () => {
+        const wanted = query();
+        return wanted && { path: PATH, query: wanted };
+      },
+      { items: [], total: 0 },
+      ({ items, total }) => ({ items: items.map(cardToProduct), total }),
+    );
   }
 
   /** Others from the same category first, then the rest of the department. */
-  relatedProducts(product: Product, count: number): Product[] {
-    const others = this.productsByDepartment(product.department).filter(
-      ({ id }) => id !== product.id,
+  related(id: () => string | undefined): ApiData<Product[]> {
+    return this.api.load<ProductCardAnswer[], Product[]>(
+      () => {
+        const wanted = id();
+        return wanted && `${PATH}/${encodeURIComponent(wanted)}/related`;
+      },
+      [],
+      (cards) => cards.map(cardToProduct),
     );
-    const isSame = ({ categorySlug }: Product) => categorySlug === product.categorySlug;
-    return [...others.filter(isSame), ...others.filter((other) => !isSame(other))].slice(0, count);
   }
 
-  /** Limited-time deals, the one that ends first at the start. */
-  timedDeals(): Product[] {
-    return this.products()
-      .filter(({ dealEndsOn }) => dealEndsOn)
-      .sort((a, b) => a.dealEndsOn!.localeCompare(b.dealEndsOn!));
+  private ask(id: string): void {
+    if (!id || this.asked.has(id)) return;
+    this.asked.add(id);
+    // After this reading is done, because a computed value may not change a signal.
+    queueMicrotask(() => void this.fetch(id));
   }
 
-  /** Biggest discount first. Products without a discount are left out. */
-  topDeals(count: number): Product[] {
-    const discount = ({ price, compareAtPrice }: Product) =>
-      compareAtPrice ? 1 - price / compareAtPrice : 0;
-    return this.products()
-      .filter((product) => discount(product) > 0)
-      .sort((a, b) => discount(b) - discount(a))
-      .slice(0, count);
+  private async fetch(id: string): Promise<void> {
+    this.asked.add(id);
+    const earlier = this.known().get(id)?.product;
+    this.remember(id, { product: earlier, isLoading: true, problem: '' });
+    try {
+      const answer = await this.api.send(
+        this.api.get<ProductAnswer>(`${PATH}/${encodeURIComponent(id)}`),
+      );
+      this.remember(id, { product: answerToProduct(answer), isLoading: false, problem: '' });
+    } catch (error) {
+      const isGone = isApiStatus(error, 404);
+      // A bad connection is tried again the next time somebody asks.
+      if (!isGone) this.asked.delete(id);
+      this.remember(id, {
+        product: isGone ? undefined : earlier,
+        isLoading: false,
+        problem: isGone ? '' : apiErrorMessage(error),
+      });
+    }
+  }
+
+  private remember(id: string, entry: KnownProduct): void {
+    this.known.update((known) => new Map(known).set(id, entry));
   }
 }

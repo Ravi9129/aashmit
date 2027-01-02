@@ -1,16 +1,10 @@
 <app-page-header heading="Followed stores" [parents]="parents" />
 <div class="container stack">
-  @for (item of stores(); track item.id) {
-    <div>
-      <app-product-carousel
-        [heading]="item.name"
-        [headingId]="'store-' + item.id"
-        [products]="item.products"
-      />
-      <p class="panel actions">
-        <a [routerLink]="['/stores', item.id]">Open the store</a>
-        <app-follow-button [sellerId]="item.id" />
-      </p>
+  @for (store of stores.value(); track store.sellerId) {
+    <div class="panel actions">
+      <h2>{{ store.storeName }}</h2>
+      <a [routerLink]="['/stores', store.slug]">Open the store</a>
+      <app-follow-button [sellerId]="store.sellerId" />
     </div>
   } @empty {
     <app-empty-state

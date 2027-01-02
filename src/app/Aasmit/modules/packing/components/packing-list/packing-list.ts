@@ -1,8 +1,7 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Order } from '@modules/orders/models/order.model';
-import { PackingService } from '../../services/packing.service';
+import { TeamOrder } from '@modules/orders/models/team-order.model';
 
 /** Orders with the same next step. Several can be moved at once. */
 @Component({
@@ -12,9 +11,7 @@ import { PackingService } from '../../services/packing.service';
   styleUrl: './packing-list.css',
 })
 export class PackingList {
-  private readonly packing = inject(PackingService);
-
-  readonly orders = input.required<readonly Order[]>();
+  readonly orders = input.required<readonly TeamOrder[]>();
   readonly actionLabel = input.required<string>();
   /** Address of the order pages. */
   readonly basePath = input.required<string>();
@@ -23,11 +20,11 @@ export class PackingList {
 
   private readonly chosen = signal<ReadonlySet<string>>(new Set());
   protected readonly rows = computed(() =>
-    this.orders().map((order) => ({
+    this.orders().map(({ order, packBy, isLate }) => ({
       order,
+      packBy,
+      isLate,
       pieces: order.lines.reduce((sum, { quantity }) => sum + quantity, 0),
-      packBy: this.packing.packBy(order),
-      isLate: this.packing.isLate(order),
       isChosen: this.chosen().has(order.id),
     })),
   );
@@ -45,7 +42,7 @@ export class PackingList {
   }
 
   protected toggleAll(): void {
-    this.chosen.set(new Set(this.isAllChosen() ? [] : this.orders().map(({ id }) => id)));
+    this.chosen.set(new Set(this.isAllChosen() ? [] : this.orders().map(({ order }) => order.id)));
   }
 
   protected move(): void {

@@ -38,7 +38,7 @@ export interface Category {
   artwork: ProductArtwork;
   /** Real photo instead of the drawing. */
   imageUrl?: string;
-  /** Key of the size table in size-guide.data.ts. Empty when sizes need no help. */
+  /** Slug of the size guide. Empty when sizes need no help. */
   sizeGuide?: string;
 }
 
@@ -66,22 +66,38 @@ export interface ProductDetail {
 }
 
 export interface Product {
+  /** Slug, used in addresses. */
   id: string;
+  /** Number in the API. */
+  productId?: number;
   name: string;
   /** Slug of the department. */
   department: string;
   categorySlug: string;
+  /** Slug. Empty in a list, where only the name is known. */
   brandId: string;
+  brandName?: string;
   /** Who packs and sends it. */
   sellerId: string;
+  storeName?: string;
   /** Prices are in rupees. */
   price: number;
   compareAtPrice?: number;
   /** ISO date and time. Set while `price` is a limited-time deal. */
   dealEndsOn?: string;
-  /** At least one. */
+  /** Out of 5, or 0 without reviews. */
+  rating?: number;
+  reviewCount?: number;
+  /** Pieces bought in the last 30 days, or 0 when there are only a few. */
+  soldLately?: number;
+  isInStock?: boolean;
+  isSponsored?: boolean;
+  colorCount?: number;
+  /** Slug of the size guide. */
+  sizeGuide?: string;
+  /** At least one, except in a list. */
   colors: ProductColor[];
-  /** At least one. */
+  /** At least one, except in a list. */
   variants: ProductVariant[];
   description: string;
   highlights: string[];

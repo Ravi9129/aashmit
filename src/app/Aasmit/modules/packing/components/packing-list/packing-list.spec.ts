@@ -1,4 +1,5 @@
-import { sampleOrder } from '@modules/orders/testing/sample-order';
+import { sampleTeamOrder } from '@modules/orders/testing/sample-team-order';
+import { toTeamOrder } from '@modules/orders/utils/to-order';
 import { clickText, render } from '@shared/testing/render';
 import { PackingList } from './packing-list';
 
@@ -6,7 +7,7 @@ describe('PackingList', () => {
   it('sends the chosen orders', async () => {
     localStorage.clear();
     const { fixture, element } = await render(PackingList, {
-      orders: [sampleOrder(), sampleOrder({ id: 'AAS-2' })],
+      orders: [{}, { orderNumber: '10000002' }].map((order) => toTeamOrder(sampleTeamOrder(order))),
       actionLabel: 'Confirm',
       basePath: '/seller/orders',
     });
@@ -18,6 +19,6 @@ describe('PackingList', () => {
     first.click();
     await fixture.whenStable();
     clickText(element, 'Confirm (1)');
-    expect(moved).toEqual([['AAS-2']]);
+    expect(moved).toEqual([['10000002']]);
   });
 });

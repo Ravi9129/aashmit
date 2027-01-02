@@ -12,17 +12,16 @@ import { EarningsService } from '../../services/earnings.service';
 })
 export class EarningsPage {
   protected readonly abs = Math.abs;
-  private readonly earnings = inject(EarningsService);
-
   protected readonly periods = [
     { days: 30, label: '30 days' },
     { days: 90, label: '90 days' },
     { days: 365, label: '1 year' },
   ];
   protected readonly days = signal(30);
-  protected readonly summary = computed(() => this.earnings.summary(this.days()));
+  protected readonly summary = inject(EarningsService).summary(this.days);
   protected readonly rows = computed(() => {
-    const { ownSales, commission, sellerFees, charges, discounts, stockCost } = this.summary();
+    const { ownSales, commission, sellerFees, charges, discounts, stockCost } =
+      this.summary.value();
     return [
       { label: 'Sales of the Aasmit store', amount: ownSales },
       { label: 'Commission from sellers', amount: commission },
@@ -32,4 +31,7 @@ export class EarningsPage {
       { label: 'Stock received from vendors', amount: -stockCost },
     ];
   });
+  protected readonly left = computed(() =>
+    this.rows().reduce((sum, { amount }) => sum + amount, 0),
+  );
 }

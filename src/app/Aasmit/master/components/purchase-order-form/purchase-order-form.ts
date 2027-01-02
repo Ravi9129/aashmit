@@ -4,9 +4,8 @@ import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angula
 import { VendorPriceList } from '@modules/vendor-prices/components/vendor-price-list/vendor-price-list';
 import { VendorPrice } from '@modules/vendor-prices/models/vendor-price.model';
 import { FormField } from '@shared/components/form-field/form-field';
-import { Product } from '@shared/models/product.model';
 import { optionLabel } from '@shared/utils/product-variants';
-import { PurchaseOrderDetails } from '@vendor/models/purchase-order.model';
+import { OwnProduct, PurchaseOrderDetails } from '@vendor/models/purchase-order.model';
 import { Vendor } from '@vendor/models/vendor.model';
 
 @Component({
@@ -17,9 +16,9 @@ import { Vendor } from '@vendor/models/vendor.model';
 })
 export class PurchaseOrderForm {
   readonly vendors = input.required<readonly Vendor[]>();
-  readonly products = input.required<readonly Product[]>();
+  readonly products = input.required<readonly OwnProduct[]>();
   /** Filled in from the stock planning page. */
-  readonly draft = input<Pick<PurchaseOrderDetails, 'productId' | 'variantId' | 'quantity'>>();
+  readonly draft = input<{ productId: string; variantId: string; quantity: number }>();
   readonly saved = output<PurchaseOrderDetails>();
 
   private readonly fb = inject(NonNullableFormBuilder);
@@ -35,19 +34,21 @@ export class PurchaseOrderForm {
 
   protected readonly vendorOptions = computed(() => [
     { value: '', label: 'Choose a vendor' },
-    ...this.vendors().map(({ id, name }) => ({ value: id, label: name })),
+    ...this.vendors()
+      .filter(({ isActive }) => isActive)
+      .map(({ vendorId, name }) => ({ value: `${vendorId}`, label: name })),
   ]);
   protected readonly productOptions = computed(() => [
     { value: '', label: 'Choose a product' },
-    ...this.products().map(({ id, name }) => ({ value: id, label: name })),
+    ...this.products().map(({ productId, name }) => ({ value: `${productId}`, label: name })),
   ]);
   protected readonly variantOptions = computed(() => {
-    const product = this.products().find(({ id }) => id === this.productId());
+    const product = this.products().find(({ productId }) => `${productId}` === this.productId());
     return [
       { value: '', label: 'Choose colour and size' },
-      ...(product?.variants ?? []).map((variant) => ({
-        value: variant.id,
-        label: `${optionLabel(variant)} (${variant.stock} in stock)`,
+      ...(product?.variants ?? []).map(({ productVariantId, color, size, stock }) => ({
+        value: `${productVariantId}`,
+        label: `${optionLabel({ color, size: size ?? undefined })} (${stock} in stock)`,
       })),
     ];
   });
@@ -65,13 +66,20 @@ export class PurchaseOrderForm {
 
   protected usePrice({ vendorId, unitCost, minimumPieces }: VendorPrice): void {
     const quantity = Math.max(this.form.controls.quantity.value, minimumPieces);
-    this.form.patchValue({ vendorId, unitCost, quantity });
+    this.form.patchValue({ vendorId: `${vendorId}`, unitCost, quantity });
   }
 
   protected save(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
-    this.saved.emit(this.form.getRawValue());
+    const { vendorId, variantId, quantity, unitCost, neededBy } = this.form.getRawValue();
+    this.saved.emit({
+      vendorId: Number(vendorId),
+      productVariantId: Number(variantId),
+      quantity,
+      unitCost,
+      neededBy,
+    });
     this.form.reset();
   }
 }

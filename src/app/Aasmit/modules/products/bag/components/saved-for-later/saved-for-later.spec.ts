@@ -1,22 +1,31 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeApi } from '@shared/testing/fake-api';
 import { clickText, render } from '@shared/testing/render';
+import { TestBed } from '@angular/core/testing';
+import {
+  SAMPLE_PRODUCTS,
+  sampleProductAnswer,
+} from '@modules/products/catalog/testing/sample-catalog';
+import { signInAs } from '@shared/testing/sign-in-as';
 import { CartService } from '../../services/cart.service';
-import { CatalogService } from '@modules/products/catalog/services/catalog.service';
-import { SavedForLaterService } from '../../services/saved-for-later.service';
 import { SavedForLater } from './saved-for-later';
 
 describe('SavedForLater', () => {
   it('lists saved products and moves them to the bag', async () => {
     localStorage.clear();
+    signInAs({ role: 'customer' });
+    const { slug, colors } = sampleProductAnswer(
+      SAMPLE_PRODUCTS.find(({ id }) => id === 'blue-stone-ring')!,
+    );
+    const { productVariantId } = colors[0].variants[0];
+    const line = { variant: { slug, productVariantId }, quantity: 2 };
+    fakeApi()
+      .on('GET /customer/bag', { items: [], savedItems: [line] })
+      .on(`POST /customer/bag/${productVariantId}/move-to-bag`, { items: [line], savedItems: [] });
     const { fixture, element } = await render(SavedForLater);
-    expect(element.querySelector('section')).toBeNull();
-    const cart = TestBed.inject(CartService);
-    cart.add(TestBed.inject(CatalogService).productById('blue-stone-ring')!);
-    TestBed.inject(SavedForLaterService).save(cart.items()[0]);
-    await fixture.whenStable();
+    await vi.waitFor(() => expect(element.textContent).toContain('Blue Stone Ring'));
     clickText(element, 'Move to bag');
     await fixture.whenStable();
-    expect(cart.count()).toBe(1);
+    expect(TestBed.inject(CartService).count()).toBe(2);
     expect(element.querySelector('section')).toBeNull();
   });
 });

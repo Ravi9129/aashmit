@@ -1,10 +1,10 @@
-<app-console-page heading="Couriers">
-  @for (item of couriers(); track item.id) {
+<app-console-page heading="Couriers" [problem]="action.problem() || couriers.problem()">
+  @for (item of couriers.value(); track item.courierId) {
     <app-toggle-field
       [label]="item.name"
       [hint]="item.phone ? 'Phone ' + item.phone : ''"
       [checked]="item.isActive"
-      (changed)="setActive(item.id, $event)"
+      (changed)="setActive(item, $event)"
     />
   }
   <h2>Add a courier</h2>

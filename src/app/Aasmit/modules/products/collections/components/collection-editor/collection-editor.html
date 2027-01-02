@@ -5,13 +5,21 @@
   </div>
   <fieldset>
     <legend>Products ({{ productIds().length }})</legend>
+    <input
+      #field
+      type="search"
+      placeholder="Find a product"
+      aria-label="Find a product"
+      (change)="words.set(field.value.trim())"
+      (keydown.enter)="$event.preventDefault(); words.set(field.value.trim())"
+    />
     <div class="choices">
-      @for (product of products(); track product.id) {
+      @for (product of products(); track product.productId) {
         <label>
           <input
             type="checkbox"
-            [checked]="productIds().includes(product.id)"
-            (change)="toggle(product.id)"
+            [checked]="productIds().includes(product.productId)"
+            (change)="toggle(product.productId)"
           />
           {{ product.name }}
         </label>

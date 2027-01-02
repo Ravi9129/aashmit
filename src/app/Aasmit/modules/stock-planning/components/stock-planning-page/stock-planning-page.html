@@ -1,8 +1,9 @@
 <app-console-page
   heading="Stock to order"
   description="Worked out from the sales of the last 30 days, so that stock lasts 45 days."
+  [problem]="needs.problem()"
 >
-  @if (needs().length) {
+  @if (needs.value().items.length) {
     <div class="table-scroll">
       <table class="data-table">
         <thead>
@@ -16,24 +17,22 @@
           </tr>
         </thead>
         <tbody>
-          @for (need of needs(); track need.product.id + need.variant.id) {
+          @for (need of needs.value().items; track need.productVariantId) {
             <tr>
               <td>
-                {{ need.product.name }}<br /><span class="muted">{{
-                  optionLabel(need.variant)
-                }}</span>
+                {{ need.productName }}<br /><span class="muted">{{ optionOf(need) }}</span>
               </td>
-              <td>{{ need.variant.stock }}</td>
+              <td>{{ need.stock }}</td>
               <td>{{ need.sold }}</td>
-              <td>{{ need.daysLeft === undefined ? 'No sales yet' : need.daysLeft + ' days' }}</td>
+              <td>{{ need.daysLeft === null ? 'No sales yet' : need.daysLeft + ' days' }}</td>
               <td>{{ need.onTheWay }}</td>
               <td>
                 <a
                   routerLink="/master/vendors"
                   fragment="order-stock"
                   [queryParams]="{
-                    product: need.product.id,
-                    option: need.variant.id,
+                    product: need.productId,
+                    option: need.productVariantId,
                     pieces: need.suggested,
                   }"
                   >Order {{ need.suggested }}</a
@@ -44,7 +43,8 @@
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (needs.isLoaded()) {
     <app-empty-state heading="Enough stock of everything" />
   }
+  <app-pager [total]="needs.value().total" [pageSize]="pageSize" [(page)]="page" />
 </app-console-page>

@@ -5,7 +5,6 @@ import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { CatalogService } from '../../../catalog/services/catalog.service';
 import { ProductListing } from '../../../product-list/components/product-listing/product-listing';
-import { CategoryService } from '../../services/category.service';
 
 /** One page for every department and category. Inputs are filled by the router from the address. */
 @Component({
@@ -15,18 +14,17 @@ import { CategoryService } from '../../services/category.service';
   styleUrl: './category-page.css',
 })
 export class CategoryPage {
-  private readonly categories = inject(CategoryService);
   protected readonly catalog = inject(CatalogService);
 
   readonly department = input.required<string>();
   readonly category = input<string>();
   readonly sort = input<string>();
 
-  private readonly activeCategory = computed(() => this.categories.categoryBySlug(this.category()));
+  private readonly activeCategory = computed(() => this.catalog.categoryBySlug(this.category()));
   /** Undefined when the address does not exist or is turned off. */
   protected readonly activeDepartment = computed(() =>
     !this.category() || this.activeCategory()?.department === this.department()
-      ? this.categories.departmentBySlug(this.department())
+      ? this.catalog.departmentBySlug(this.department())
       : undefined,
   );
   protected readonly siblings = computed(() =>

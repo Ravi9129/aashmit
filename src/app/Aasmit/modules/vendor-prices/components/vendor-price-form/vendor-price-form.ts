@@ -1,8 +1,7 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
-import { Product } from '@shared/models/product.model';
-import { VendorPriceDetails } from '../../models/vendor-price.model';
+import { VendorPriceDetails, VendorProduct } from '../../models/vendor-price.model';
 
 /** A vendor offers a price for a product of our own store. */
 @Component({
@@ -12,7 +11,7 @@ import { VendorPriceDetails } from '../../models/vendor-price.model';
   styleUrl: './vendor-price-form.css',
 })
 export class VendorPriceForm {
-  readonly products = input.required<readonly Product[]>();
+  readonly products = input.required<readonly VendorProduct[]>();
   readonly saved = output<VendorPriceDetails>();
 
   private readonly fb = inject(NonNullableFormBuilder);
@@ -24,13 +23,14 @@ export class VendorPriceForm {
   });
   protected readonly options = computed(() => [
     { value: '', label: 'Choose a product' },
-    ...this.products().map(({ id, name }) => ({ value: id, label: name })),
+    ...this.products().map(({ productId, name }) => ({ value: `${productId}`, label: name })),
   ]);
 
   protected save(): void {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
-    this.saved.emit(this.form.getRawValue());
+    const { productId, ...price } = this.form.getRawValue();
+    this.saved.emit({ ...price, productId: Number(productId) });
     this.form.reset();
   }
 }

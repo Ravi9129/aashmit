@@ -1,59 +1,53 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId } from '@shared/utils/create-id';
-import { Session } from '@users/core/models/session.model';
-import {
-  SupportMessage,
-  SupportTicket,
-  SupportTicketDetails,
-} from '../models/support-ticket.model';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { Page } from '@shared/api/models/page.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { UserRole } from '@users/core/models/session.model';
+import { SupportTicket, SupportTicketDetails } from '../models/support-ticket.model';
 
+const PATH = '/support/tickets';
+
+/** Questions to the Aasmit team, and the answers. */
 @Injectable({ providedIn: 'root' })
 export class SupportTicketService {
-  private readonly records = inject(LocalCollectionService).open<SupportTicket>(
-    'support-tickets',
-    [],
-  );
+  private readonly api = inject(ApiClient);
 
-  /** Last message first. */
-  readonly tickets = computed(() =>
-    [...this.records.all()].sort((a, b) =>
-      b.messages.at(-1)!.on.localeCompare(a.messages.at(-1)!.on),
-    ),
-  );
-
-  ticketsOf(owner: Session | null): SupportTicket[] {
-    return this.tickets().filter(
-      (ticket) => ticket.owner.accountId === owner?.accountId && ticket.owner.role === owner.role,
-    );
+  /** Own questions of the signed-in person, last message first. */
+  ownTickets(role: () => UserRole): ApiData<SupportTicket[]> {
+    return this.api.load<SupportTicket[]>(() => ({ path: PATH, role: role() }), []);
   }
 
-  create(owner: Session, { subject, orderId, text }: SupportTicketDetails): void {
-    this.records.save({
-      id: createId('SUP'),
-      owner,
+  /** Questions of everybody, for the master team. */
+  allTickets(onlyOpen: () => boolean): ApiData<Page<SupportTicket>> {
+    return this.api.loadAll<SupportTicket>(() => ({
+      path: '/master/tickets',
+      query: { status: onlyOpen() ? 'open' : undefined },
+    }));
+  }
+
+  create(role: UserRole, { subject, orderNumber, text }: SupportTicketDetails): Promise<void> {
+    const body = {
       subject: subject.trim(),
-      orderId: orderId.trim(),
-      status: 'open',
-      messages: [this.message('owner', text)],
-    });
+      orderNumber: orderNumber.trim() || null,
+      text: text.trim(),
+    };
+    return this.api.send(this.api.postAs(role, PATH, body));
   }
 
   /** A new message of the owner opens the ticket again. */
-  reply(id: string, from: SupportMessage['from'], text: string): void {
-    const ticket = this.records.find(id);
-    if (!ticket || !text.trim()) return;
-    this.records.update(id, {
-      status: from === 'team' ? 'answered' : 'open',
-      messages: [...ticket.messages, this.message(from, text)],
-    });
+  reply(role: UserRole, supportTicketId: number, text: string): Promise<void> {
+    return this.api.send(
+      this.api.postAs(role, `${this.pathOf(role)}/${supportTicketId}/messages`, { text }),
+    );
   }
 
-  close(id: string): void {
-    this.records.update(id, { status: 'closed' });
+  close(role: UserRole, supportTicketId: number): Promise<void> {
+    return this.api.send(
+      this.api.postAs(role, `${this.pathOf(role)}/${supportTicketId}/close`, {}),
+    );
   }
 
-  private message(from: SupportMessage['from'], text: string): SupportMessage {
-    return { from, text: text.trim(), on: new Date().toISOString() };
+  private pathOf(role: UserRole): string {
+    return role === 'master' ? '/master/tickets' : PATH;
   }
 }

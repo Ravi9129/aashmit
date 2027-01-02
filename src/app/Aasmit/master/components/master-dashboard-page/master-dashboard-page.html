@@ -1,4 +1,4 @@
-<app-console-page heading="Overview">
+<app-console-page heading="Overview" [problem]="newestOrders.problem()">
   <div class="tiles">
     @for (tile of tiles(); track tile.path) {
       <app-stat-tile [label]="tile.label" [value]="tile.value" [path]="tile.path" />
@@ -21,6 +21,10 @@
   </p>
   @if (access.canOpen('/master/orders')) {
     <h2>Newest orders</h2>
-    <app-order-table [orders]="newestOrders()" basePath="/master/orders" [showSeller]="true" />
+    <app-order-table
+      [orders]="newestOrders.value().items"
+      basePath="/master/orders"
+      [showSeller]="true"
+    />
   }
 </app-console-page>

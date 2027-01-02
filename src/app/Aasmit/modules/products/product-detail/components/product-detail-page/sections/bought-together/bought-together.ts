@@ -14,15 +14,15 @@ import { ProductPicture } from '@modules/products/product-cards/components/produ
   styleUrl: './bought-together.css',
 })
 export class BoughtTogether {
-  private readonly boughtTogether = inject(BoughtTogetherService);
   private readonly cart = inject(CartService);
 
   readonly product = input.required<Product>();
+  private readonly fitting = inject(BoughtTogetherService).productsFor(() => this.product());
   protected readonly optionLabel = optionLabel;
 
   /** Kept while the shopper chooses, and made new for the next product. */
   protected readonly choices = linkedSignal(() =>
-    this.boughtTogether.productsFor(this.product()).map((product) => {
+    this.fitting().map((product) => {
       const variants = product.variants.filter(({ stock }) => stock > 0);
       return { product, variants, variantId: variants[0].id, isChosen: true };
     }),

@@ -1,108 +1,36 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId } from '@shared/utils/create-id';
-import { addDays } from '@shared/utils/dates';
-import { Order } from '../models/order.model';
-import { ReturnRequest, ReturnStatusId } from '../models/return-request.model';
-import { OrderService } from './order.service';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { Page } from '@shared/api/models/page.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { ApiQuery } from '@shared/api/utils/api-params';
+import { TeamReturnAnswer } from '../models/order-answer.model';
+import { ReturnStep, TeamReturn } from '../models/team-return.model';
+import { TeamScope } from '../models/team-scope.model';
+import { toTeamReturn } from '../utils/to-order';
 
-const NEXT: Record<ReturnStatusId, readonly ReturnStatusId[]> = {
-  requested: ['approved', 'rejected'],
-  approved: ['picked-up'],
-  rejected: [],
-  'picked-up': ['completed'],
-  completed: [],
+const AREAS: Record<TeamScope, string> = {
+  own: '/seller/returns',
+  delivery: '/logistic/pickups',
+  all: '/master/returns',
 };
 
+/** Returns of the seller, the delivery team and the master team. */
 @Injectable({ providedIn: 'root' })
 export class ReturnRequestService {
-  private readonly order = inject(OrderService);
-  private readonly listed = inject(ListedProductService);
-  private readonly settings = inject(MarketplaceSettingsService).settings;
-  private readonly records = inject(LocalCollectionService).open<ReturnRequest>('returns', []);
+  private readonly api = inject(ApiClient);
 
-  /** Newest first. */
-  readonly requests = computed(() =>
-    [...this.records.all()].sort((a, b) => b.requestedOn.localeCompare(a.requestedOn)),
-  );
-
-  requestsBySeller(sellerId: string): ReturnRequest[] {
-    return this.requests().filter((request) => request.sellerId === sellerId);
-  }
-
-  requestByOrder(orderId: string): ReturnRequest | undefined {
-    return this.requests().find((request) => request.orderId === orderId);
-  }
-
-  /** Pieces of an order line whose money went back to the shopper. */
-  refundedPieces(
-    orderId: string,
-    { productId, variantId }: { productId: string; variantId: string },
-  ): number {
-    const request = this.requestByOrder(orderId);
-    if (request?.status !== 'completed' || request.resolution !== 'refund') return 0;
-    const line = request.lines.find(
-      (item) => item.productId === productId && item.variantId === variantId,
+  requests(scope: () => TeamScope, query: () => ApiQuery | undefined): ApiData<Page<TeamReturn>> {
+    return this.api.load<Page<TeamReturnAnswer>, Page<TeamReturn>>(
+      () => {
+        const wanted = query();
+        return wanted && { path: AREAS[scope()], query: wanted };
+      },
+      { items: [], total: 0 },
+      ({ items, total }) => ({ items: items.map(toTeamReturn), total }),
     );
-    return line?.quantity ?? 0;
   }
 
-  /** Last day for a return, or undefined when the order was not delivered. */
-  returnableUntil(order: Order): Date | undefined {
-    const deliveredOn = this.order.deliveredOn(order);
-    return deliveredOn ? addDays(deliveredOn, this.settings().returnWindowDays) : undefined;
-  }
-
-  canRequest(order: Order, now = new Date()): boolean {
-    const until = this.returnableUntil(order);
-    return !!until && now <= until && !this.requestByOrder(order.id);
-  }
-
-  request(
-    order: Order,
-    details: Pick<ReturnRequest, 'lines' | 'reason' | 'note' | 'resolution'>,
-  ): void {
-    if (!this.canRequest(order) || !details.lines.length) return;
-    if (details.resolution === 'exchange' && details.lines.some(({ exchange }) => !exchange)) {
-      return;
-    }
-    const refundAmount = details.lines.reduce((sum, { productId, variantId, quantity }) => {
-      const line = order.lines.find(
-        (item) => item.productId === productId && item.variantId === variantId,
-      );
-      return sum + (line ? this.order.paidFor(line, Math.min(quantity, line.quantity)) : 0);
-    }, 0);
-    this.records.save({
-      ...details,
-      id: createId('RET'),
-      orderId: order.id,
-      customerId: order.customerId,
-      sellerId: order.sellerId,
-      refundAmount: details.resolution === 'refund' ? refundAmount : 0,
-      status: 'requested',
-      requestedOn: new Date().toISOString(),
-    });
-  }
-
-  canMove(request: ReturnRequest, status: ReturnStatusId): boolean {
-    return NEXT[request.status].includes(status);
-  }
-
-  setStatus(id: string, status: ReturnStatusId, statusReason?: string): void {
-    const request = this.records.find(id);
-    if (request && this.canMove(request, status)) {
-      if (status === 'approved') this.takeNewPieces(request);
-      this.records.update(id, { status, statusReason, statusOn: new Date().toISOString() });
-    }
-  }
-
-  /** Keeps the pieces that will be sent instead, so nobody else can buy them. */
-  private takeNewPieces({ resolution, lines }: ReturnRequest): void {
-    if (resolution === 'refund') return;
-    lines.forEach(({ productId, variantId, exchange, quantity }) =>
-      this.listed.changeStock(productId, exchange?.variantId ?? variantId, -quantity),
-    );
+  async move(scope: TeamScope, id: string, step: ReturnStep): Promise<void> {
+    await this.api.send(this.api.post(`${AREAS[scope]}/${id}/next-step`, step));
   }
 }

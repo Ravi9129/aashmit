@@ -5,6 +5,9 @@
       <button type="button" class="text-button" (click)="cart.removeMissing()">OK, remove</button>
     </p>
   }
+  @if (cart.problem(); as problem) {
+    <p class="problem" role="alert">{{ problem }}</p>
+  }
   @if (cart.items().length) {
     <ul>
       @for (item of cart.items(); track item.product.id + item.variant.id) {
@@ -56,6 +59,8 @@
       />
       <a class="button" routerLink="/checkout" (click)="close()">Go to checkout</a>
     </div>
+  } @else if (cart.isLoading()) {
+    <p class="empty" role="status">Loading your bag…</p>
   } @else {
     <div class="empty">
       <p>Your bag is empty.</p>

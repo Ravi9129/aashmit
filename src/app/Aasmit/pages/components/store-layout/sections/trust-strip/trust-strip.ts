@@ -14,7 +14,9 @@ export class TrustStrip {
 
   protected readonly promises = computed<{ icon: IconName; label: string; detail: string }[]>(
     () => [
-      { icon: 'cash', label: 'Cash on delivery', detail: 'Pay when it reaches you' },
+      ...(this.settings().cashOnDelivery
+        ? [{ icon: 'cash' as const, label: 'Cash on delivery', detail: 'Pay when it reaches you' }]
+        : []),
       {
         icon: 'truck',
         label: 'Free shipping',

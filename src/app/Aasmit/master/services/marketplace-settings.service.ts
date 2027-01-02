@@ -1,35 +1,36 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { ApiClient } from '@shared/api/services/api-client.service';
 import { DEFAULT_MARKETPLACE_SETTINGS } from '../data/marketplace-settings.data';
-import { MarketplaceSettings } from '../models/marketplace-settings.model';
+import {
+  MarketplaceSettings,
+  PartnerTerms,
+  StoreSettings,
+} from '../models/marketplace-settings.model';
 
+/** Rules of the store as the API gives them to everyone. Only the API decides with them. */
 @Injectable({ providedIn: 'root' })
 export class MarketplaceSettingsService {
-  private readonly records = inject(LocalCollectionService).open<MarketplaceSettings>(
-    'marketplace-settings',
-    [DEFAULT_MARKETPLACE_SETTINGS],
+  private readonly api = inject(ApiClient);
+  private readonly store = this.api.load<StoreSettings, Partial<MarketplaceSettings>>(
+    () => '/store/settings',
+    {},
   );
+  private readonly terms = this.api.load<PartnerTerms, Partial<MarketplaceSettings>>(
+    () => '/store/partner-terms',
+    {},
+  );
+  private readonly changes = signal<Partial<MarketplaceSettings>>({});
 
-  /** Defaults first, so a setting added later has a value in browsers with older saved data. */
+  /** The defaults show only until the API has answered. */
   readonly settings = computed<MarketplaceSettings>(() => ({
     ...DEFAULT_MARKETPLACE_SETTINGS,
-    ...this.records.all()[0],
+    ...this.store.value(),
+    ...this.terms.value(),
+    ...this.changes(),
   }));
 
+  /** Shows new rules at once, after the master team saved them. This saves nothing. */
   update(changes: Partial<MarketplaceSettings>): void {
-    this.records.save({ ...this.settings(), ...changes });
-  }
-
-  commissionPercent(categorySlug: string): number {
-    const { categoryCommissions, defaultCommissionPercent } = this.settings();
-    return categoryCommissions[categorySlug] ?? defaultCommissionPercent;
-  }
-
-  /** `null` puts the category back on the default. */
-  setCategoryCommission(categorySlug: string, percent: number | null): void {
-    const { [categorySlug]: _removed, ...others } = this.settings().categoryCommissions;
-    this.update({
-      categoryCommissions: percent === null ? others : { ...others, [categorySlug]: percent },
-    });
+    this.changes.update((current) => ({ ...current, ...changes }));
   }
 }

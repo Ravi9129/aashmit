@@ -1,32 +1,33 @@
 <app-console-page
   heading="Categories"
   description="Shoppers see a category when it is on and has a product. No code is needed for a new one."
+  [problem]="allDepartments.problem() || allCategories.problem()"
 >
   <label class="search">
     Find a category
     <input #search type="search" [value]="query()" (input)="query.set(search.value)" />
   </label>
-  @for (department of departments(); track department.slug) {
+  @for (item of departments(); track item.department.departmentId) {
     <section>
       <div class="department">
         <app-toggle-field
-          [label]="department.label"
-          [hint]="department.isActive ? 'Shown in the store' : 'Hidden with all its products'"
-          [checked]="department.isActive"
-          (changed)="setDepartmentActive(department.slug, $event)"
+          [label]="item.department.label"
+          [hint]="item.department.isActive ? 'Shown in the store' : 'Hidden with all its products'"
+          [checked]="item.department.isActive"
+          (changed)="setDepartmentActive(item.department, $event)"
         />
         <button
           type="button"
           class="text-button"
-          [attr.aria-label]="'Edit ' + department.label"
-          (click)="editedDepartment.set(department); departmentForm.scrollIntoView()"
+          [attr.aria-label]="'Edit ' + item.department.label"
+          (click)="editedDepartment.set(item.department); departmentForm.scrollIntoView()"
         >
           Edit
         </button>
       </div>
-      @if (department.categories.length) {
+      @if (item.categories.length) {
         <app-category-table
-          [categories]="department.categories"
+          [categories]="item.categories"
           (edited)="edit($event, categoryForm)"
           (activeChanged)="setCategoryActive($event)"
         />
@@ -37,14 +38,14 @@
   } @empty {
     <p class="muted">No category has this name.</p>
   }
-  @if (problem(); as text) {
+  @if (action.problem(); as text) {
     <p class="problem" role="alert">{{ text }}</p>
   }
   <div #categoryForm>
     <h2>{{ editedCategory() ? 'Change ' + editedCategory()!.label : 'Add a category' }}</h2>
     <app-category-editor
       #categoryEditor
-      [departments]="allDepartments()"
+      [departments]="allDepartments.value()"
       [category]="editedCategory()"
       (saved)="saveCategory($event, categoryEditor)"
     />
@@ -67,4 +68,6 @@
       </button>
     }
   </div>
+  <h2>Size guides</h2>
+  <app-size-guide-editor />
 </app-console-page>

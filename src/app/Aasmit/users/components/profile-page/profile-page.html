@@ -14,10 +14,13 @@
         label="Email"
         type="email"
         autocomplete="email"
-        hint="For example name@example.com"
+        hint="You sign in with this address"
         [control]="form.controls.email"
       />
     </div>
+    @if (problem(); as message) {
+      <p class="problem" role="alert">{{ message }}</p>
+    }
     <div class="actions">
       <button type="submit" class="button">Save details</button>
       <span role="status">{{ isSaved() ? 'Saved.' : '' }}</span>

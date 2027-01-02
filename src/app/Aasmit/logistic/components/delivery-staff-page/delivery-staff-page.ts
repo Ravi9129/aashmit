@@ -1,51 +1,52 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { FormField } from '@shared/components/form-field/form-field';
-import { createId } from '@shared/utils/create-id';
-import { SessionService } from '@users/core/services/session.service';
-import { TestUserService } from '@users/core/services/test-user.service';
+import { ToggleField } from '@shared/components/toggle-field/toggle-field';
+import { DeliveryMember } from '../../models/delivery-member.model';
+import { DeliveryTeamService } from '../../services/delivery-team.service';
 
-/** Sign-ins of the delivery team. The master team adds and removes them. */
+/** People of the delivery team. Switching one off ends the sign-in, but keeps the history. */
+
 @Component({
   selector: 'app-delivery-staff-page',
-  imports: [ConsolePage, EmptyState, FormField, ReactiveFormsModule],
+  imports: [ConsolePage, EmptyState, FormField, ReactiveFormsModule, ToggleField],
   templateUrl: './delivery-staff-page.html',
   styleUrl: './delivery-staff-page.css',
 })
 export class DeliveryStaffPage {
-  private readonly testUser = inject(TestUserService);
-  private readonly session = inject(SessionService);
+  private readonly deliveryTeam = inject(DeliveryTeamService);
 
-  protected readonly members = computed(() =>
-    this.testUser.users().filter(({ role }) => role === 'logistic'),
-  );
-  protected readonly removingId = signal<string | null>(null);
+  protected readonly members = this.deliveryTeam.members;
   protected readonly problem = signal('');
   protected readonly form = inject(NonNullableFormBuilder).group({
     name: ['', [Validators.required, Validators.pattern(/\S/)]],
     email: ['', [Validators.required, Validators.email]],
   });
 
-  protected add(): void {
+  protected async add(): Promise<void> {
     this.form.markAllAsTouched();
-    this.problem.set('');
     if (this.form.invalid) return;
     const { name, email } = this.form.getRawValue();
-    const isAdded = this.testUser.add(
-      { role: 'logistic', name: name.trim(), accountId: createId('DEL') },
-      email,
-    );
-    if (isAdded) this.form.reset();
-    else this.problem.set('This email already has a delivery account.');
+    await this.run(async () => {
+      await this.deliveryTeam.add({ fullName: name.trim(), email: email.trim() });
+      this.form.reset();
+    });
   }
 
-  protected remove(id: string, accountId: string): void {
-    this.testUser.remove(id);
-    this.removingId.set(null);
-    if (this.session.sessionOf('logistic')?.accountId === accountId) {
-      this.session.signOut('logistic');
+  protected async setActive(member: DeliveryMember, isActive: boolean): Promise<void> {
+    await this.run(() => this.deliveryTeam.change({ ...member, isActive }));
+  }
+
+  private async run(work: () => Promise<void>): Promise<void> {
+    this.problem.set('');
+    try {
+      await work();
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+      this.members.reload();
     }
   }
 }

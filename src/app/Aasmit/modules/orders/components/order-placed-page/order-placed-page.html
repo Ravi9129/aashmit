@@ -7,7 +7,7 @@
         @if (!total()) {
           Your wallet paid the whole order.
         } @else if (isPaid()) {
-          ₹{{ total() | number }} is paid online.{{ isTest() ? ' This was a test payment.' : '' }}
+          ₹{{ total() | number }} is paid online.
         } @else {
           Pay ₹{{ total() | number }} in cash or by UPI when it arrives.
         }
@@ -32,7 +32,7 @@
         <a class="button button--outline" routerLink="/products">Keep shopping</a>
       </div>
     </div>
-  } @else {
+  } @else if (!list.isLoading()) {
     <app-empty-state class="panel" heading="Order not found">
       <a class="button" routerLink="/orders">See your orders</a>
     </app-empty-state>

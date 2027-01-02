@@ -1,16 +1,17 @@
 <app-console-page
   heading="Buy more, save more"
   description="Counts all pieces in the bag. Aasmit pays for it, not the seller."
+  [problem]="action.problem() || offers.problem()"
 >
-  @for (item of offer.offers(); track item.id) {
+  @for (item of offers.value(); track item.pieces) {
     <app-toggle-field
       [label]="item.pieces + ' or more pieces: ' + item.percent + '% off'"
       [checked]="item.isActive"
-      (changed)="offer.setActive(item.id, $event)"
+      (changed)="save({ pieces: item.pieces, percent: item.percent, isActive: $event })"
     />
   }
   <h2>Add or change a step</h2>
-  <form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <form class="stack" [formGroup]="form" (ngSubmit)="add()">
     <div class="field-grid">
       <app-form-field label="Pieces" type="number" [control]="form.controls.pieces" />
       <app-form-field label="Discount (%)" type="number" [control]="form.controls.percent" />

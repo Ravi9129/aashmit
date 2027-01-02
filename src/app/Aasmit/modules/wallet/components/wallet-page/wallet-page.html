@@ -4,13 +4,16 @@
   [parents]="parents"
 />
 <div class="container layout">
+  @if (wallet.problem(); as message) {
+    <p class="problem" role="alert">{{ message }}</p>
+  }
   <div class="stack">
     <section class="balance">
       <h2>Your balance</h2>
-      <strong>₹{{ balance() | number }}</strong>
+      <strong>₹{{ wallet.value().balance | number }}</strong>
     </section>
     <section class="panel stack">
-      <app-gift-card-code-form [customerId]="customerId()" />
+      <app-gift-card-code-form />
       <div class="actions">
         <a routerLink="/gift-cards">Buy a gift card</a>
         <a routerLink="/invite">Invite a friend</a>
@@ -20,19 +23,21 @@
   <section class="panel" aria-labelledby="wallet-heading">
     <h2 id="wallet-heading">Money in and out</h2>
     <ul>
-      @for (entry of entries(); track entry.id) {
+      @for (entry of wallet.value().entries.items; track entry.walletEntryId) {
         <li>
-          @if (entry.path) {
-            <a [routerLink]="entry.path">{{ entry.label }}</a>
+          @if (entry.orderNumber; as orderNumber) {
+            <a [routerLink]="['/orders', orderNumber]"
+              >{{ labels[entry.reason] }}, {{ orderNumber }}</a
+            >
           } @else {
-            <span>{{ entry.label }}</span>
+            <span>{{ labels[entry.reason] }}{{ entry.note ? ', ' + entry.note : '' }}</span>
           }
           <strong [class.in]="entry.amount > 0">
             {{ entry.amount > 0 ? '+' : '-' }}₹{{
               (entry.amount > 0 ? entry.amount : -entry.amount) | number
             }}
           </strong>
-          <span class="muted">{{ entry.on | date: 'd MMM y' }}</span>
+          <span class="muted">{{ entry.createdAt | date: 'd MMM y' }}</span>
         </li>
       } @empty {
         <li class="muted">Nothing yet. Add a gift card or invite a friend to start.</li>

@@ -2,33 +2,21 @@
   heading="Delivery staff"
   description="People who can sign in at /logistic/sign-in."
 >
-  <ul>
-    @for (member of members(); track member.id) {
-      <li>
-        <span>
-          <strong>{{ member.name }}</strong>
-          <span class="muted">{{ member.email }}</span>
-        </span>
-        @if (removingId() === member.id) {
-          <button type="button" class="text-button" (click)="remove(member.id, member.accountId)">
-            Yes, remove
-          </button>
-          <button type="button" class="text-button" (click)="removingId.set(null)">Keep</button>
-        } @else {
-          <button
-            type="button"
-            class="text-button"
-            [attr.aria-label]="'Remove ' + member.name"
-            (click)="removingId.set(member.id)"
-          >
-            Remove
-          </button>
-        }
-      </li>
-    } @empty {
-      <li><app-empty-state heading="No delivery staff yet" /></li>
+  @if (members.problem()) {
+    <p class="problem" role="alert">{{ members.problem() }}</p>
+  }
+  @for (member of members.value(); track member.accountId) {
+    <app-toggle-field
+      [label]="member.fullName + ', ' + member.email"
+      hint="Off: this person cannot sign in."
+      [checked]="member.isActive"
+      (changed)="setActive(member, $event)"
+    />
+  } @empty {
+    @if (members.isLoaded()) {
+      <app-empty-state heading="No delivery staff yet" />
     }
-  </ul>
+  }
   <h2>Add a person</h2>
   <form [formGroup]="form" (ngSubmit)="add()">
     <div class="field-grid">

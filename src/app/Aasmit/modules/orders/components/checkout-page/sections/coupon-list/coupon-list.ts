@@ -1,31 +1,33 @@
-import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, output } from '@angular/core';
-import { CouponService } from '@master/services/coupon.service';
+import { StoreOfferService } from '@modules/offers/services/store-offer.service';
 import { CartItem } from '@modules/products/bag/models/cart-item.model';
+import { rupees } from '@shared/utils/rupees';
 
-/** Coupons that work for this bag now, so nobody has to remember a code. */
+/** Coupons that fit this bag now, so nobody has to remember a code. */
 @Component({
   selector: 'app-coupon-list',
-  imports: [DecimalPipe],
   templateUrl: './coupon-list.html',
   styleUrl: './coupon-list.css',
 })
 export class CouponList {
-  private readonly coupon = inject(CouponService);
+  private readonly storeOffer = inject(StoreOfferService);
 
   readonly items = input.required<readonly CartItem[]>();
-  readonly usedCodes = input<readonly string[]>([]);
   readonly appliedCode = input<string>();
   readonly chosen = output<string>();
 
-  /** Biggest saving first. */
   protected readonly offers = computed(() =>
-    this.coupon
-      .availableCoupons()
-      .flatMap(({ id }) => {
-        const check = this.coupon.check(id, this.items(), this.usedCodes());
-        return check.coupon && id !== this.appliedCode() ? [{ id, discount: check.discount }] : [];
-      })
-      .sort((a, b) => b.discount - a.discount),
+    this.storeOffer
+      .coupons()
+      .filter(
+        (coupon) =>
+          coupon.code !== this.appliedCode() &&
+          this.items().some(({ product }) => this.storeOffer.covers(coupon, product)) &&
+          !this.storeOffer.missing(coupon, this.items()),
+      )
+      .map(({ code, kind, value }) => ({
+        code,
+        saving: kind === 'percent' ? `${value}%` : rupees(value),
+      })),
   );
 }

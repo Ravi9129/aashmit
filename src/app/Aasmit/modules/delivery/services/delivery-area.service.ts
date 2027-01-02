@@ -1,44 +1,33 @@
 import { inject, Injectable } from '@angular/core';
-import { deliver } from '@modules/orders/testing/sample-order';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId } from '@shared/utils/create-id';
-import { addDays } from '@shared/utils/dates';
-import { SAMPLE_DELIVERY_AREAS } from '../data/delivery-areas.data';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
 import { DeliveryArea } from '../models/delivery-area.model';
 
-/** Time to pack an order before the courier takes it. */
-const PACKING_DAYS = 1;
-
-export type DeliveryCheck =
-  { arrivesOn: Date; problem?: never } | { problem: string; arrivesOn?: never };
-
-/** Where Aasmit delivers and how long it takes. */
+/** Where Aasmit delivers and how long it takes, for the delivery team and the master team. */
 @Injectable({ providedIn: 'root' })
 export class DeliveryAreaService {
-  private readonly records = inject(LocalCollectionService).open<DeliveryArea>(
-    'delivery-areas',
-    SAMPLE_DELIVERY_AREAS,
-  );
-  readonly areas = this.records.all;
+  private readonly api = inject(ApiClient);
 
-  /** The area with the longest matching digits decides. */
-  check(pinCode: string, from = new Date()): DeliveryCheck {
-    if (!/^[1-9]\d{5}$/.test(pinCode)) return { problem: 'Enter a PIN code of 6 digits.' };
-    const [area] = this.areas()
-      .filter(({ pinPrefix }) => pinCode.startsWith(pinPrefix))
-      .sort((a, b) => b.pinPrefix.length - a.pinPrefix.length);
-    if (!area?.isActive) return { problem: `We do not deliver to ${pinCode} yet.` };
-    return { arrivesOn: addDays(from.toISOString(), PACKING_DAYS + area.days) };
+  list(path: () => string): ApiData<DeliveryArea[]> {
+    return this.api.load<DeliveryArea[]>(path, []);
   }
 
-  /** Adds an area, or replaces the one with the same digits. */
-  save(name: string, pinPrefix: string, days: number): void {
-    const existing = this.areas().find((area) => area.pinPrefix === pinPrefix);
-    const id = existing?.id ?? createId('AREA');
-    this.records.save({ id, name, pinPrefix, days, isActive: true });
+  /** Changes the area with the same digits, or adds a new one. */
+  async save(
+    path: string,
+    areas: readonly DeliveryArea[],
+    details: Pick<DeliveryArea, 'name' | 'pinPrefix' | 'days'>,
+  ): Promise<void> {
+    const existing = areas.find(({ pinPrefix }) => pinPrefix === details.pinPrefix);
+    await (existing
+      ? this.change(path, { ...existing, ...details, isActive: true })
+      : this.api.send(this.api.post(path, details)));
   }
 
-  setActive(id: string, isActive: boolean): void {
-    this.records.update(id, { isActive });
+  async change(
+    path: string,
+    { deliveryAreaId, name, days, isActive }: DeliveryArea,
+  ): Promise<void> {
+    await this.api.send(this.api.put(`${path}/${deliveryAreaId}`, { name, days, isActive }));
   }
 }

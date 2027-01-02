@@ -1,6 +1,6 @@
 <app-page-header [heading]="'Order ' + orderId()" [parents]="parents" />
 <div class="container">
-  @if (order(); as item) {
+  @if (order.value(); as item) {
     <app-order-view [order]="item">
       @if (item.status === 'out-for-delivery' && item.deliveryCode) {
         <p class="code">
@@ -8,12 +8,16 @@
           <span>Tell it to the courier only when you have the parcel.</span>
         </p>
       }
-      @if (isChanging() && canChange()) {
-        <app-change-delivery-form [order]="item" (closed)="isChanging.set(false)" />
+      @if (isChanging() && item.canChangeDelivery) {
+        <app-change-delivery-form
+          [order]="item"
+          (changed)="show($event)"
+          (closed)="isChanging.set(false)"
+        />
       }
       <div class="actions">
         <app-buy-again-button [order]="item" />
-        @if (canChange() && !isChanging()) {
+        @if (item.canChangeDelivery && !isChanging()) {
           <button type="button" class="text-button" (click)="isChanging.set(true)">
             Change address or note
           </button>
@@ -23,7 +27,9 @@
             >View receipt</a
           >
         }
-        <app-order-actions [order]="item" [allowedSteps]="noSteps" [mayCancel]="true" />
+        @if (item.canCancel) {
+          <app-cancel-order-button [orderNumber]="item.id" (cancelled)="show($event)" />
+        }
       </div>
       @if (item.status === 'delivered') {
         <div class="actions">
@@ -34,21 +40,23 @@
           }
         </div>
       }
-      @if (request(); as returned) {
+      @if (item.request; as returned) {
         <app-return-summary [request]="returned" />
-      } @else if (returnableUntil()) {
+      } @else if (item.canReturn) {
         @if (isReturning()) {
-          <app-return-form [order]="item" (sent)="isReturning.set(false)" />
+          <app-return-form [order]="item" (sent)="show($event)" />
         } @else {
           <div class="actions">
             <button type="button" class="button button--outline" (click)="isReturning.set(true)">
               Return or exchange
             </button>
-            <span class="muted">Until {{ returnableUntil() | date: 'd MMM y' }}</span>
+            <span class="muted">Until {{ item.returnableUntil | date: 'd MMM y' }}</span>
           </div>
         }
       }
     </app-order-view>
+  } @else if (order.isLoading()) {
+    <p class="panel" role="status">Loading the order…</p>
   } @else {
     <app-empty-state class="panel" heading="Order not found">
       <a class="button" routerLink="/orders">See your orders</a>

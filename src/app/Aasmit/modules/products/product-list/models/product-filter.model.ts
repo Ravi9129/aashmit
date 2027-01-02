@@ -7,24 +7,3 @@ export const PRODUCT_SORTS = [
 ] as const;
 
 export type ProductSort = (typeof PRODUCT_SORTS)[number]['value'];
-
-/** From the first price up to and including the second one, in rupees. */
-export interface PriceRange {
-  from: number;
-  to: number;
-}
-
-/** An empty list means no limit. A product must match one value of every list. */
-export interface ProductFilter {
-  categorySlug?: string;
-  query?: string;
-  brandIds?: readonly string[];
-  colors?: readonly string[];
-  sizes?: readonly string[];
-  priceRanges?: readonly PriceRange[];
-  minimumRating?: number;
-  /** In percent. */
-  minimumDiscount?: number;
-  inStockOnly?: boolean;
-  sort?: ProductSort;
-}

@@ -1,5 +1,9 @@
-<app-console-page heading="Bulk orders" description="Call back and agree on a price.">
-  @if (bulkRequest.requests().length) {
+<app-console-page
+  heading="Bulk orders"
+  description="Call back and agree on a price."
+  [problem]="action.problem() || requests.problem()"
+>
+  @if (requests.value().items.length) {
     <div class="table-scroll">
       <table class="data-table">
         <thead>
@@ -14,9 +18,9 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of bulkRequest.requests(); track item.id) {
+          @for (item of requests.value().items; track item.bulkRequestId) {
             <tr>
-              <td>{{ item.requestedOn | date: 'd MMM y' }}</td>
+              <td>{{ item.requestedAt | date: 'd MMM y' }}</td>
               <td>
                 <strong>{{ item.name }}</strong><br />
                 @if (item.company) {
@@ -41,7 +45,7 @@
                   <button
                     type="button"
                     class="text-button"
-                    (click)="bulkRequest.setStatus(item.id, 'contacted')"
+                    (click)="setStatus(item.bulkRequestId, 'contacted')"
                   >
                     Mark as called
                   </button>
@@ -49,7 +53,7 @@
                   <button
                     type="button"
                     class="text-button"
-                    (click)="bulkRequest.setStatus(item.id, 'closed')"
+                    (click)="setStatus(item.bulkRequestId, 'closed')"
                   >
                     Close
                   </button>
@@ -60,7 +64,7 @@
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (requests.isLoaded()) {
     <app-empty-state
       heading="No requests yet"
       text="They come from the bulk order page of the store."

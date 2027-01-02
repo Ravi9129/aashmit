@@ -21,7 +21,6 @@ import { Footer } from '@shared/components/footer/footer';
 import { Navbar } from '@shared/components/navbar/navbar';
 import { ScrollToTop } from '@shared/components/scroll-to-top/scroll-to-top';
 import { rupees } from '@shared/utils/rupees';
-import { SessionService } from '@users/core/services/session.service';
 import { TrustStrip } from './sections/trust-strip/trust-strip';
 
 /** Navbar, footer and bag around every shopper page. The team areas have their own layout. */
@@ -55,9 +54,7 @@ export class StoreLayout {
   protected readonly quickView = inject(QuickViewService);
   protected readonly wishlist = inject(WishlistService);
   protected readonly categoryMenu = inject(CategoryMenuService);
-  private readonly notification = inject(NotificationService);
-  private readonly customerId = inject(SessionService).customerId;
-  protected readonly unreadCount = computed(() => this.notification.unreadCount(this.customerId()));
+  protected readonly unreadCount = inject(NotificationService).unreadCount.value;
   protected readonly announcement = computed(
     () =>
       this.settings().announcement ||

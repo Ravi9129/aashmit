@@ -20,8 +20,8 @@
             <strong>{{ stop.order.address.fullName }}</strong><br />{{ stop.order.address.line1 }}
             {{ stop.order.address.line2 }}<br />{{ stop.order.address.city }}
             {{ stop.order.address.pinCode }}
-            @if (stop.order.deliveryTime && stop.order.deliveryTime !== 'any') {
-              <br /><strong>{{ times[stop.order.deliveryTime] }}</strong>
+            @if (stop.order.deliveryTime; as time) {
+              <br /><strong>{{ time }}</strong>
             }
             @if (stop.order.deliveryNote; as note) {
               <br /><span class="muted">Note: {{ note }}</span>

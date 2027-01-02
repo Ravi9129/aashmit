@@ -1,13 +1,13 @@
-@if (rows().length) {
+@if (prices.value().length) {
   <p><strong>Prices from vendors</strong></p>
   <ul>
-    @for (row of rows(); track row.price.id) {
+    @for (price of prices.value(); track price.vendorId) {
       <li>
         <span>
-          {{ row.vendorName }}: <strong>₹{{ row.price.unitCost | number }}</strong
-          >, from {{ row.price.minimumPieces }} pieces, ready in {{ row.price.readyInDays }} days
+          {{ price.vendorName }}: <strong>₹{{ price.unitCost | number }}</strong
+          >, from {{ price.minimumPieces }} pieces, ready in {{ price.readyInDays }} days
         </span>
-        <button type="button" class="text-button" (click)="chosen.emit(row.price)">
+        <button type="button" class="text-button" (click)="chosen.emit(price)">
           Use this price
         </button>
       </li>

@@ -2,14 +2,15 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { OrderTable } from '@modules/orders/components/order-table/order-table';
+import { OrderStatusId } from '@modules/orders/models/order.model';
+import { ReturnRequestService } from '@modules/orders/services/return-request.service';
 import { TeamOrderService } from '@modules/orders/services/team-order.service';
-import { LOW_STOCK } from '@modules/products/catalog/data/stock-levels.data';
-import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
-import { PayoutService } from '@seller/services/payout.service';
-import { SellerAccountService } from '@seller/services/seller-account.service';
+import { TeamProductService } from '@modules/products/catalog/services/team-product.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { StatTile } from '@shared/components/stat-tile/stat-tile';
-import { SessionService } from '@users/core/services/session.service';
+import { PayoutService } from '../../services/payout.service';
+import { SellerCompanyService } from '../../services/seller-company.service';
+import { ShopperLimitsService } from '@modules/products/catalog/services/shopper-limits.service';
 
 @Component({
   selector: 'app-seller-dashboard-page',
@@ -18,31 +19,42 @@ import { SessionService } from '@users/core/services/session.service';
   styleUrl: './seller-dashboard-page.css',
 })
 export class SellerDashboardPage {
+  protected readonly limits = inject(ShopperLimitsService).limits;
   private readonly teamOrder = inject(TeamOrderService);
-  private readonly listed = inject(ListedProductService);
-  private readonly payout = inject(PayoutService);
-  private readonly sellerId = inject(SessionService).sellerId;
+  private readonly returnRequest = inject(ReturnRequestService);
+  private readonly company = inject(SellerCompanyService).company.value;
 
-  private readonly sellerAccount = inject(SellerAccountService);
-  protected readonly isAway = computed(
-    () => !!this.sellerAccount.sellerById(this.sellerId())?.isAway,
+  protected readonly isAway = computed(() => !!this.company()?.isAway);
+  private readonly placed = this.waiting('placed');
+  private readonly confirmed = this.waiting('confirmed');
+  protected readonly toPackCount = computed(
+    () => this.placed.value().total + this.confirmed.value().total,
   );
-  protected readonly orders = computed(() => this.teamOrder.orders('own'));
-  protected readonly newOrders = computed(() =>
-    this.orders().filter(({ status }) => ['placed', 'confirmed'].includes(status)),
+  protected readonly newOrders = computed(() => [
+    ...this.placed.value().items,
+    ...this.confirmed.value().items,
+  ]);
+  protected readonly openReturns = this.returnRequest.requests(
+    () => 'own',
+    () => ({ status: 'requested', pageSize: 1 }),
   );
-  protected readonly openReturns = computed(
-    () => this.teamOrder.returns('own').filter(({ status }) => status === 'requested').length,
-  );
-  private readonly products = computed(() => this.listed.productsBySeller(this.sellerId()));
+  private readonly products = inject(TeamProductService).own();
   protected readonly liveCount = computed(
-    () => this.products().filter(({ status }) => status === 'live').length,
+    () => this.products.value().items.filter(({ status }) => status === 'live').length,
   );
   protected readonly lowStockCount = computed(
     () =>
-      this.products()
-        .flatMap(({ variants }) => variants)
-        .filter(({ stock }) => stock <= LOW_STOCK).length,
+      this.products
+        .value()
+        .items.flatMap(({ colors }) => colors.flatMap(({ variants }) => variants))
+        .filter(({ stock }) => stock <= this.limits().lowStock).length,
   );
-  protected readonly ready = computed(() => this.payout.total(this.sellerId(), 'ready'));
+  protected readonly amounts = inject(PayoutService).amounts();
+
+  private waiting(status: OrderStatusId) {
+    return this.teamOrder.orders(
+      () => 'own',
+      () => ({ status, pageSize: 24, isOldestFirst: true }),
+    );
+  }
 }

@@ -1,42 +1,20 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { QUANTITY_OFFERS } from '../data/quantity-offers.data';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
 import { QuantityOffer } from '../models/quantity-offer.model';
 
-/** "Buy more, save more" for the whole bag. Aasmit pays for it, like coupons. */
+const PATH = '/master/quantity-offers';
+
+/** More pieces in one bag cost less. Aasmit pays for it. */
 @Injectable({ providedIn: 'root' })
 export class QuantityOfferService {
-  private readonly records = inject(LocalCollectionService).open<QuantityOffer>(
-    'quantity-offers',
-    QUANTITY_OFFERS,
-  );
+  private readonly api = inject(ApiClient);
 
-  /** Fewest pieces first. */
-  readonly offers = computed(() => [...this.records.all()].sort((a, b) => a.pieces - b.pieces));
-  readonly activeOffers = computed(() => this.offers().filter(({ isActive }) => isActive));
-
-  save(pieces: number, percent: number): void {
-    this.records.save({ id: String(pieces), pieces, percent, isActive: true });
+  list(): ApiData<QuantityOffer[]> {
+    return this.api.load<QuantityOffer[]>(() => PATH, []);
   }
 
-  setActive(id: string, isActive: boolean): void {
-    this.records.update(id, { isActive });
-  }
-
-  /** The biggest saving that this many pieces reach. */
-  bestFor(pieces: number): QuantityOffer | undefined {
-    return this.activeOffers()
-      .filter((offer) => offer.pieces <= pieces)
-      .sort((a, b) => b.percent - a.percent)[0];
-  }
-
-  /** The next offer that saves more than now. */
-  nextFor(pieces: number): QuantityOffer | undefined {
-    const now = this.bestFor(pieces)?.percent ?? 0;
-    return this.activeOffers().find((offer) => offer.pieces > pieces && offer.percent > now);
-  }
-
-  discount(pieces: number, subtotal: number): number {
-    return Math.round((subtotal * (this.bestFor(pieces)?.percent ?? 0)) / 100);
+  save({ pieces, percent, isActive }: QuantityOffer): Promise<void> {
+    return this.api.send(this.api.put(`${PATH}/${pieces}`, { percent, isActive }));
   }
 }

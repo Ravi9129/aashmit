@@ -1,13 +1,6 @@
 import { DOCUMENT, inject, Injectable } from '@angular/core';
-import { OnlinePayment } from '@modules/orders/models/order.model';
 import { SITE_CONFIG } from '@shared/data/site.config';
-import {
-  ConfirmedPayment,
-  PaymentConfig,
-  PaymentProblem,
-  PaymentRequest,
-  RazorpayAnswer,
-} from '../models/payment.model';
+import { PaymentProblem, PaymentRequest, RazorpayAnswer } from '../models/payment.model';
 import { PaymentGatewayService } from './payment-gateway.service';
 
 const SCRIPT_URL = 'https://checkout.razorpay.com/v1/checkout.js';
@@ -24,30 +17,19 @@ export class RazorpayService {
   private readonly document = inject(DOCUMENT);
 
   /** Rejects with a `PaymentProblem` when the shopper stops or the payment cannot be confirmed. */
-  async pay(request: PaymentRequest, { keyId, isTest }: PaymentConfig): Promise<OnlinePayment> {
-    const [orderId] = await Promise.all([
-      this.gateway.createOrder(request.amount),
-      this.loadScript(),
-    ]);
-    const answer = await this.openWindow(request, keyId!, orderId);
-    const { kind, amount } = await this.confirm(answer);
-    const reference = answer.razorpay_payment_id;
-    if (amount !== Math.round(request.amount * 100)) throw this.unconfirmed(reference);
-    return { kind, reference, isTest, paidOn: new Date().toISOString() };
+  async pay(request: PaymentRequest): Promise<void> {
+    await this.loadScript();
+    await this.confirm(await this.openWindow(request));
   }
 
-  private openWindow(
-    { amount, description, customer }: PaymentRequest,
-    key: string,
-    orderId: string,
-  ): Promise<RazorpayAnswer> {
+  private openWindow({ payment, description, customer }: PaymentRequest): Promise<RazorpayAnswer> {
     const { Razorpay } = this.document.defaultView as RazorpayWindow;
     const color = getComputedStyle(this.document.documentElement).getPropertyValue('--color-brand');
     return new Promise((resolve, reject) => {
       new Razorpay!({
-        key,
-        order_id: orderId,
-        amount: Math.round(amount * 100),
+        key: payment.keyId,
+        order_id: payment.gatewayOrderId,
+        amount: Math.round(payment.amount * 100),
         currency: 'INR',
         name: SITE_CONFIG.brandName,
         description,
@@ -64,20 +46,18 @@ export class RazorpayService {
   }
 
   /** The shopper has paid by now, so a weak connection gets more than one try. */
-  private async confirm(answer: RazorpayAnswer): Promise<ConfirmedPayment> {
+  private async confirm(answer: RazorpayAnswer): Promise<void> {
     for (let attempt = 1; attempt <= CONFIRM_TRIES; attempt++) {
       try {
-        return await this.gateway.confirm(answer);
+        if (await this.gateway.confirm(answer)) return;
       } catch {
-        await new Promise((resolve) => setTimeout(resolve, attempt * 400));
+        // Tried again below.
       }
+      await new Promise((resolve) => setTimeout(resolve, attempt * 400));
     }
-    throw this.unconfirmed(answer.razorpay_payment_id);
-  }
-
-  private unconfirmed(paymentId: string): PaymentProblem {
-    return new PaymentProblem(
-      `We could not confirm the payment ${paymentId}. Do not pay again. Send us this number if money was taken.`,
+    throw new PaymentProblem(
+      `We could not confirm the payment ${answer.razorpay_payment_id}. Do not pay again. Look at your orders in a few minutes, or send us this number.`,
+      true,
     );
   }
 

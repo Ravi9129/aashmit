@@ -1,14 +1,26 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeApi } from '@shared/testing/fake-api';
 import { clickText, fill, render } from '@shared/testing/render';
-import { SessionService } from '@users/core/services/session.service';
 import { VendorPricesPage } from './vendor-prices-page';
 
 describe('VendorPricesPage', () => {
   it('saves and removes a price of the vendor', async () => {
-    localStorage.clear();
-    TestBed.inject(SessionService).signIn({ role: 'vendor', name: 'V', accountId: 'v1' });
+    let prices: object[] = [];
+    fakeApi()
+      .on('GET /vendor/prices', () => prices)
+      .on('GET /vendor/prices/products', [{ productId: 4, name: 'Blue Stone Ring' }])
+      .on('PUT /vendor/prices/4', ({ body }: { body: object }) => {
+        prices = [
+          {
+            ...body,
+            productId: 4,
+            productName: 'Blue Stone Ring',
+            changedAt: '2026-12-20T10:00:00Z',
+          },
+        ];
+      })
+      .on('DELETE /vendor/prices/4', () => void (prices = []));
     const { fixture, element } = await render(VendorPricesPage);
-    fill(element, 'select', 'blue-stone-ring');
+    fill(element, 'select', '4');
     fill(element, 'app-form-field:nth-child(2) input', '120');
     clickText(element, 'Save price');
     await fixture.whenStable();

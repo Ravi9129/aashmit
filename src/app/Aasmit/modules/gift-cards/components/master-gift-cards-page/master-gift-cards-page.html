@@ -1,10 +1,11 @@
 <app-console-page
   heading="Gift cards"
   description="Money shoppers paid in advance. Stop a card when someone reports a problem with it."
+  [problem]="action.problem() || cards.problem()"
 >
-  @if (cards().length) {
+  @if (cards.value().giftCards.items.length) {
     <p>
-      Not used yet: <strong>₹{{ unused() | number }}</strong>
+      Not used yet: <strong>₹{{ cards.value().unusedAmount | number }}</strong>
     </p>
     <div class="table-scroll">
       <table class="data-table">
@@ -13,26 +14,22 @@
             <th scope="col">Code ends in</th>
             <th scope="col">Amount</th>
             <th scope="col">Bought</th>
-            <th scope="col">Payment</th>
+            <th scope="col">For</th>
             <th scope="col">Status</th>
           </tr>
         </thead>
         <tbody>
-          @for (card of cards(); track card.id) {
+          @for (card of cards.value().giftCards.items; track card.giftCardId) {
             <tr>
-              <td>{{ card.id.slice(-4) }}</td>
+              <td>{{ card.codeEnding }}</td>
               <td>₹{{ card.amount | number }}</td>
-              <td>{{ card.boughtOn | date: 'd MMM y' }}</td>
-              <td>{{ card.paymentReference }}</td>
+              <td>{{ card.boughtAt | date: 'd MMM y' }}</td>
+              <td>{{ card.recipientName }}</td>
               <td>
-                @if (card.redeemedOn; as day) {
+                @if (card.redeemedAt; as day) {
                   Used on {{ day | date: 'd MMM y' }}
                 } @else {
-                  <button
-                    type="button"
-                    class="text-button"
-                    (click)="setBlocked(card.id, !card.isBlocked)"
-                  >
+                  <button type="button" class="text-button" (click)="setBlocked(card)">
                     {{ card.isBlocked ? 'Allow again' : 'Stop card' }}
                   </button>
                 }
@@ -42,7 +39,7 @@
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (cards.isLoaded()) {
     <app-empty-state heading="No gift cards sold yet" />
   }
 </app-console-page>

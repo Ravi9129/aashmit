@@ -6,9 +6,9 @@ describe('ProductColorFields', () => {
   it('hides the remove button for the only colour', async () => {
     const group = new FormGroup({
       name: new FormControl('Red', { nonNullable: true }),
-      color: new FormControl('#ff0000', { nonNullable: true }),
-      photos: new FormControl('', { nonNullable: true }),
-      spinPhotos: new FormControl('', { nonNullable: true }),
+      colorCode: new FormControl('#ff0000', { nonNullable: true }),
+      imageUrls: new FormControl<string[]>([], { nonNullable: true }),
+      spinImageUrls: new FormControl<string[]>([], { nonNullable: true }),
     });
     const { element } = await render(ProductColorFields, { group, canRemove: false });
     expect(element.querySelector('button')).toBeNull();

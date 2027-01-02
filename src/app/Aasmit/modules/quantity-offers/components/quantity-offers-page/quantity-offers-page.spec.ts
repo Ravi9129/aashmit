@@ -1,9 +1,15 @@
+import { fakeApi } from '@shared/testing/fake-api';
 import { clickText, fill, render } from '@shared/testing/render';
 import { QuantityOffersPage } from './quantity-offers-page';
 
 describe('QuantityOffersPage', () => {
   it('adds a step', async () => {
-    localStorage.clear();
+    const steps: object[] = [];
+    fakeApi()
+      .on('GET /master/quantity-offers', () => steps)
+      .on('PUT /master/quantity-offers/8', ({ body }: { body: object }) => {
+        steps.push({ pieces: 8, ...body });
+      });
     const { fixture, element } = await render(QuantityOffersPage);
     fill(element, 'input[type="number"]', '8');
     clickText(element, 'Save step');

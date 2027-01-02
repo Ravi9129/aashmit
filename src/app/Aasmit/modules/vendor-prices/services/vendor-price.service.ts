@@ -1,35 +1,35 @@
 import { inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { VendorPrice, VendorPriceDetails } from '../models/vendor-price.model';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { VendorPrice, VendorPriceDetails, VendorProduct } from '../models/vendor-price.model';
 
-/** Prices that vendors offer, so the master team can compare them before ordering. */
+/** Prices that vendors ask for products of our own store. */
 @Injectable({ providedIn: 'root' })
 export class VendorPriceService {
-  private readonly records = inject(LocalCollectionService).open<VendorPrice>('vendor-prices', []);
+  private readonly api = inject(ApiClient);
 
-  pricesOfVendor(vendorId: string): VendorPrice[] {
-    return this.records.all().filter((price) => price.vendorId === vendorId);
+  /** The price list of the signed-in vendor. */
+  own(): ApiData<VendorPrice[]> {
+    return this.api.load<VendorPrice[]>(() => '/vendor/prices', []);
   }
 
-  /** Lowest price first. */
-  pricesOfProduct(productId: string): VendorPrice[] {
-    return this.records
-      .all()
-      .filter((price) => price.productId === productId)
-      .sort((a, b) => a.unitCost - b.unitCost);
+  products(): ApiData<VendorProduct[]> {
+    return this.api.load<VendorProduct[]>(() => '/vendor/prices/products', []);
   }
 
-  /** A new price replaces the earlier one of this vendor for the product. */
-  save(vendorId: string, details: VendorPriceDetails): void {
-    this.records.save({
-      ...details,
-      id: `${vendorId}-${details.productId}`,
-      vendorId,
-      changedOn: new Date().toISOString(),
-    });
+  async save({ productId, ...price }: VendorPriceDetails): Promise<void> {
+    await this.api.send(this.api.put(`/vendor/prices/${productId}`, price));
   }
 
-  remove(id: string): void {
-    this.records.remove(id);
+  async remove(productId: number): Promise<void> {
+    await this.api.send(this.api.delete(`/vendor/prices/${productId}`));
+  }
+
+  /** Cheapest first, for the master team. */
+  ofProduct(productId: () => string): ApiData<VendorPrice[]> {
+    return this.api.load<VendorPrice[]>(
+      () => `/master/purchase-orders/products/${productId()}/prices`,
+      [],
+    );
   }
 }

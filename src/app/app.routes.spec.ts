@@ -1,8 +1,12 @@
+import { SAMPLE_OFFERS } from '@modules/offers/testing/sample-offers';
+import { SAMPLE_PRODUCTS, sampleCard } from '@modules/products/catalog/testing/sample-catalog';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { TEST_USERS } from '@users/core/data/test-users.data';
-import { SessionService } from '@users/core/services/session.service';
+import { UserRole } from '@users/core/models/session.model';
+import { sampleCompany } from '@seller/testing/sample-company';
+import { fakeApi } from '@shared/testing/fake-api';
+import { signInAs } from '@shared/testing/sign-in-as';
 import { routes } from './app.routes';
 
 /** The page component that must open at each address. */
@@ -95,6 +99,7 @@ const PAGES: Record<string, string> = {
 
 /** The first page loads most of the store, which takes longer than a normal test. */
 const TIMEOUT = 20_000;
+const ROLES: UserRole[] = ['customer', 'master', 'seller', 'vendor', 'logistic'];
 
 describe('routes', () => {
   for (const [url, selector] of Object.entries(PAGES)) {
@@ -103,9 +108,24 @@ describe('routes', () => {
       async () => {
         localStorage.clear();
         TestBed.inject(Router).resetConfig(routes);
-        [0, 1, 2, 4, 5].forEach((index) =>
-          TestBed.inject(SessionService).signIn(TEST_USERS[index]),
-        );
+        ROLES.forEach((role) => signInAs({ role }));
+        fakeApi()
+          .on('GET /seller/company', sampleCompany({ isOwnStore: true }))
+          .on('GET /store/offers', SAMPLE_OFFERS)
+          .on('GET /store/stores/aasmit', {
+            sellerId: 1,
+            slug: 'aasmit',
+            storeName: 'Aasmit',
+            isOwnStore: true,
+          })
+          .on('GET /store/collections', [
+            {
+              slug: 'weekend-trip',
+              name: 'Weekend trip',
+              description: '',
+              products: SAMPLE_PRODUCTS.slice(0, 3).map(sampleCard),
+            },
+          ]);
         const harness = await RouterTestingHarness.create(url);
         await harness.fixture.whenStable();
         expect(harness.fixture.nativeElement.querySelector(selector)).not.toBeNull();

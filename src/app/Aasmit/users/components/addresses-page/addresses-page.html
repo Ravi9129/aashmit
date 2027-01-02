@@ -3,24 +3,37 @@
   [parents]="[{ label: 'My account', path: '/dashboard' }]"
 />
 <div class="container stack">
-  @for (address of addresses(); track address.id) {
+  @if (problem() || addresses.problem(); as message) {
+    <p class="problem" role="alert">{{ message }}</p>
+  }
+  @for (address of addresses.value(); track address.customerAddressId) {
     <div class="panel">
-      @if (editing() === address.id) {
-        <app-address-form [address]="address" (saved)="save($event, address.id)" />
+      @if (editing() === address.customerAddressId) {
+        <app-address-form [address]="address" (saved)="save($event, address.customerAddressId)" />
       } @else {
         <app-address-card [address]="address" />
         <div class="actions">
-          <button type="button" class="text-button" (click)="editing.set(address.id)">Edit</button>
-          <button type="button" class="text-button" (click)="remove(address.id)">Remove</button>
+          <button
+            type="button"
+            class="text-button"
+            (click)="editing.set(address.customerAddressId)"
+          >
+            Edit
+          </button>
+          <button type="button" class="text-button" (click)="remove(address.customerAddressId)">
+            Remove
+          </button>
         </div>
       }
     </div>
   } @empty {
-    <app-empty-state
-      class="panel"
-      heading="No saved addresses"
-      text="Add one to check out faster."
-    />
+    @if (addresses.isLoaded()) {
+      <app-empty-state
+        class="panel"
+        heading="No saved addresses"
+        text="Add one to check out faster."
+      />
+    }
   }
   @if (editing() === 'new') {
     <app-address-form class="panel" (saved)="save($event)" />

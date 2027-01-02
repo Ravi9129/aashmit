@@ -38,6 +38,8 @@
   <aside>
     <h2>Still need help?</h2>
     <p>Write to us with your order number and we will look into it.</p>
-    <a class="button" [href]="'mailto:' + supportEmail">Email {{ supportEmail }}</a>
+    @if (details().supportEmail; as email) {
+      <a class="button" [href]="'mailto:' + email">Email {{ email }}</a>
+    }
   </aside>
 </div>

@@ -1,13 +1,12 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
+import { Component, computed, inject, input } from '@angular/core';
+import { ApiAction } from '@shared/api/utils/api-action';
+import { TeamProductService } from '@modules/products/catalog/services/team-product.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
-import { OWN_SELLER_ID } from '@shared/data/own-store.data';
-import { Product } from '@shared/models/product.model';
-import { SessionService } from '@users/core/services/session.service';
-import { DealService } from '../../services/deal.service';
+import { DealStart } from '../../models/deal-start.model';
 import { DealEditor } from '../deal-editor/deal-editor';
+import { DealService } from '../../services/deal.service';
 
 /** Deals of one seller, or of every seller for the master team. The scope comes from the route. */
 @Component({
@@ -17,35 +16,36 @@ import { DealEditor } from '../deal-editor/deal-editor';
   styleUrl: './team-deals-page.css',
 })
 export class TeamDealsPage {
+  private readonly teamProduct = inject(TeamProductService);
   private readonly deal = inject(DealService);
-  private readonly listed = inject(ListedProductService);
-  private readonly sellerId = inject(SessionService).sellerId;
 
   readonly scope = input.required<'own' | 'all'>();
-  protected readonly problem = signal<string | null>(null);
-
-  /** The master team starts deals for the Aasmit store only, because the price cut is the seller's. */
+  private readonly ownProducts = this.teamProduct.own(
+    () => ({}),
+    () => this.scope() === 'own',
+  );
+  private readonly allDeals = this.deal.deals(() => this.scope() === 'all');
+  protected readonly list = computed(() =>
+    this.scope() === 'own' ? this.ownProducts : this.allDeals,
+  );
+  protected readonly action = new ApiAction();
+  /** A seller starts deals, because the price cut is the seller's. */
   protected readonly products = computed(() =>
-    this.listed
-      .productsBySeller(this.scope() === 'all' ? OWN_SELLER_ID : this.sellerId())
-      .filter(({ status }) => status === 'live'),
+    this.ownProducts.value().items.filter(({ status }) => status === 'live'),
   );
   protected readonly rows = computed(() =>
-    this.deal
-      .deals()
-      .filter(({ sellerId }) => this.scope() === 'all' || sellerId === this.sellerId())
-      .map((deal) => ({
-        deal,
-        name: this.listed.productById(deal.id)?.name ?? deal.id,
-        isActive: this.deal.isActive(deal),
-      })),
+    this.list()
+      .value()
+      .items.flatMap(({ productId, name, deal }) => (deal ? [{ productId, name, deal }] : [])),
   );
 
-  protected start({ product, price, endsOn }: { product: Product; price: number; endsOn: string }) {
-    this.problem.set(this.deal.start(product, price, endsOn));
+  protected async start({ productId, price, endsAt }: DealStart): Promise<void> {
+    await this.action.run(() => this.deal.start(productId, price, endsAt));
+    this.list().reload();
   }
 
-  protected stop(id: string): void {
-    this.deal.stop(id);
+  protected async stop(productId: number): Promise<void> {
+    await this.action.run(() => this.deal.stop(this.scope(), productId));
+    this.list().reload();
   }
 }

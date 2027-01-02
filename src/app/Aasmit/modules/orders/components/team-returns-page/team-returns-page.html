@@ -1,3 +1,10 @@
-<app-console-page [heading]="heading()">
-  <app-return-table [requests]="requests()" [allowedSteps]="allowedSteps()" />
+<app-console-page [heading]="heading()" [problem]="returns.problem()">
+  @if (returns.isLoaded()) {
+    <app-return-table
+      [returns]="returns.value().items"
+      [scope]="scope()"
+      (changed)="returns.reload()"
+    />
+  }
+  <app-pager [total]="returns.value().total" [pageSize]="pageSize" [(page)]="page" />
 </app-console-page>

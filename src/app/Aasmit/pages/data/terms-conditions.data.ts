@@ -1,18 +1,19 @@
 import { rupees } from '@shared/utils/rupees';
 import { StorePolicy } from '@master/models/marketplace-settings.model';
 import { SITE_CONFIG } from '@shared/data/site.config';
+import { StoreDetails } from '@shared/models/store-details.model';
 import { PolicyContent } from '@pages/models/policy.model';
 
-const { address, brandName, jurisdictionCity, legalName, supportEmail } = SITE_CONFIG;
+const { brandName } = SITE_CONFIG;
 
-/** Draft text. Have it reviewed by a legal adviser and fill SITE_CONFIG before going live. */
-export const termsConditions = ({
-  freeShippingAbove,
-  returnWindowDays,
-}: StorePolicy): PolicyContent => ({
+/** Draft text. Have it reviewed by a legal adviser before going live. */
+export const termsConditions = (
+  { freeShippingAbove, returnWindowDays }: StorePolicy,
+  { address, jurisdictionCity, legalName, supportEmail }: StoreDetails,
+): PolicyContent => ({
   title: 'Terms and conditions',
   updatedOn: '2026-12-21',
-  intro: `These terms apply when you use this website or buy from ${brandName}, run by ${legalName}. By placing an order you agree to them.`,
+  intro: `These terms apply when you use this website or buy from ${brandName}${legalName && `, run by ${legalName}`}. By placing an order you agree to them.`,
   sections: [
     {
       id: 'using-the-site',
@@ -82,8 +83,8 @@ export const termsConditions = ({
       id: 'law-and-contact',
       heading: 'Law and contact',
       paragraphs: [
-        `These terms follow the laws of India, and the courts in ${jurisdictionCity} handle disputes, unless consumer law gives you another option.`,
-        `Questions or complaints: ${supportEmail}, or write to ${legalName}, ${address}.`,
+        `These terms follow the laws of India, and the courts ${jurisdictionCity && `in ${jurisdictionCity} `}handle disputes, unless consumer law gives you another option.`,
+        `Questions or complaints: ${supportEmail && `${supportEmail}, or `}write to ${[legalName || brandName, address].filter(Boolean).join(', ')}.`,
       ],
     },
   ],

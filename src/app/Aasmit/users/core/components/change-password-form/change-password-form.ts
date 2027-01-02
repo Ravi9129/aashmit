@@ -1,12 +1,14 @@
 import { Component, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { FormField } from '@shared/components/form-field/form-field';
-import { PasswordFields } from '../password-fields/password-fields';
-import { TestUserService } from '../../services/test-user.service';
 import { UserRole } from '../../models/session.model';
+import { AuthService } from '../../services/auth.service';
 import { createPasswordGroup } from '../../utils/password-group';
+import { PasswordFields } from '../password-fields/password-fields';
 
 /** Needs the old password first, so a borrowed phone is not enough. */
+
 @Component({
   selector: 'app-change-password-form',
   imports: [FormField, PasswordFields, ReactiveFormsModule],
@@ -14,7 +16,8 @@ import { createPasswordGroup } from '../../utils/password-group';
   styleUrl: './change-password-form.css',
 })
 export class ChangePasswordForm {
-  private readonly testUser = inject(TestUserService);
+  private readonly auth = inject(AuthService);
+
   readonly role = input.required<UserRole>();
   readonly email = input.required<string>();
 
@@ -23,19 +26,25 @@ export class ChangePasswordForm {
     current: ['', Validators.required],
     passwords: createPasswordGroup(),
   });
-  protected readonly result = signal<'saved' | 'wrong' | null>(null);
+  protected readonly isBusy = signal(false);
+  protected readonly isSaved = signal(false);
+  protected readonly problem = signal('');
 
-  protected save(): void {
+  protected async save(): Promise<void> {
     this.form.markAllAsTouched();
-    this.result.set(null);
-    if (this.form.invalid) return;
+    this.isSaved.set(false);
+    this.problem.set('');
+    if (this.form.invalid || this.isBusy()) return;
     const { current, passwords } = this.form.getRawValue();
-    if (!this.testUser.find(this.role(), this.email(), current)) {
-      this.result.set('wrong');
-      return;
+    this.isBusy.set(true);
+    try {
+      await this.auth.changePassword(this.role(), this.email(), current, passwords.password);
+      this.form.reset();
+      this.isSaved.set(true);
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    } finally {
+      this.isBusy.set(false);
     }
-    this.testUser.setPassword(this.role(), this.email(), passwords.password);
-    this.form.reset();
-    this.result.set('saved');
   }
 }

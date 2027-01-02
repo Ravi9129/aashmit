@@ -1,25 +1,41 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { Page } from '@shared/api/models/page.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
 import { Subscriber } from '../models/subscriber.model';
 
-/** People who asked for news by email. Nothing is sent until an email service is connected. */
+const PATH = '/master/newsletter';
+const MAX_PAGE_SIZE = 100;
+
+/** People who asked for news by email. */
 @Injectable({ providedIn: 'root' })
 export class NewsletterService {
-  private readonly records = inject(LocalCollectionService).open<Subscriber>('newsletter', []);
+  private readonly api = inject(ApiClient);
 
-  /** Newest first. */
-  readonly subscribers = computed(() =>
-    [...this.records.all()].sort((a, b) => b.subscribedOn.localeCompare(a.subscribedOn)),
-  );
+  subscribe(email: string): Promise<void> {
+    return this.api.send(this.api.post('/store/newsletter', { email }));
+  }
 
-  subscribe(email: string): void {
-    const id = email.trim().toLowerCase();
-    if (!this.records.find(id)) {
-      this.records.save({ id, subscribedOn: new Date().toISOString() });
+  /** Newest first, for the master team. */
+  list(): ApiData<Page<Subscriber>> {
+    return this.api.load<Page<Subscriber>>(
+      () => ({ path: PATH, query: { pageSize: MAX_PAGE_SIZE } }),
+      { items: [], total: 0 },
+    );
+  }
+
+  /** Everyone, page by page. */
+  async all(): Promise<Subscriber[]> {
+    const subscribers: Subscriber[] = [];
+    for (let page = 1; ; page++) {
+      const query = { page, pageSize: MAX_PAGE_SIZE };
+      const { items, total } = await this.api.send(this.api.get<Page<Subscriber>>(PATH, query));
+      subscribers.push(...items);
+      if (!items.length || subscribers.length >= total) return subscribers;
     }
   }
 
-  unsubscribe(email: string): void {
-    this.records.remove(email.trim().toLowerCase());
+  remove(subscriberId: number): Promise<void> {
+    return this.api.send(this.api.delete(`${PATH}/${subscriberId}`));
   }
 }

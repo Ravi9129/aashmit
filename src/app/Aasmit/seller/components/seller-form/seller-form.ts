@@ -1,8 +1,8 @@
 import { Component, effect, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { CategoryService } from '@modules/products/categories/services/category.service';
 import { FormField } from '@shared/components/form-field/form-field';
-import { SellerDetails } from '../../models/seller-account.model';
+import { SellerCompanyDetails } from '../../models/seller-company.model';
+import { DepartmentChoiceService } from '@modules/products/categories/services/department-choice.service';
 
 /** Store and contact details, for applying and for later changes. */
 
@@ -13,12 +13,12 @@ import { SellerDetails } from '../../models/seller-account.model';
   styleUrl: './seller-form.css',
 })
 export class SellerForm {
-  readonly seller = input<SellerDetails>();
+  readonly seller = input<SellerCompanyDetails>();
   readonly actionLabel = input.required<string>();
-  readonly saved = output<SellerDetails>();
+  readonly saved = output<SellerCompanyDetails>();
 
-  protected readonly departments = inject(CategoryService).departments;
-  protected readonly chosen = signal<readonly string[]>([]);
+  protected readonly departments = inject(DepartmentChoiceService).list();
+  protected readonly chosen = signal<readonly number[]>([]);
   protected readonly isDepartmentMissing = signal(false);
 
   private readonly fb = inject(NonNullableFormBuilder);
@@ -36,15 +36,15 @@ export class SellerForm {
       const seller = this.seller();
       if (!seller) return;
       this.form.patchValue(seller);
-      this.chosen.set(seller.departments);
+      this.chosen.set(seller.departmentIds);
     });
   }
 
-  protected toggle(department: string): void {
+  protected toggle(departmentId: number): void {
     this.chosen.update((chosen) =>
-      chosen.includes(department)
-        ? chosen.filter((item) => item !== department)
-        : [...chosen, department],
+      chosen.includes(departmentId)
+        ? chosen.filter((item) => item !== departmentId)
+        : [...chosen, departmentId],
     );
     this.isDepartmentMissing.set(false);
   }
@@ -53,6 +53,6 @@ export class SellerForm {
     this.form.markAllAsTouched();
     this.isDepartmentMissing.set(!this.chosen().length);
     if (this.form.invalid || !this.chosen().length) return;
-    this.saved.emit({ ...this.form.getRawValue(), departments: [...this.chosen()] });
+    this.saved.emit({ ...this.form.getRawValue(), departmentIds: [...this.chosen()] });
   }
 }

@@ -1,9 +1,8 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
-import { DELIVERY_TIMES } from '@modules/delivery/data/delivery-times.data';
+import { Component, computed, input } from '@angular/core';
 import { FailedDeliveryList } from '@modules/failed-deliveries/components/failed-delivery-list/failed-delivery-list';
 import { Order } from '../../models/order.model';
-import { OrderService } from '../../services/order.service';
+import { placedOn } from '../../utils/placed-on';
 import { paymentText } from '../../utils/payment-text';
 import { AddressCard } from '../address-card/address-card';
 import { OrderLines } from '../order-lines/order-lines';
@@ -28,14 +27,8 @@ import { PriceSummary } from '../price-summary/price-summary';
   styleUrl: './order-view.css',
 })
 export class OrderView {
-  private readonly orderService = inject(OrderService);
   readonly order = input.required<Order>();
-  /** Empty when any time is fine. */
-  protected readonly timeText = computed(() => {
-    const time = this.order().deliveryTime;
-    return time && time !== 'any' ? DELIVERY_TIMES[time] : '';
-  });
-  protected readonly totals = computed(() => this.orderService.totals(this.order()));
+  protected readonly totals = computed(() => this.order().totals);
   protected readonly paymentText = computed(() => paymentText(this.order()));
-  protected readonly placedOn = computed(() => this.orderService.placedOn(this.order()));
+  protected readonly placedOn = computed(() => placedOn(this.order()));
 }

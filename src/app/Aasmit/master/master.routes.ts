@@ -191,7 +191,6 @@ export const MASTER_ROUTES: Routes = [
         path: 'orders/:orderId',
         data: {
           ...orderPages,
-          allowedSteps: ['confirmed', 'packed', 'shipped', 'out-for-delivery', 'delivered'],
           mayCancel: true,
           hasReceipt: true,
         },
@@ -228,7 +227,6 @@ export const MASTER_ROUTES: Routes = [
         data: {
           scope: 'all',
           heading: 'Returns',
-          allowedSteps: ['approved', 'rejected', 'picked-up', 'completed'],
         },
         loadComponent: () =>
           import('@modules/orders/components/team-returns-page/team-returns-page').then(
@@ -281,6 +279,7 @@ export const MASTER_ROUTES: Routes = [
       },
       {
         path: 'areas',
+        data: { scope: 'all' },
         loadComponent: () =>
           import('@logistic/components/delivery-areas-page/delivery-areas-page').then(
             (m) => m.DeliveryAreasPage,

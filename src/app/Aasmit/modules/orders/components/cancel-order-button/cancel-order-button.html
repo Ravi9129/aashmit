@@ -1,0 +1,11 @@
+<button type="button" class="text-button" (click)="isAsking.set(true)">Cancel order</button>
+@if (problem(); as message) {
+  <p class="problem" role="alert">{{ message }}</p>
+}
+<app-reason-dialog
+  heading="Cancel this order"
+  actionLabel="Cancel order"
+  [open]="isAsking()"
+  (confirmed)="cancel($event)"
+  (closed)="isAsking.set(false)"
+/>

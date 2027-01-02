@@ -7,7 +7,7 @@ import { CatalogService } from '@modules/products/catalog/services/catalog.servi
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { ProductPicture } from '@modules/products/product-cards/components/product-picture/product-picture';
-import { ArticleService } from '../../services/article.service';
+import { StoreArticleService } from '../../services/store-article.service';
 
 /** One article with products that fit to it. */
 @Component({
@@ -18,22 +18,20 @@ import { ArticleService } from '../../services/article.service';
 })
 export class ArticlePage {
   private readonly catalog = inject(CatalogService);
-  private readonly service = inject(ArticleService);
   /** From the address. */
   readonly articleId = input.required<string>();
   protected readonly parents = [{ label: 'Style guide', path: '/style-guide' }];
-  protected readonly article = computed(() =>
-    this.service.published().find(({ id }) => id === this.articleId()),
-  );
+  protected readonly loaded = inject(StoreArticleService).article(this.articleId);
+  protected readonly article = this.loaded.value;
   protected readonly paragraphs = computed(() => this.article()?.text.split(/\n\s*\n/) ?? []);
   protected readonly artwork = computed(
-    () =>
-      this.catalog.categories().find(({ slug }) => slug === this.article()?.categorySlug)?.artwork,
+    () => this.catalog.categoryBySlug(this.article()?.categorySlug ?? undefined)?.artwork,
   );
-  protected readonly products = computed(() => {
-    const slug = this.article()?.categorySlug;
-    return this.catalog.products().filter(({ categorySlug }) => categorySlug === slug);
+  private readonly fitting = this.catalog.list(() => {
+    const category = this.article()?.categorySlug;
+    return category ? { category, pageSize: 12 } : undefined;
   });
+  protected readonly products = computed(() => this.fitting.value().items);
 
   constructor() {
     const title = inject(Title);

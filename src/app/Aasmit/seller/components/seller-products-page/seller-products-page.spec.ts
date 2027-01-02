@@ -1,23 +1,28 @@
-import { TestBed } from '@angular/core/testing';
-import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
-import { clickText } from '@shared/testing/render';
-import { TEST_USERS } from '@users/core/data/test-users.data';
-import { SessionService } from '@users/core/services/session.service';
+import { fakeApi } from '@shared/testing/fake-api';
+import { clickText, render } from '@shared/testing/render';
+import { sampleTeamProduct } from '@modules/products/catalog/testing/sample-team-product';
 import { SellerProductsPage } from './seller-products-page';
 
 describe('SellerProductsPage', () => {
-  it('sends a hidden product back through approval', async () => {
-    localStorage.clear();
-    TestBed.inject(SessionService).signIn(TEST_USERS[3]);
-    const products = TestBed.inject(ListedProductService);
-    const status = () => products.productById('meera-emerald-drops')?.status;
-    const fixture = TestBed.createComponent(SellerProductsPage);
+  it('hides a product, and shows a hidden one by saving it again', async () => {
+    fakeApi()
+      .on('GET /seller/products', { items: [sampleTeamProduct()], total: 1 })
+      .on('POST /seller/products/3/hide', sampleTeamProduct({ status: 'hidden' }))
+      .on('PUT /seller/products/3', sampleTeamProduct());
+    const { fixture, element } = await render(SellerProductsPage);
+    fakeApi().on('GET /seller/products', {
+      items: [sampleTeamProduct({ status: 'hidden' })],
+      total: 1,
+    });
+    clickText(element, 'Hide');
     await fixture.whenStable();
-    expect(fixture.nativeElement.querySelectorAll('app-listed-product-row').length).toBe(2);
-    clickText(fixture.nativeElement, 'Hide');
+    clickText(element, 'Show again');
     await fixture.whenStable();
-    expect(status()).toBe('hidden');
-    clickText(fixture.nativeElement, 'Show again');
-    expect(status()).toBe('in-review');
+    expect(fakeApi().bodies('PUT /seller/products/3')[0]).toMatchObject({
+      name: 'Silver Ring',
+      categoryId: 4,
+      sizes: ['S', 'M'],
+      colors: [{ name: 'Silver', colorCode: '#cccccc', imageUrls: ['https://photos.test/1.jpg'] }],
+    });
   });
 });

@@ -1,25 +1,29 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CustomerReportService } from '@modules/reports/services/customer-report.service';
+import { CustomerCareService } from '@modules/customer-care/services/customer-care.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
-
-/** Shoppers who have ordered, with their value for the store. */
+import { Pager } from '@shared/components/pager/pager';
 
 @Component({
   selector: 'app-customers-page',
-  imports: [ConsolePage, DatePipe, DecimalPipe, EmptyState, RouterLink],
+  imports: [ConsolePage, DatePipe, DecimalPipe, EmptyState, Pager, RouterLink],
   templateUrl: './customers-page.html',
   styleUrl: './customers-page.css',
 })
 export class CustomersPage {
-  private readonly customer = inject(CustomerReportService);
-  protected readonly search = signal('');
-  protected readonly customers = computed(() => {
-    const words = this.search().trim().toLowerCase();
-    return this.customer
-      .customers()
-      .filter(({ name, phone, city }) => `${name} ${phone} ${city}`.toLowerCase().includes(words));
-  });
+  protected readonly words = signal('');
+  protected readonly pageSize = 24;
+  protected readonly page = signal(1);
+  protected readonly customers = inject(CustomerCareService).values(() => ({
+    words: this.words() || undefined,
+    page: this.page(),
+    pageSize: this.pageSize,
+  }));
+
+  protected search(words: string): void {
+    this.words.set(words.trim());
+    this.page.set(1);
+  }
 }

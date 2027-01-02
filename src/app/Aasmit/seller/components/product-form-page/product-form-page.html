@@ -1,20 +1,28 @@
-<app-console-page [heading]="productId() ? 'Edit product' : 'Add a product'">
+<app-console-page
+  [heading]="productId() ? 'Edit product' : 'Add a product'"
+  [problem]="product.problem() || choices.problem()"
+>
   <a actions routerLink="/seller/products">All products</a>
-  @if (isMissing()) {
-    <app-empty-state heading="Product not found" />
-  } @else if (!brands().length) {
-    <app-empty-state
-      heading="You need a brand first"
-      text="Ask for the brand you want to sell. You can add products when it is approved."
-    >
-      <a class="button" routerLink="/seller/brands">Ask for a brand</a>
-    </app-empty-state>
-  } @else {
-    <app-product-form
-      [value]="value()"
-      [categories]="categories()"
-      [brands]="brands()"
-      (saved)="save($event)"
-    />
+  @if (isReady()) {
+    @if (choices.value().brands.length) {
+      <app-product-form
+        [value]="value()"
+        [choices]="choices.value()"
+        [isSaving]="action.isBusy()"
+        (saved)="save($event)"
+      />
+      @if (action.problem(); as text) {
+        <p class="problem" role="alert">{{ text }}</p>
+      }
+    } @else {
+      <app-empty-state
+        heading="You need a brand first"
+        text="Ask for the brand you want to sell. You can add products when it is approved."
+      >
+        <a class="button" routerLink="/seller/brands">Ask for a brand</a>
+      </app-empty-state>
+    }
+  } @else if (product.isLoading() || choices.isLoading()) {
+    <p class="muted">Loading…</p>
   }
 </app-console-page>

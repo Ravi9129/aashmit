@@ -1,8 +1,8 @@
 <article>
   <div class="media">
     <app-product-picture
-      [artwork]="shownColor()?.artwork ?? product().artwork"
-      [imageUrl]="shownColor()?.imageUrls?.[0] ?? product().imageUrl"
+      [artwork]="product().artwork"
+      [imageUrl]="product().imageUrl"
       [alt]="product().name"
     />
     @if (isSoldOut()) {
@@ -34,10 +34,8 @@
       <button
         type="button"
         class="add"
-        [attr.aria-label]="
-          (hasOptions() ? 'Choose size and add to bag: ' : 'Add to bag: ') + product().name
-        "
-        [attr.aria-haspopup]="hasOptions() ? 'dialog' : null"
+        [attr.aria-label]="'Choose size and add to bag: ' + product().name"
+        aria-haspopup="dialog"
         (click)="addToBag()"
       >
         <app-icon name="bag" />
@@ -46,8 +44,8 @@
   </div>
   <div class="text">
     <p class="brand">
-      {{ brandName() }}
-      @if (isSponsored()) {
+      {{ product().brandName }}
+      @if (product().isSponsored) {
         <span>Sponsored</span>
       }
     </p>
@@ -57,20 +55,16 @@
       }}</a>
     </h3>
     <div class="rating">
-      @if (rating().count) {
-        <app-star-rating [rating]="rating().average" [count]="rating().count" />
+      @if (product().reviewCount) {
+        <app-star-rating [rating]="product().rating ?? 0" [count]="product().reviewCount ?? 0" />
       }
     </div>
     <app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />
     @if (arrivesOn(); as day) {
       <p class="arrives">{{ isSoldOut() ? 'Sold out' : 'By ' + (day | date: 'EEE, d MMM') }}</p>
     }
-    @if (product().colors.length > 1) {
-      <ul [attr.aria-label]="product().colors.length + ' colours'">
-        @for (color of product().colors; track color.name) {
-          <li [style.background-color]="color.artwork.color" [title]="color.name"></li>
-        }
-      </ul>
+    @if ((product().colorCount ?? 0) > 1) {
+      <p class="muted">{{ product().colorCount }} colours</p>
     }
   </div>
 </article>

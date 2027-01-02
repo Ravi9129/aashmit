@@ -9,14 +9,14 @@
       </tr>
     </thead>
     <tbody>
-      @for (item of items(); track item.key) {
+      @for (item of items(); track item.productVariantId) {
         <tr>
           <td>
             <strong>{{ item.quantity }}</strong>
           </td>
           <td>{{ item.name }}</td>
-          <td>{{ item.option }}</td>
-          <td>{{ item.orderIds.join(', ') }}</td>
+          <td>{{ optionOf(item) }}</td>
+          <td>{{ item.orderNumbers.join(', ') }}</td>
         </tr>
       }
     </tbody>

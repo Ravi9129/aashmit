@@ -1,5 +1,5 @@
 import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
-import { SIZE_GUIDES } from '@modules/products/size-guide/data/size-guide.data';
+import { SIZE_GUIDES } from '@modules/products/size-guide/testing/sample-size-guides';
 import { clickText, fill, render } from '@shared/testing/render';
 import { SizeFinder } from './size-finder';
 

@@ -1,0 +1,32 @@
+<fieldset>
+  <legend>{{ label() }}</legend>
+  <p class="muted">{{ hint() }}</p>
+  @if (control().value.length) {
+    <ul>
+      @for (url of control().value; track url) {
+        <li>
+          <img [src]="url" [alt]="label() + ' ' + ($index + 1)" loading="lazy" />
+          @if (!$first) {
+            <button type="button" class="text-button" (click)="putFirst(url)">Put first</button>
+          }
+          <button type="button" class="text-button" (click)="remove(url)">Remove</button>
+        </li>
+      }
+    </ul>
+  }
+  @if (control().value.length < maximum()) {
+    <input
+      #field
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      multiple
+      [attr.aria-label]="'Add ' + label()"
+      [disabled]="isUploading()"
+      (change)="add(field)"
+    />
+  }
+  <p role="status">{{ isUploading() ? 'Uploading…' : '' }}</p>
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
+</fieldset>

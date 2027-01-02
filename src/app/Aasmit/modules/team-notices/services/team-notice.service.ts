@@ -1,47 +1,38 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId } from '@shared/utils/create-id';
-import { Session } from '@users/core/models/session.model';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { UserRole } from '@users/core/models/session.model';
 import { TeamNotice, TeamNoticeDetails } from '../models/team-notice.model';
 
-/** News for sellers, vendors and the delivery team. */
+const PATH = '/master/notices';
+
+/** News from the master team for sellers, vendors and the delivery team. */
 @Injectable({ providedIn: 'root' })
 export class TeamNoticeService {
-  private readonly records = inject(LocalCollectionService).open<TeamNotice>('team-notices', []);
+  private readonly api = inject(ApiClient);
 
-  /** Newest first. */
-  readonly notices = computed(() =>
-    [...this.records.all()].sort((a, b) => b.createdOn.localeCompare(a.createdOn)),
-  );
-
-  /** What an account still has to read. */
-  openNotices({ role, accountId }: Session): TeamNotice[] {
-    return this.notices().filter(
-      ({ isActive, audience, closedBy }) =>
-        isActive &&
-        (audience === 'everyone' || audience === role) &&
-        !closedBy.includes(`${role}/${accountId}`),
-    );
+  /** What this person has not closed yet. */
+  openNotices(role: () => UserRole | undefined): ApiData<TeamNotice[]> {
+    return this.api.load<TeamNotice[]>(() => {
+      const wanted = role();
+      return wanted && { path: '/team/notices', role: wanted };
+    }, []);
   }
 
-  create({ audience, text }: TeamNoticeDetails): void {
-    this.records.save({
-      id: createId('NEWS'),
-      audience,
-      text: text.trim(),
-      isActive: true,
-      createdOn: new Date().toISOString(),
-      closedBy: [],
-    });
+  close(role: UserRole, teamNoticeId: number): Promise<void> {
+    return this.api.send(this.api.postAs(role, `/team/notices/${teamNoticeId}/close`, {}));
   }
 
-  setActive(id: string, isActive: boolean): void {
-    this.records.update(id, { isActive });
+  /** Every notice, newest first, for the master team. */
+  list(): ApiData<TeamNotice[]> {
+    return this.api.load<TeamNotice[]>(() => PATH, []);
   }
 
-  close(id: string, { role, accountId }: Session): void {
-    const notice = this.records.find(id);
-    if (!notice) return;
-    this.records.update(id, { closedBy: [...notice.closedBy, `${role}/${accountId}`] });
+  create({ audience, text }: TeamNoticeDetails): Promise<void> {
+    return this.api.send(this.api.post(PATH, { audience, text: text.trim(), isActive: true }));
+  }
+
+  setActive({ teamNoticeId, audience, text }: TeamNotice, isActive: boolean): Promise<void> {
+    return this.api.send(this.api.put(`${PATH}/${teamNoticeId}`, { audience, text, isActive }));
   }
 }

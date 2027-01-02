@@ -1,48 +1,47 @@
 import { inject, Injectable } from '@angular/core';
+import { ApiClient } from '@shared/api/services/api-client.service';
 import { PostalAddress } from '@modules/orders/models/order.model';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId } from '@shared/utils/create-id';
+import { SessionService } from '../core/services/session.service';
 import { CustomerProfile, SavedAddress } from '../models/customer.model';
 
-/** Saved addresses and profile of the shopper. */
+const ADDRESS_PATH = '/customer/addresses';
+const PROFILE_PATH = '/customer/profile';
+
+/** Saved addresses and profile of the signed-in shopper. */
 @Injectable({ providedIn: 'root' })
 export class CustomerService {
-  private readonly addressRecords = inject(LocalCollectionService).open<SavedAddress>(
-    'addresses',
+  private readonly api = inject(ApiClient);
+  private readonly customerId = inject(SessionService).customerId;
+
+  readonly addresses = this.api.load<SavedAddress[]>(
+    () => (this.customerId() ? ADDRESS_PATH : undefined),
     [],
   );
-  private readonly profileRecords = inject(LocalCollectionService).open<CustomerProfile>(
-    'profiles',
-    [],
+  readonly profile = this.api.load<CustomerProfile>(
+    () => (this.customerId() ? PROFILE_PATH : undefined),
+    { fullName: '', email: '', phone: '' },
   );
 
-  addresses(customerId: string): SavedAddress[] {
-    return this.addressRecords.all().filter((address) => address.customerId === customerId);
-  }
-
-  saveAddress(customerId: string, address: PostalAddress, id = createId('ADR')): SavedAddress {
-    const saved = { ...address, id, customerId };
-    this.addressRecords.save(saved);
+  /** Adds an address, or changes the one with this number. */
+  async saveAddress(address: PostalAddress, customerAddressId?: number): Promise<SavedAddress> {
+    const { fullName, phone, line1, line2, city, state, pinCode } = address;
+    const body = { fullName, phone, line1, line2, city, state, pinCode };
+    const saved = await this.api.send(
+      customerAddressId
+        ? this.api.put<SavedAddress>(`${ADDRESS_PATH}/${customerAddressId}`, body)
+        : this.api.post<SavedAddress>(ADDRESS_PATH, body),
+    );
+    this.addresses.reload();
     return saved;
   }
 
-  removeAddress(id: string): void {
-    this.addressRecords.remove(id);
+  async removeAddress(customerAddressId: number): Promise<void> {
+    await this.api.send(this.api.delete(`${ADDRESS_PATH}/${customerAddressId}`));
+    this.addresses.reload();
   }
 
-  /** When the account is closed. */
-  removeAll(customerId: string): void {
-    this.addresses(customerId).forEach(({ id }) => this.addressRecords.remove(id));
-    this.profileRecords.remove(customerId);
-  }
-
-  profile(customerId: string): CustomerProfile {
-    return (
-      this.profileRecords.find(customerId) ?? { id: customerId, fullName: '', phone: '', email: '' }
-    );
-  }
-
-  saveProfile(profile: CustomerProfile): void {
-    this.profileRecords.save(profile);
+  async saveProfile(fullName: string, phone: string): Promise<void> {
+    await this.api.send(this.api.put(PROFILE_PATH, { fullName, phone }));
+    this.profile.reload();
   }
 }

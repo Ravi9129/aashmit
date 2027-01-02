@@ -3,8 +3,7 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { Icon } from '@shared/components/icon/icon';
-import { SessionService } from '@users/core/services/session.service';
-import { OrderService } from '../../services/order.service';
+import { CustomerOrderService } from '../../services/customer-order.service';
 
 @Component({
   selector: 'app-order-placed-page',
@@ -13,19 +12,16 @@ import { OrderService } from '../../services/order.service';
   styleUrl: './order-placed-page.css',
 })
 export class OrderPlacedPage {
-  private readonly order = inject(OrderService);
-  private readonly customerId = inject(SessionService).customerId;
-
   /** From the address. */
   readonly checkoutId = input.required<string>();
-  protected readonly orders = computed(() =>
-    this.order
-      .ordersByCheckout(this.checkoutId())
-      .filter(({ customerId }) => customerId === this.customerId()),
-  );
+
+  protected readonly list = inject(CustomerOrderService).list(() => ({
+    checkoutId: this.checkoutId(),
+    pageSize: 100,
+  }));
+  protected readonly orders = computed(() => this.list.value().items);
   protected readonly isPaid = computed(() => !!this.orders()[0]?.onlinePayment);
-  protected readonly isTest = computed(() => !!this.orders()[0]?.onlinePayment?.isTest);
   protected readonly total = computed(() =>
-    this.orders().reduce((sum, order) => sum + this.order.totals(order).total, 0),
+    this.orders().reduce((sum, { totals }) => sum + (totals?.total ?? 0), 0),
   );
 }

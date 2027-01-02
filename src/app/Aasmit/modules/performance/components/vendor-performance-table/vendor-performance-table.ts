@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { VendorPerformanceService } from '../../services/vendor-performance.service';
+import { PerformanceService } from '../../services/performance.service';
 
 /** One line for each vendor. */
 @Component({
@@ -8,5 +8,5 @@ import { VendorPerformanceService } from '../../services/vendor-performance.serv
   styleUrl: './vendor-performance-table.css',
 })
 export class VendorPerformanceTable {
-  protected readonly vendors = inject(VendorPerformanceService).vendors;
+  protected readonly vendors = inject(PerformanceService).vendors();
 }

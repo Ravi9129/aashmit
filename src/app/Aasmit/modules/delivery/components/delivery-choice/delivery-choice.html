@@ -11,8 +11,14 @@
 <label>
   Time
   <select #time (change)="chooseTime(time.value)">
-    @for (item of times; track item.id) {
-      <option [value]="item.id" [selected]="item.id === choice().time">{{ item.label }}</option>
+    <option value="">Any time</option>
+    @for (item of choices().times; track item.deliveryTimeId) {
+      <option
+        [value]="item.deliveryTimeId"
+        [selected]="item.deliveryTimeId === choice().deliveryTimeId"
+      >
+        {{ item.label }}
+      </option>
     }
   </select>
 </label>

@@ -1,6 +1,6 @@
 <form class="stack" [formGroup]="form" (ngSubmit)="save()">
   <div class="field-grid">
-    <app-form-field label="Code" hint="3 to 20 letters or digits" [control]="form.controls.id" />
+    <app-form-field label="Code" hint="3 to 20 letters or digits" [control]="form.controls.code" />
     <app-form-field
       label="Discount in"
       type="select"
@@ -23,7 +23,7 @@
       label="Works for"
       type="select"
       [options]="departments()"
-      [control]="form.controls.department"
+      [control]="form.controls.departmentId"
     />
     <app-form-field
       label="Each shopper can use it"

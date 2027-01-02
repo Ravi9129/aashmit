@@ -3,7 +3,7 @@
   @if (sellerName(); as name) {
     <span>{{ name }}</span>
   }
-  <span class="muted">{{ relationship() }}. Proof: {{ request().proof }}</span>
+  <span class="muted">{{ request().relationship }}. Proof: {{ request().proof }}</span>
   @if (request().statusReason; as reason) {
     <span class="problem">{{ reason }}</span>
   }

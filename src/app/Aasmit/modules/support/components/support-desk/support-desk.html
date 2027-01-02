@@ -1,8 +1,11 @@
 <h2>Ask the Aasmit team</h2>
-<app-support-ticket-form (sent)="send($event)" />
+@if (action.problem() || tickets.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
+<app-support-ticket-form #form (sent)="send($event, form)" />
 <h2>Your questions</h2>
-@for (ticket of tickets(); track ticket.id) {
-  <app-support-ticket-card [ticket]="ticket" viewer="owner" />
+@for (ticket of tickets.value(); track ticket.supportTicketId) {
+  <app-support-ticket-card [ticket]="ticket" [viewer]="role()" (changed)="tickets.reload()" />
 } @empty {
-  <p class="muted">Nothing yet.</p>
+  <p class="muted">{{ tickets.isLoading() ? 'Loading…' : 'Nothing yet.' }}</p>
 }

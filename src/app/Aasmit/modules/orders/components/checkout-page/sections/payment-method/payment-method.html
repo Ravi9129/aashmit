@@ -22,12 +22,12 @@
       type="radio"
       name="payment"
       [checked]="method() === 'online'"
-      [disabled]="!settings().onlinePayment"
+      [disabled]="onlineProblem()"
       (change)="chosen.emit('online')"
     />
     <span>
       UPI, card or net banking
-      @if (onlineDiscount() && settings().onlinePayment) {
+      @if (onlineDiscount() && !onlineProblem()) {
         <strong>Save ₹{{ onlineDiscount() | number }}</strong>
       }
       <span class="muted">{{ onlineNote() }}</span>

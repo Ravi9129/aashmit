@@ -1,18 +1,17 @@
-import { TestBed } from '@angular/core/testing';
-import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { fakeApi } from '@shared/testing/fake-api';
 import { render } from '@shared/testing/render';
 import { BrandPage } from './brand-page';
 
 describe('BrandPage', () => {
-  it('shows another brand only when the master settings allow it', async () => {
-    localStorage.clear();
+  it('shows only brands that the API gives', async () => {
+    fakeApi().on('GET /store/brands', [
+      { brandId: 1, slug: 'aasmit', name: 'Aasmit', description: '', productCount: 16 },
+    ]);
     const { fixture, element } = await render(BrandPage, { brandId: 'meera' });
     expect(element.textContent).toContain('This brand is not available');
-    TestBed.inject(MarketplaceSettingsService).update({
-      sellersAllowed: true,
-      otherBrandsAllowed: true,
-    });
+    fixture.componentRef.setInput('brandId', 'aasmit');
     await fixture.whenStable();
-    expect(element.querySelectorAll('app-product-card').length).toBe(1);
+    expect(element.querySelector('app-product-card')).not.toBeNull();
+    expect(fakeApi().requests.some(({ query }) => query.includes('brand'))).toBe(true);
   });
 });

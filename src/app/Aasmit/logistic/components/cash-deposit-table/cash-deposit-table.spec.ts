@@ -4,16 +4,16 @@ import { CashDepositTable } from './cash-deposit-table';
 
 describe('CashDepositTable', () => {
   it('lets only the master team decide', async () => {
-    localStorage.clear();
     stubDialog();
     const deposit = {
-      id: 'COD-1',
+      cashDepositId: 1,
       courierName: 'Test Courier',
-      orderIds: ['A'],
+      orderNumbers: ['10000001'],
       amount: 500,
       reference: 'S1',
-      sentOn: '2026-12-23',
+      sentAt: '2026-12-23T10:00:00Z',
       status: 'sent',
+      statusReason: '',
     };
     const { fixture, element } = await render(CashDepositTable, { deposits: [deposit] });
     expect(element.textContent).not.toContain('Money received');

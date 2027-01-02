@@ -1,9 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CatalogService } from '@modules/products/catalog/services/catalog.service';
-import { PRICE_RANGES } from '@modules/products/product-list/data/price-ranges.data';
-
-const DISCOUNTS = [25, 40, 50];
+import { ProductFacetService } from '@modules/products/product-list/services/product-facet.service';
 
 /** Short ways to products of one price or discount. Groups without products are left out. */
 @Component({
@@ -13,17 +10,17 @@ const DISCOUNTS = [25, 40, 50];
   styleUrl: './budget-links.css',
 })
 export class BudgetLinks {
-  private readonly products = inject(CatalogService).products;
+  private readonly facets = inject(ProductFacetService).load(() => ({})).value;
 
-  protected readonly links = computed(() => [
-    ...PRICE_RANGES.filter(({ range }) =>
-      this.products().some(({ price }) => price >= range.from && price <= range.to),
-    ).map(({ value, label }) => ({ label, query: { price: value } })),
-    ...DISCOUNTS.filter((percent) =>
-      this.products().some(
-        ({ price, compareAtPrice }) =>
-          !!compareAtPrice && (1 - price / compareAtPrice) * 100 >= percent,
-      ),
-    ).map((percent) => ({ label: `${percent}% off or more`, query: { discount: `${percent}` } })),
-  ]);
+  protected readonly links = computed(() => {
+    const { prices = [], discounts = [] } = this.facets() ?? {};
+    return [
+      ...prices
+        .filter(({ productCount }) => productCount)
+        .map(({ value, label }) => ({ label, query: { price: value } })),
+      ...discounts
+        .filter(({ productCount }) => productCount)
+        .map(({ value, label }) => ({ label, query: { discount: value } })),
+    ];
+  });
 }

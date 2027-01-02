@@ -1,5 +1,5 @@
 import { StatusLabel } from '@shared/models/badge.model';
-import { SellerStatus } from '../models/seller-account.model';
+import { SellerStatus } from '../models/seller-company.model';
 
 export const SELLER_STATUS_LABELS: Record<SellerStatus, StatusLabel> = {
   'in-review': { label: 'In review', tone: 'waiting' },

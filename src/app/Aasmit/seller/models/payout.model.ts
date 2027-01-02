@@ -1,26 +1,12 @@
-import { Order } from '@modules/orders/models/order.model';
+import { TeamBankAccount } from '@shared/models/bank-account.model';
 
 export type PayoutStatus = 'requested' | 'paid' | 'rejected';
-
-/** Money a seller asked for. The master team pays it by bank transfer. */
-export interface Payout {
-  id: string;
-  sellerId: string;
-  orderIds: string[];
-  amount: number;
-  status: PayoutStatus;
-  statusReason?: string;
-  requestedOn: string;
-  /** Bank reference number, after it was paid. */
-  reference?: string;
-  paidOn?: string;
-}
-
 export type EarningState = 'on-hold' | 'ready' | 'requested' | 'paid';
 
 /** What one delivered order earns the seller. */
 export interface SellerEarning {
-  order: Order;
+  orderNumber: string;
+  deliveredAt: string;
   /** Without refunded pieces. */
   sales: number;
   commission: number;
@@ -30,5 +16,43 @@ export interface SellerEarning {
   amount: number;
   state: EarningState;
   /** Why it is on hold. */
-  waitingFor?: string;
+  waitingFor: string;
+}
+
+export interface EarningAmounts {
+  onHold: number;
+  ready: number;
+  requested: number;
+  paid: number;
+}
+
+/** Money a seller asked for. The master team pays it by bank transfer. */
+export interface Payout {
+  payoutId: number;
+  amount: number;
+  status: PayoutStatus;
+  statusReason: string;
+  /** Bank reference number, after it was paid. */
+  reference: string;
+  /** Last digits of the bank account. */
+  numberEnding: string;
+  requestedAt: string;
+  paidAt: string | null;
+  orders: Pick<SellerEarning, 'orderNumber' | 'amount'>[];
+}
+
+/** A payout with the account the master team pays to. */
+export interface TeamPayout extends Payout {
+  sellerId: number;
+  storeName: string;
+  holderName: string;
+  accountNumber: string | null;
+  ifsc: string;
+}
+
+export interface SellerBalance {
+  sellerId: number;
+  storeName: string;
+  amounts: EarningAmounts;
+  bankAccount: TeamBankAccount | null;
 }

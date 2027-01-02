@@ -12,5 +12,5 @@ import { SearchLogService } from '../../services/search-log.service';
   styleUrl: './search-insights-page.css',
 })
 export class SearchInsightsPage {
-  protected readonly searches = inject(SearchLogService).searches;
+  protected readonly searches = inject(SearchLogService).list();
 }

@@ -11,8 +11,8 @@
     <label for="failed-reason">Reason</label>
     <select #select id="failed-reason" required>
       <option value="">Choose a reason</option>
-      @for (reason of reasons; track reason) {
-        <option [value]="reason">{{ reason }}</option>
+      @for (reason of reasons.value(); track reason.failedTryReasonId) {
+        <option [value]="reason.failedTryReasonId">{{ reason.text }}</option>
       }
     </select>
     <div>

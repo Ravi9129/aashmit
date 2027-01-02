@@ -1,14 +1,12 @@
 import { PostalAddress } from '@modules/orders/models/order.model';
 
 export interface SavedAddress extends PostalAddress {
-  id: string;
-  customerId: string;
+  customerAddressId: number;
 }
 
 export interface CustomerProfile {
-  /** Same as the customer id. */
-  id: string;
   fullName: string;
-  phone: string;
+  /** Used to sign in, so it does not change here. */
   email: string;
+  phone: string;
 }

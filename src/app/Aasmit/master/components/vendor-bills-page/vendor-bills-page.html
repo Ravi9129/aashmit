@@ -1,26 +1,34 @@
 <app-console-page
   heading="Vendor bills"
   description="Compare the bill with the stock you received, approve it, pay it from your bank, then save the bank reference."
+  [problem]="action.problem() || bills.problem() || accounts.problem()"
 >
-  <app-vendor-bill-table [bills]="bills()" [mayDecide]="true" />
+  <app-vendor-bill-table
+    [bills]="bills.value().items"
+    [mayDecide]="true"
+    (approved)="approve($event)"
+    (rejected)="reject($event.vendorBillId, $event.reason)"
+    (paid)="pay($event.vendorBillId, $event.reference)"
+  />
   <h2>Bank accounts</h2>
   <ul>
-    @for (item of accounts(); track item.vendor.id) {
+    @for (account of accounts.value(); track account.vendorId) {
       <li>
-        <strong>{{ item.vendor.name }}</strong>
-        @if (item.account; as account) {
-          <span>{{ account.holderName }}, {{ account.accountNumber }}, {{ account.ifsc }}</span>
-          @if (account.isVerified) {
-            <app-status-badge label="Checked" tone="good" />
-          } @else {
-            <button type="button" class="button button--small" (click)="verify(item.vendor.id)">
-              Mark as checked
-            </button>
-          }
+        <strong>{{ account.vendorName }}</strong>
+        <span>
+          {{ account.holderName }}, {{ account.accountNumber ?? 'number missing' }},
+          {{ account.ifsc }}
+        </span>
+        @if (account.isVerified) {
+          <app-status-badge label="Checked" tone="good" />
         } @else {
-          <span class="muted">Not added yet</span>
+          <button type="button" class="button button--small" (click)="verify(account)">
+            Mark as checked
+          </button>
         }
       </li>
+    } @empty {
+      <li class="muted">No vendor has added a bank account yet.</li>
     }
   </ul>
 </app-console-page>

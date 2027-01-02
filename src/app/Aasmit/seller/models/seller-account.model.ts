@@ -1,25 +1,8 @@
-export type SellerStatus = 'in-review' | 'approved' | 'rejected' | 'suspended';
+import { SellerCompany } from './seller-company.model';
 
-/** What a seller fills in. PAN and bank details are added with the secure backend. */
-export interface SellerDetails {
-  storeName: string;
-  contactName: string;
-  phone: string;
-  email: string;
-  gstin: string;
-  pickupAddress: string;
-  departments: string[];
-}
-
-export interface SellerAccount extends SellerDetails {
-  id: string;
-  status: SellerStatus;
-  /** Why the master team rejected or suspended the account. */
-  statusReason?: string;
+/** A seller as the master team sees it. */
+export interface SellerAccount extends SellerCompany {
   /** The master team stopped cash on delivery for this seller. */
-  cashOnDeliveryBlocked?: boolean;
-  /** The seller took the store off sale for a while. */
-  isAway?: boolean;
-  /** ISO date. */
-  appliedOn: string;
+  isCashOnDeliveryBlocked: boolean;
+  appliedAt: string;
 }

@@ -2,10 +2,8 @@ import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { StatTile } from '@shared/components/stat-tile/stat-tile';
-import { SessionService } from '@users/core/services/session.service';
-import { PurchaseOrderStatus } from '../../models/purchase-order.model';
 import { PurchaseOrderService } from '../../services/purchase-order.service';
-import { VendorBillService } from '../../services/vendor-bill.service';
+import { VendorService } from '../../services/vendor.service';
 import { PurchaseOrderTable } from '../purchase-order-table/purchase-order-table';
 
 /** What waits for the vendor. */
@@ -17,30 +15,18 @@ import { PurchaseOrderTable } from '../purchase-order-table/purchase-order-table
 })
 export class VendorDashboardPage {
   private readonly purchaseOrder = inject(PurchaseOrderService);
-  private readonly vendorBill = inject(VendorBillService);
-  private readonly vendorId = inject(SessionService).vendorId;
 
-  private readonly orders = computed(() =>
-    this.purchaseOrder.purchaseOrdersByVendor(this.vendorId()),
-  );
-  protected readonly toDo = computed(() =>
-    this.orders().filter(({ status }) => status === 'sent' || status === 'accepted'),
-  );
-  protected readonly toAnswer = computed(
-    () => this.orders().filter(({ status }) => status === 'sent').length,
-  );
-  protected readonly toSend = computed(
-    () => this.orders().filter(({ status }) => status === 'accepted').length,
-  );
-  protected readonly late = computed(() => {
-    const today = new Date().toISOString().slice(0, 10);
-    return this.toDo().filter(({ neededBy }) => neededBy.slice(0, 10) < today).length;
-  });
-  protected readonly toBill = computed(() => this.vendorBill.billable(this.vendorId()).length);
-  protected readonly unpaid = computed(
-    () =>
-      this.vendorBill.total(this.vendorId(), 'sent') +
-      this.vendorBill.total(this.vendorId(), 'approved'),
-  );
-  protected readonly allowedSteps: PurchaseOrderStatus[] = ['accepted', 'declined', 'dispatched'];
+  protected readonly summary = inject(VendorService).summary();
+  private readonly sent = this.purchaseOrder.orders('/vendor', 'sent');
+  private readonly accepted = this.purchaseOrder.orders('/vendor', 'accepted');
+  protected readonly toDo = computed(() => [
+    ...this.sent.value().items,
+    ...this.accepted.value().items,
+  ]);
+
+  protected reload(): void {
+    this.summary.reload();
+    this.sent.reload();
+    this.accepted.reload();
+  }
 }

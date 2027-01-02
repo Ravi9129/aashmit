@@ -1,10 +1,11 @@
 <app-console-page
   heading="Listing quality"
   description="A complete product page answers questions before shoppers ask, and brings fewer returns."
+  [problem]="quality.problem()"
 >
-  @if (items().length) {
+  @if (quality.value().products.length) {
     <p>
-      Average of your products: <strong>{{ average() }} of 100</strong>
+      Average of your products: <strong>{{ quality.value().average }} of 100</strong>
     </p>
     <div class="table-scroll">
       <table class="data-table">
@@ -17,9 +18,9 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of items(); track item.product.id) {
+          @for (item of quality.value().products; track item.productId) {
             <tr>
-              <td>{{ item.product.name }}</td>
+              <td>{{ item.name }}</td>
               <td>
                 <meter
                   min="0"
@@ -40,8 +41,8 @@
               </td>
               <td>
                 <a
-                  [routerLink]="['/seller/products', item.product.id]"
-                  [attr.aria-label]="'Edit ' + item.product.name"
+                  [routerLink]="['/seller/products', item.productId]"
+                  [attr.aria-label]="'Edit ' + item.name"
                   >Edit</a
                 >
               </td>
@@ -50,7 +51,7 @@
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (quality.isLoaded()) {
     <app-empty-state heading="No products yet" text="Add your first product to see its score.">
       <a class="button" routerLink="/seller/products/new">Add a product</a>
     </app-empty-state>

@@ -1,8 +1,4 @@
-<app-delivery-address
-  [customerId]="order().customerId"
-  [selectedId]="address()?.id"
-  (chosen)="address.set($event)"
-/>
+<app-delivery-address [selectedId]="address()?.customerAddressId" (chosen)="address.set($event)" />
 <app-delivery-note [note]="note()" (changed)="note.set($event)" />
 @if (problem()) {
   <p class="problem" role="alert">{{ problem() }}</p>

@@ -1,38 +1,39 @@
-import { TestBed } from '@angular/core/testing';
-import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { OrderService } from '@modules/orders/services/order.service';
-import { deliver, sampleOrder } from '@modules/orders/testing/sample-order';
+import { fakeApi, refuse } from '@shared/testing/fake-api';
 import { clickText, render } from '@shared/testing/render';
-import { SessionService } from '@users/core/services/session.service';
-import { PayoutService } from '../../services/payout.service';
+import { signInAs } from '@shared/testing/sign-in-as';
+import { sampleCompany } from '../../testing/sample-company';
 import { SellerPaymentsPage } from './seller-payments-page';
 
 describe('SellerPaymentsPage', () => {
-  const open = async (accountId: string) => {
-    localStorage.clear();
-    TestBed.inject(SessionService).signIn({ role: 'seller', name: 'S', accountId });
-    TestBed.inject(MarketplaceSettingsService).update({ payoutHoldDays: 0 });
-    const orders = TestBed.inject(OrderService);
-    orders.place(sampleOrder({ sellerId: accountId }));
-    orders.collect('AAS-TEST', 'upi');
-    deliver(orders);
-    return render(SellerPaymentsPage);
-  };
-
-  it('asks for the money that is ready', async () => {
-    const { fixture, element } = await open('meera-crafts');
-    expect(element.textContent).toContain('-₹140');
-    clickText(element, 'Ask for payment');
-    await fixture.whenStable();
-    expect(TestBed.inject(PayoutService).payouts()[0]).toMatchObject({
-      amount: 1258,
-      status: 'requested',
-    });
+  beforeEach(() => {
+    signInAs({ role: 'seller' });
+    fakeApi()
+      .on('GET /seller/company', sampleCompany())
+      .on('GET /seller/earnings/amounts', { onHold: 100, ready: 900, requested: 0, paid: 50 })
+      .on('GET /seller/earnings', { items: [], total: 0 })
+      .on('GET /seller/payouts', { items: [], total: 0 })
+      .on('GET /seller/bank-account', {
+        holderName: 'Meera',
+        numberEnding: '9012',
+        ifsc: 'TEST0000001',
+        isVerified: true,
+      });
   });
 
-  it('has no payout for our own store', async () => {
-    const { element } = await open('aasmit');
-    expect(element.textContent).not.toContain('Ask for payment');
-    expect(element.textContent).toContain('₹1,398');
+  it('asks for the money that is ready', async () => {
+    fakeApi().on('POST /seller/payouts', {});
+    const { fixture, element } = await render(SellerPaymentsPage);
+    expect(element.textContent).toContain('ends in 9012');
+    clickText(element, 'Ask for payment');
+    await fixture.whenStable();
+    expect(fakeApi().bodies('POST /seller/payouts').length).toBe(1);
+  });
+
+  it('shows why the API refused', async () => {
+    fakeApi().on('POST /seller/payouts', refuse(409, 'Your bank account is not checked yet.'));
+    const { fixture, element } = await render(SellerPaymentsPage);
+    clickText(element, 'Ask for payment');
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Your bank account is not checked yet.');
   });
 });

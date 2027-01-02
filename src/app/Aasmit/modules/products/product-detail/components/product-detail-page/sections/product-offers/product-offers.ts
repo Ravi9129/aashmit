@@ -1,6 +1,6 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
-import { CouponService } from '@master/services/coupon.service';
+import { StoreOfferService } from '@modules/offers/services/store-offer.service';
 import { Icon } from '@shared/components/icon/icon';
 import { Product } from '@shared/models/product.model';
 
@@ -13,9 +13,9 @@ import { Product } from '@shared/models/product.model';
   styleUrl: './product-offers.css',
 })
 export class ProductOffers {
-  private readonly coupon = inject(CouponService);
+  private readonly storeOffer = inject(StoreOfferService);
   readonly product = input.required<Product>();
   protected readonly coupons = computed(() =>
-    this.coupon.availableCoupons().filter((item) => this.coupon.covers(item, this.product())),
+    this.storeOffer.coupons().filter((coupon) => this.storeOffer.covers(coupon, this.product())),
   );
 }

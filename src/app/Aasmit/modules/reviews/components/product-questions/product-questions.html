@@ -1,6 +1,6 @@
 <section aria-labelledby="questions-heading">
   <h2 id="questions-heading">Questions and answers</h2>
-  @for (item of questions(); track item.id) {
+  @for (item of questions(); track item.productQuestionId) {
     <div class="item">
       <p><strong>Q.</strong> {{ item.question }}</p>
       <p><strong>A.</strong> {{ item.answer }}</p>
@@ -11,6 +11,9 @@
       <app-form-field label="Ask the seller" [control]="question" />
       <div><button type="submit" class="button button--outline">Send question</button></div>
     </form>
+    @if (problem(); as message) {
+      <p class="problem" role="alert">{{ message }}</p>
+    }
     @if (isSent()) {
       <p role="status">Sent. Your question appears here when the seller answers.</p>
     }

@@ -11,16 +11,10 @@ describe('ProductCard', () => {
 
   beforeEach(() => localStorage.clear());
 
-  it('adds a product with one option to the bag and opens it', async () => {
-    const { element } = await render(ProductCard, { product: ring });
-    element.querySelector<HTMLButtonElement>('.add')!.click();
-    const cart = TestBed.inject(CartService);
-    expect(cart.items()[0].product.id).toBe(ring.id);
-    expect(cart.isOpen()).toBe(true);
-  });
-
-  it('asks for the options of a product with colours or sizes', async () => {
-    const { element } = await render(ProductCard, { product: SAMPLE_PRODUCTS[0] });
+  it('asks for the options before it goes in the bag', async () => {
+    const { element } = await render(ProductCard, {
+      product: { ...SAMPLE_PRODUCTS[0], brandName: 'Aasmit' },
+    });
     const paths = [...element.querySelectorAll('a')].map((link) => link.getAttribute('href'));
     expect(paths).toEqual(['/products/zip-travel-hoodie']);
     element.querySelector<HTMLButtonElement>('.add')!.click();
@@ -49,7 +43,7 @@ describe('ProductCard', () => {
   });
 
   it('says when nothing is left', async () => {
-    const product = { ...ring, variants: [{ ...ring.variants[0], stock: 0 }] };
+    const product = { ...ring, isInStock: false };
     const { element } = await render(ProductCard, { product });
     expect(element.textContent).toContain('Sold out');
     expect(element.querySelector('.add')).toBeNull();

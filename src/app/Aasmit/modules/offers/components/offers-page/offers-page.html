@@ -7,7 +7,7 @@
     <section aria-labelledby="coupons">
       <h2 class="visually-hidden" id="coupons">Coupons</h2>
       <ul>
-        @for (coupon of coupons(); track coupon.id) {
+        @for (coupon of coupons(); track coupon.code) {
           <li class="panel"><app-coupon-card [coupon]="coupon" /></li>
         }
       </ul>

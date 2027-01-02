@@ -24,15 +24,3 @@ export interface SalesReport {
   categories: NamedAmount[];
   payments: NamedAmount[];
 }
-
-export interface CustomerValue {
-  id: string;
-  name: string;
-  phone: string;
-  city: string;
-  orders: number;
-  cancelled: number;
-  returned: number;
-  spent: number;
-  lastOrderOn: string;
-}

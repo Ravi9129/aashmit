@@ -13,6 +13,9 @@
       <button type="button" class="button button--outline" (click)="download()">
         Download your data
       </button>
+      @if (dataProblem()) {
+        <p class="problem" role="alert">{{ dataProblem() }}</p>
+      }
     </section>
     <section class="panel" aria-labelledby="close-heading">
       <h2 id="close-heading">Close your account</h2>
@@ -24,6 +27,12 @@
         <p class="problem" role="alert">{{ problem() }}</p>
       }
       @if (isClosing()) {
+        <app-form-field
+          label="Your password"
+          type="password"
+          autocomplete="current-password"
+          [control]="password"
+        />
         <div class="actions">
           <button type="button" class="button" (click)="close()">Yes, close it for good</button>
           <button type="button" class="text-button" (click)="isClosing.set(false)">

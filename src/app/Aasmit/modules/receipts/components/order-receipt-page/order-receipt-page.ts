@@ -1,8 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { OrderService } from '@modules/orders/services/order.service';
+import { CustomerOrderService } from '@modules/orders/services/customer-order.service';
+import { CustomerRefundService } from '@users/services/customer-refund.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
-import { SessionService } from '@users/core/services/session.service';
 import { ReceiptDocument } from '../receipt-document/receipt-document';
 
 /** Receipt of one order, for the shopper who placed it. */
@@ -13,14 +13,18 @@ import { ReceiptDocument } from '../receipt-document/receipt-document';
   styleUrl: './order-receipt-page.css',
 })
 export class OrderReceiptPage {
-  private readonly orderService = inject(OrderService);
-  private readonly customerId = inject(SessionService).customerId;
-
   /** From the address. */
   readonly orderId = input.required<string>();
+
+  protected readonly loaded = inject(CustomerOrderService).order(this.orderId);
+  private readonly refunds = inject(CustomerRefundService).refunds.value;
   protected readonly order = computed(() => {
-    const order = this.orderService.orderById(this.orderId());
-    const isOwn = order?.customerId === this.customerId();
-    return isOwn && order?.status !== 'cancelled' ? order : undefined;
+    const order = this.loaded.value();
+    return order?.status === 'cancelled' ? null : order;
   });
+  protected readonly refund = computed(() =>
+    this.refunds().find(
+      ({ orderNumber, status }) => orderNumber === this.orderId() && status === 'paid',
+    ),
+  );
 }

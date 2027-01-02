@@ -1,3 +1,4 @@
+import { fakeApi } from '@shared/testing/fake-api';
 import { render } from '@shared/testing/render';
 import { CategoryPage } from './category-page';
 
@@ -16,7 +17,7 @@ describe('CategoryPage', () => {
 
   it('shows only the categories of its department', async () => {
     const { element } = await render(CategoryPage, { department: 'jewellery', sort: 'price-low' });
-    expect(element.querySelector('h3')?.textContent).toBe('Blue Stone Ring');
+    expect(fakeApi().requests.some(({ query }) => query.includes('sort=price-low'))).toBe(true);
     const labels = [...element.querySelectorAll('.categories a')].map((a) => a.textContent?.trim());
     expect(labels).toEqual(['Necklaces', 'Earrings', 'Rings', 'Bangles']);
   });

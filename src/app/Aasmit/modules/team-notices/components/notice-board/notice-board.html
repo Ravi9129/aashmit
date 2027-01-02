@@ -1,8 +1,8 @@
-@for (notice of notices(); track notice.id) {
+@for (notice of notices.value(); track notice.teamNoticeId) {
   <div role="note">
     <p>
-      <strong>From Aasmit, {{ notice.createdOn | date: 'd MMM' }}:</strong> {{ notice.text }}
+      <strong>From Aasmit, {{ notice.createdAt | date: 'd MMM' }}:</strong> {{ notice.text }}
     </p>
-    <button type="button" class="text-button" (click)="close(notice.id)">Close</button>
+    <button type="button" class="text-button" (click)="close(notice.teamNoticeId)">Close</button>
   </div>
 }

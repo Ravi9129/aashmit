@@ -1,4 +1,4 @@
-import { SIZE_GUIDES } from '@modules/products/size-guide/data/size-guide.data';
+import { SIZE_GUIDES } from '@modules/products/size-guide/testing/sample-size-guides';
 import { suggestSize } from './suggest-size';
 
 describe('suggestSize', () => {

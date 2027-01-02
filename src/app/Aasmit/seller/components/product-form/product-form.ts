@@ -1,11 +1,10 @@
 import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Brand } from '@modules/brands/models/brand.model';
 import { ToggleField } from '@shared/components/toggle-field/toggle-field';
 import { FormField } from '@shared/components/form-field/form-field';
-import { Category } from '@shared/models/product.model';
 import { toSlug } from '@shared/utils/create-id';
 import { ColorGroup } from '../../models/color-group.model';
+import { ProductChoices } from '../../models/product-choices.model';
 import { ColorDraft, ProductDraft } from '../../models/product-draft.model';
 import { ProductColorFields } from '../product-color-fields/product-color-fields';
 
@@ -19,33 +18,38 @@ import { ProductColorFields } from '../product-color-fields/product-color-fields
 })
 export class ProductForm {
   readonly value = input<ProductDraft>();
-  readonly categories = input.required<readonly Category[]>();
-  readonly brands = input.required<readonly Brand[]>();
+  readonly choices = input.required<ProductChoices>();
+  readonly isSaving = input(false);
   readonly saved = output<ProductDraft>();
 
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.pattern(/\S/)]],
-    categorySlug: ['', Validators.required],
+    categoryId: ['', Validators.required],
     brandId: ['', Validators.required],
     price: [0, [Validators.required, Validators.min(1)]],
     compareAtPrice: [0, [Validators.required, Validators.min(0)]],
+    hsnCode: ['', Validators.pattern(/^\d{4,8}$/)],
+    gstPercent: [null as number | null, [Validators.min(0), Validators.max(100)]],
     description: ['', [Validators.required, Validators.pattern(/\S/)]],
     highlights: [''],
     details: [''],
     sizes: [''],
     startingStock: [0, [Validators.required, Validators.min(0)]],
-    cashOnDelivery: [true],
+    isCashOnDeliveryAllowed: [true],
   });
   protected readonly colors = this.fb.array([this.colorGroup()]);
 
   protected readonly categoryOptions = computed(() => [
     { value: '', label: 'Choose a category' },
-    ...this.categories().map(({ slug, label }) => ({ value: slug, label })),
+    ...this.choices().categories.map(({ categoryId, label, departmentLabel }) => ({
+      value: `${categoryId}`,
+      label: `${label} (${departmentLabel})`,
+    })),
   ]);
   protected readonly brandOptions = computed(() => [
     { value: '', label: 'Choose a brand' },
-    ...this.brands().map(({ id, name }) => ({ value: id, label: name })),
+    ...this.choices().brands.map(({ brandId, name }) => ({ value: `${brandId}`, label: name })),
   ]);
   protected readonly problem = signal('');
 
@@ -85,13 +89,18 @@ export class ProductForm {
   }
 
   private colorGroup(
-    color: ColorDraft = { name: '', color: '#7a0f2e', photos: '', spinPhotos: '' },
+    color: ColorDraft = {
+      name: '',
+      colorCode: '#7a0f2e',
+      imageUrls: [],
+      spinImageUrls: [],
+    },
   ): ColorGroup {
     return this.fb.group({
       name: [color.name, [Validators.required, Validators.pattern(/[a-z0-9]/i)]],
-      color: [color.color],
-      photos: [color.photos],
-      spinPhotos: [color.spinPhotos],
+      colorCode: [color.colorCode],
+      imageUrls: this.fb.control(color.imageUrls),
+      spinImageUrls: this.fb.control(color.spinImageUrls),
     });
   }
 }

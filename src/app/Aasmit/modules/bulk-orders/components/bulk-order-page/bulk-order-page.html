@@ -49,6 +49,9 @@
         hint="Products, colours, sizes and a logo if you want one"
         [control]="form.controls.text"
       />
+      @if (problem(); as message) {
+        <p class="problem" role="alert">{{ message }}</p>
+      }
       <div><button type="submit" class="button">Ask for a price</button></div>
     </form>
   }

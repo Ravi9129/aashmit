@@ -1,6 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, linkedSignal } from '@angular/core';
-import { DeliveryAreaService } from '../../services/delivery-area.service';
+import { Component, inject, signal } from '@angular/core';
 import { PinCodeService } from '../../services/pin-code.service';
 
 /** Expected delivery date for the PIN code of the shopper. */
@@ -11,18 +10,11 @@ import { PinCodeService } from '../../services/pin-code.service';
   styleUrl: './delivery-check.css',
 })
 export class DeliveryCheck {
-  private readonly deliveryArea = inject(DeliveryAreaService);
-  private readonly pin = inject(PinCodeService);
+  protected readonly pin = inject(PinCodeService);
+  protected readonly problem = signal('');
 
-  /** Starts with the PIN code of the whole store, and can be one we do not deliver to. */
-  protected readonly pinCode = linkedSignal(() => this.pin.pinCode());
-  protected readonly result = computed(() =>
-    this.pinCode() ? this.deliveryArea.check(this.pinCode()) : null,
-  );
-
-  protected check(event: Event, pinCode: string): void {
+  protected async check(event: Event, pinCode: string): Promise<void> {
     event.preventDefault();
-    this.pin.set(pinCode);
-    this.pinCode.set(pinCode.trim());
+    this.problem.set((await this.pin.set(pinCode)).problem ?? '');
   }
 }

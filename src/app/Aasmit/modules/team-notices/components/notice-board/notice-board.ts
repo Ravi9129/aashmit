@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { ApiAction } from '@shared/api/utils/api-action';
 import { Session } from '@users/core/models/session.model';
 import { TeamNoticeService } from '../../services/team-notice.service';
 
@@ -12,14 +13,13 @@ import { TeamNoticeService } from '../../services/team-notice.service';
 })
 export class NoticeBoard {
   private readonly teamNotice = inject(TeamNoticeService);
+
   readonly session = input.required<Session | null>();
+  protected readonly notices = this.teamNotice.openNotices(() => this.session()?.role);
+  private readonly action = new ApiAction();
 
-  protected readonly notices = computed(() => {
-    const session = this.session();
-    return session ? this.teamNotice.openNotices(session) : [];
-  });
-
-  protected close(id: string): void {
-    this.teamNotice.close(id, this.session()!);
+  protected async close(teamNoticeId: number): Promise<void> {
+    await this.action.run(() => this.teamNotice.close(this.session()!.role, teamNoticeId));
+    this.notices.reload();
   }
 }

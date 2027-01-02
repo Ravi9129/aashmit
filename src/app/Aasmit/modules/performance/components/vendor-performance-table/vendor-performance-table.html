@@ -1,3 +1,6 @@
+@if (vendors.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
 <div class="table-scroll">
   <table class="data-table">
     <thead>
@@ -10,13 +13,13 @@
       </tr>
     </thead>
     <tbody>
-      @for (item of vendors(); track item.id) {
+      @for (item of vendors.value(); track item.vendorId) {
         <tr>
-          <td>{{ item.name }}</td>
+          <td>{{ item.vendorName }}</td>
           <td>{{ item.orders }}</td>
-          <td>{{ item.onTime === null ? 'Nothing yet' : item.onTime + '%' }}</td>
-          <td>{{ item.received }}</td>
-          <td>{{ item.damaged }}</td>
+          <td>{{ item.onTimePercent === null ? 'Nothing yet' : item.onTimePercent + '%' }}</td>
+          <td>{{ item.goodPieces }}</td>
+          <td>{{ item.damagedPieces }}</td>
         </tr>
       }
     </tbody>

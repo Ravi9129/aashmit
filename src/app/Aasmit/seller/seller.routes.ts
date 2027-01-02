@@ -119,7 +119,6 @@ export const SELLER_ROUTES: Routes = [
         path: 'orders/:orderId',
         data: {
           ...orderPages,
-          allowedSteps: ['confirmed', 'packed'],
           mayCancel: true,
           hasReceipt: true,
         },
@@ -149,7 +148,6 @@ export const SELLER_ROUTES: Routes = [
         data: {
           scope: 'own',
           heading: 'Returns',
-          allowedSteps: ['approved', 'rejected', 'completed'],
         },
         loadComponent: () =>
           import('@modules/orders/components/team-returns-page/team-returns-page').then(

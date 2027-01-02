@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, output } from '@angular/core';
 import { OrderLine } from '@modules/orders/models/order.model';
-import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { optionLabel } from '@shared/utils/product-variants';
 
 export interface ExchangeChoice {
@@ -15,7 +15,7 @@ export interface ExchangeChoice {
   styleUrl: './exchange-options.css',
 })
 export class ExchangeOptions {
-  private readonly listed = inject(ListedProductService);
+  private readonly catalog = inject(CatalogService);
 
   readonly line = input.required<OrderLine>();
   readonly quantity = input.required<number>();
@@ -23,7 +23,7 @@ export class ExchangeOptions {
 
   protected readonly optionLabel = optionLabel;
   protected readonly variants = computed(() =>
-    (this.listed.productById(this.line().productId)?.variants ?? []).filter(
+    (this.catalog.productById(this.line().productId)?.variants ?? []).filter(
       ({ id, stock }) => id !== this.line().variantId && stock >= this.quantity(),
     ),
   );

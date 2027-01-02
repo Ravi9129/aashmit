@@ -1,38 +1,28 @@
 import { inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId } from '@shared/utils/create-id';
-import { TestUserService } from '@users/core/services/test-user.service';
-import { SAMPLE_STAFF } from '../data/staff.data';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { MasterAccessService } from '@master/core/services/master-access.service';
 import { StaffDetails, StaffMember } from '../models/staff-member.model';
 
+const PATH = '/master/staff';
+
+/** Staff of the master team. Only the owner may use it. */
 @Injectable({ providedIn: 'root' })
 export class StaffService {
-  private readonly testUser = inject(TestUserService);
-  private readonly records = inject(LocalCollectionService).open<StaffMember>(
-    'staff',
-    SAMPLE_STAFF,
+  private readonly api = inject(ApiClient);
+  private readonly access = inject(MasterAccessService);
+
+  readonly staff = this.api.load<StaffMember[]>(
+    () => (this.access.isOwner() ? PATH : undefined),
+    [],
   );
 
-  readonly staff = this.records.all;
-
-  memberById(id: string): StaffMember | undefined {
-    return this.records.find(id);
+  async add(details: StaffDetails): Promise<void> {
+    await this.api.send(this.api.post(PATH, details));
+    this.staff.reload();
   }
 
-  /** Returns a problem, or null when the member was added. */
-  add(details: StaffDetails): string | null {
-    if (this.testUser.isTaken('master', details.email)) return 'This email already has an account.';
-    const id = createId('STAFF');
-    this.records.save({ ...details, id, isActive: true });
-    this.testUser.add({ role: 'master', name: details.name, accountId: id }, details.email);
-    return null;
-  }
-
-  setSections(id: string, sections: string[]): void {
-    this.records.update(id, { sections });
-  }
-
-  setActive(id: string, isActive: boolean): void {
-    this.records.update(id, { isActive });
+  async change({ accountId, fullName, sections, isActive }: StaffMember): Promise<void> {
+    await this.api.send(this.api.put(`${PATH}/${accountId}`, { fullName, sections, isActive }));
+    this.staff.reload();
   }
 }

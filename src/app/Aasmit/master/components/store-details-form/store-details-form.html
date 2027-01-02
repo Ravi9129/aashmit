@@ -1,0 +1,19 @@
+@if (action.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field label="Registered company name" [control]="form.controls.legalName" />
+    <app-form-field label="Registered office address" [control]="form.controls.address" />
+    <app-form-field label="City of the courts" [control]="form.controls.jurisdictionCity" />
+    <app-form-field label="Grievance officer" [control]="form.controls.grievanceOfficer" />
+    <app-form-field label="Support email" type="email" [control]="form.controls.supportEmail" />
+  </div>
+  <div class="actions">
+    <!-- Until the details are there, saving would clear them. -->
+    <button type="submit" class="button" [disabled]="action.isBusy() || !storeDetails.isLoaded()">
+      Save company details
+    </button>
+    <span role="status">{{ isSaved() ? 'Saved.' : '' }}</span>
+  </div>
+</form>

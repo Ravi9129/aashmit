@@ -1,8 +1,9 @@
 <app-console-page
   heading="Searches"
   description="Words without products come first: add such a product, or use the word in a title."
+  [problem]="searches.problem()"
 >
-  @if (searches().length) {
+  @if (searches.value().items.length) {
     <div class="table-scroll">
       <table class="data-table">
         <thead>
@@ -14,24 +15,24 @@
           </tr>
         </thead>
         <tbody>
-          @for (search of searches(); track search.id) {
+          @for (search of searches.value().items; track search.words) {
             <tr>
-              <td>{{ search.id }}</td>
-              <td>{{ search.count }}</td>
+              <td>{{ search.words }}</td>
+              <td>{{ search.searchCount }}</td>
               <td>
-                @if (search.found) {
-                  {{ search.found }}
+                @if (search.foundCount) {
+                  {{ search.foundCount }}
                 } @else {
                   <span class="problem">None</span>
                 }
               </td>
-              <td>{{ search.lastOn | date: 'd MMM y' }}</td>
+              <td>{{ search.lastSearchedAt | date: 'd MMM y' }}</td>
             </tr>
           }
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (searches.isLoaded()) {
     <app-empty-state heading="Nobody has searched yet" />
   }
 </app-console-page>

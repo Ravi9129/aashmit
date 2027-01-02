@@ -1,10 +1,14 @@
-<app-console-page heading="Style guide" description="Articles that shoppers read, with products.">
-  @for (item of article.articles(); track item.id) {
+<app-console-page
+  heading="Style guide"
+  description="Articles that shoppers read, with products."
+  [problem]="articles.problem()"
+>
+  @for (item of articles.value(); track item.articleId) {
     <app-toggle-field
       [label]="item.title"
       [hint]="item.summary"
       [checked]="item.isPublished"
-      (changed)="article.setPublished(item.id, $event)"
+      (changed)="setPublished(item, $event)"
     />
   }
   <h2>Write an article</h2>
@@ -29,7 +33,7 @@
       hint="Leave an empty line between paragraphs"
       [control]="form.controls.text"
     />
-    @if (problem(); as message) {
+    @if (action.problem(); as message) {
       <p class="problem" role="alert">{{ message }}</p>
     }
     <div><button type="submit" class="button">Publish</button></div>

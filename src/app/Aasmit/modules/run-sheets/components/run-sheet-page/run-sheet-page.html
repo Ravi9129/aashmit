@@ -1,16 +1,17 @@
 <app-console-page
   heading="Delivery list"
   description="All parcels of one courier, sorted by PIN code."
+  [problem]="action.problem() || sheets.problem()"
 >
   @if (sheet(); as item) {
     <div class="actions no-print">
-      @for (option of runSheet.sheets(); track option.courierName) {
+      @for (option of sheets.value(); track option.courierId) {
         <button
           type="button"
           class="button button--small"
           [class.button--outline]="option !== item"
           [attr.aria-pressed]="option === item"
-          (click)="choose(option.courierName)"
+          (click)="choose(option.courierId)"
         >
           {{ option.courierName }} ({{ option.stops.length }})
         </button>
@@ -24,13 +25,13 @@
     <app-run-sheet-table [sheet]="item" />
     <div class="actions no-print">
       @if (waiting(); as count) {
-        <button type="button" class="button" (click)="runSheet.start(item)">
+        <button type="button" class="button" [disabled]="action.isBusy()" (click)="start(item)">
           Start delivery ({{ count }})
         </button>
       }
       <button type="button" class="button button--outline" (click)="print()">Print list</button>
     </div>
-  } @else {
+  } @else if (sheets.isLoaded()) {
     <app-empty-state
       heading="No parcels with a courier"
       text="Hand a packed order to a courier in Shipments."

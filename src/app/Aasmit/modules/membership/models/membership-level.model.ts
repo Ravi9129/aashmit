@@ -1,8 +1,18 @@
 export interface MembershipLevel {
-  id: string;
+  membershipLevelId: number;
   name: string;
-  /** Spent in the last 12 months, in rupees. */
-  from: number;
-  /** Added to the normal reward points percent. */
+  /** Rupees spent in 12 months. 0 for the first level. */
+  spentFrom: number;
   extraPercent: number;
+  /** Points percent of this level, with the normal points. */
+  rewardPercent: number;
+}
+
+/** Where the shopper stands. */
+export interface Membership {
+  spent: number;
+  level: MembershipLevel;
+  nextLevel: MembershipLevel | null;
+  missingForNext: number;
+  levels: MembershipLevel[];
 }

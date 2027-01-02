@@ -1,16 +1,18 @@
 <app-page-header heading="Style guide" description="How to wear it, match it and look after it." />
 <ul class="container">
-  @for (item of items(); track item.article.id) {
+  @for (item of items(); track item.article.articleId) {
     <li class="panel">
       @if (item.artwork; as artwork) {
         <app-product-picture [artwork]="artwork" aria-hidden="true" />
       }
       <h2>
-        <a [routerLink]="['/style-guide', item.article.id]">{{ item.article.title }}</a>
+        <a [routerLink]="['/style-guide', item.article.slug]">{{ item.article.title }}</a>
       </h2>
       <p>{{ item.article.summary }}</p>
     </li>
   } @empty {
-    <li><app-empty-state class="panel" heading="No articles yet" /></li>
+    @if (articles.isLoaded()) {
+      <li><app-empty-state class="panel" heading="No articles yet" /></li>
+    }
   }
 </ul>

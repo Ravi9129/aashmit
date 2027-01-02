@@ -4,22 +4,21 @@
     <div class="stack">
       <app-delivery-address
         class="panel"
-        [customerId]="customerId()"
-        [selectedId]="address()?.id"
+        [selectedId]="checkout.customerAddressId()"
         (chosen)="chooseAddress($event)"
       />
-      @if (delivery()?.arrivesOn; as earliest) {
+      @if (quote()?.delivery?.arrivesOn; as earliest) {
         <app-delivery-choice
           class="panel"
           [earliest]="earliest"
-          [choice]="deliveryChoice()"
-          (changed)="deliveryChoice.set($event)"
+          [choice]="checkout.deliveryChoice()"
+          (changed)="checkout.deliveryChoice.set($event)"
         />
       }
       <app-delivery-note
         class="panel"
-        [note]="deliveryNote()"
-        (changed)="deliveryNote.set($event)"
+        [note]="checkout.deliveryNote()"
+        (changed)="checkout.deliveryNote.set($event)"
       />
       @if (isPaidByWallet()) {
         <section class="panel">
@@ -30,9 +29,10 @@
         <app-payment-method
           class="panel"
           [method]="method()"
-          [cashProblem]="cashProblem()"
-          [onlineDiscount]="onlineDiscount()"
-          (chosen)="choosePayment($event)"
+          [cashProblem]="quote()?.cashProblem ?? null"
+          [onlineProblem]="quote()?.onlineProblem ?? null"
+          [onlineDiscount]="quote()?.onlineSaving ?? 0"
+          (chosen)="method.set($event)"
         />
       }
     </div>
@@ -40,56 +40,59 @@
       <h2>Your order</h2>
       <app-checkout-items [items]="cart.items()" />
       <app-coupon-form
-        [check]="couponCheck()"
-        [rejected]="rejectedCoupon()"
-        (applied)="applyCoupon($event)"
+        [code]="quote()?.couponCode ?? null"
+        [saving]="checkout.totals().discount"
+        [problem]="checkout.couponCode() ? (quote()?.couponProblem ?? null) : null"
+        (applied)="checkout.couponCode.set($event.trim())"
       />
       <app-coupon-list
         [items]="cart.items()"
-        [usedCodes]="usedCodes()"
-        [appliedCode]="couponCheck()?.coupon?.id"
-        (chosen)="applyCoupon($event)"
+        [appliedCode]="quote()?.couponCode ?? undefined"
+        (chosen)="checkout.couponCode.set($event)"
       />
       <app-points-option
-        [balance]="pointBalance()"
-        [used]="totals().pointsDiscount"
-        (changed)="usePoints($event)"
+        [balance]="quote()?.pointBalance ?? 0"
+        [used]="checkout.totals().pointsDiscount"
+        (changed)="checkout.isUsingPoints.set($event)"
       />
       <app-wallet-option
-        [balance]="walletBalance()"
-        [used]="totals().walletUsed"
-        (changed)="useWallet($event)"
+        [balance]="quote()?.walletBalance ?? 0"
+        [used]="checkout.totals().walletUsed"
+        (changed)="checkout.isUsingWallet.set($event)"
       />
       @if (settings().giftWrap) {
         <app-gift-option
-          [message]="giftMessage()"
+          [message]="checkout.giftMessage()"
           [fee]="settings().giftWrapFee"
-          (changed)="changeGift($event)"
+          (changed)="checkout.giftMessage.set($event)"
         />
       }
-      <app-price-summary [totals]="totals()" [couponCode]="couponCheck()?.coupon?.id" />
-      @if (delivery(); as check) {
-        @if (arrivesOn(); as day) {
-          <p>
-            Arrives by <strong>{{ day | date: 'EEEE, d MMMM' }}</strong>
-          </p>
-        } @else {
-          <p class="problem" role="alert">{{ check.problem }}</p>
-        }
+      <app-price-summary
+        [totals]="checkout.totals()"
+        [couponCode]="quote()?.couponCode ?? undefined"
+      />
+      @if (quote()?.expectedOn; as day) {
+        <p>
+          Arrives by <strong>{{ day | date: 'EEEE, d MMMM' }}</strong>
+        </p>
       }
       @if (isAddressMissing()) {
         <p class="problem" role="alert">Add a delivery address first.</p>
+      } @else if (checkout.customerAddressId() && quote()?.problem) {
+        <p class="problem" role="alert">{{ quote()?.problem }}</p>
       }
-      @if (paymentProblem(); as message) {
-        <p class="problem" role="alert">{{ message }} Your bag is still here.</p>
-      }
-      @if (problem(); as message) {
+      @if (problem() || checkout.loadProblem(); as message) {
         <p class="problem" role="alert">{{ message }}</p>
       }
       <button
         type="button"
         class="button"
-        [disabled]="problem() || paymentRequest()"
+        [disabled]="
+          !quote() ||
+          checkout.isCounting() ||
+          isPlacing() ||
+          (checkout.customerAddressId() && quote()?.problem)
+        "
         (click)="placeOrder()"
       >
         {{ method() === 'online' && !isPaidByWallet() ? 'Pay and place order' : 'Place order' }}
@@ -101,9 +104,11 @@
     </aside>
     <app-online-payment
       [request]="paymentRequest()"
-      (paid)="finish($event)"
+      (paid)="finish()"
       (failed)="paymentFailed($event)"
     />
+  } @else if (cart.isLoading()) {
+    <p class="panel" role="status">Loading your bag…</p>
   } @else {
     <app-empty-state class="panel" heading="Your bag is empty">
       <a class="button" routerLink="/products">Shop all products</a>

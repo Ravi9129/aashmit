@@ -1,4 +1,4 @@
-<app-console-page heading="Reports">
+<app-console-page heading="Reports" [problem]="report.problem()">
   <div actions class="actions" role="group" aria-label="Period">
     @for (range of ranges; track range) {
       <button
@@ -15,30 +15,30 @@
   <dl>
     <div>
       <dt>Sales</dt>
-      <dd>₹{{ report().sales | number }}</dd>
+      <dd>₹{{ report.value().sales | number }}</dd>
     </div>
     <div>
       <dt>Orders</dt>
-      <dd>{{ report().orders }}</dd>
+      <dd>{{ report.value().orders }}</dd>
     </div>
     <div>
       <dt>Average order</dt>
-      <dd>₹{{ report().averageOrder | number }}</dd>
+      <dd>₹{{ report.value().averageOrder | number }}</dd>
     </div>
     <div>
       <dt>Cancelled</dt>
-      <dd>{{ report().cancelled }}</dd>
+      <dd>{{ report.value().cancelled }}</dd>
     </div>
     <div>
       <dt>Returned</dt>
-      <dd>{{ report().returned }}</dd>
+      <dd>{{ report.value().returned }}</dd>
     </div>
   </dl>
   <h2>Sales by day</h2>
-  <app-sales-chart [days]="report().days" />
+  <app-sales-chart [days]="report.value().days" />
   <div class="lists">
-    <app-amount-list heading="Best products" unit="pieces" [items]="report().products" />
-    <app-amount-list heading="Categories" unit="pieces" [items]="report().categories" />
-    <app-amount-list heading="Payment" unit="orders" [items]="report().payments" />
+    <app-amount-list heading="Best products" unit="pieces" [items]="report.value().products" />
+    <app-amount-list heading="Categories" unit="pieces" [items]="report.value().categories" />
+    <app-amount-list heading="Payment" unit="orders" [items]="report.value().payments" />
   </div>
 </app-console-page>

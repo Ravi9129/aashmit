@@ -1,46 +1,37 @@
 import { computed, inject, Injectable } from '@angular/core';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { CartItem, StoredCartLine } from '../models/cart-item.model';
-import { CartService } from './cart.service';
+import { Router } from '@angular/router';
 import { CatalogService } from '@modules/products/catalog/services/catalog.service';
+import { SessionService } from '@users/core/services/session.service';
+import { CartItem } from '../models/cart-item.model';
+import { CustomerBagService } from './customer-bag.service';
 
-interface SavedLine extends StoredCartLine {
-  id: string;
-}
-
-/** Products taken out of the bag to buy another time. */
+/** Products taken out of the bag to buy another time. Visitors sign in first. */
 @Injectable({ providedIn: 'root' })
 export class SavedForLaterService {
-  private readonly cart = inject(CartService);
   private readonly catalog = inject(CatalogService);
-  private readonly records = inject(LocalCollectionService).open<SavedLine>('saved-for-later', []);
+  private readonly customerBag = inject(CustomerBagService);
+  private readonly customerId = inject(SessionService).customerId;
+  private readonly router = inject(Router);
 
   /** Sold out products stay in the list, so they are not forgotten. */
   readonly items = computed<CartItem[]>(() =>
-    this.records.all().flatMap(({ productId, variantId, quantity }) => {
+    this.customerBag.bag.value().savedLines.flatMap(({ productId, variantId, quantity }) => {
       const product = this.catalog.productById(productId);
       const variant = product?.variants.find(({ id }) => id === variantId);
       return product && variant ? [{ product, variant, quantity }] : [];
     }),
   );
 
-  save({ product, variant, quantity }: CartItem): void {
-    const line = { productId: product.id, variantId: variant.id, quantity };
-    this.records.save({ ...line, id: this.idOf(line) });
-    this.cart.setQuantity(product.id, variant.id, 0);
+  save({ variant }: CartItem): void {
+    if (this.customerId()) void this.customerBag.saveForLater(variant.id);
+    else void this.router.navigate(['/sign-in'], { queryParams: { returnUrl: this.router.url } });
   }
 
-  moveToBag(item: CartItem): void {
-    if (!item.variant.stock) return;
-    this.cart.add(item.product, item.variant.id, item.quantity);
-    this.remove(item);
+  moveToBag({ variant }: CartItem): void {
+    if (variant.stock) void this.customerBag.moveToBag(variant.id);
   }
 
-  remove({ product, variant }: CartItem): void {
-    this.records.remove(this.idOf({ productId: product.id, variantId: variant.id }));
-  }
-
-  private idOf({ productId, variantId }: Pick<StoredCartLine, 'productId' | 'variantId'>): string {
-    return `${productId}:${variantId}`;
+  remove({ variant }: CartItem): void {
+    void this.customerBag.setQuantity(variant.id, 0);
   }
 }

@@ -1,11 +1,12 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { ApiAction } from '@shared/api/utils/api-action';
 import { CouponEditor } from '@master/components/coupon-editor/coupon-editor';
-import { Coupon } from '@master/models/coupon.model';
+import { Coupon, CouponDraft } from '@master/models/coupon.model';
 import { CouponService } from '@master/services/coupon.service';
 import { describeCoupon } from '@master/utils/describe-coupon';
+import { DepartmentChoiceService } from '@modules/products/categories/services/department-choice.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { ToggleField } from '@shared/components/toggle-field/toggle-field';
-import { SessionService } from '@users/core/services/session.service';
 
 /** Coupons a seller gives on the own products. The seller pays for them. */
 @Component({
@@ -16,24 +17,18 @@ import { SessionService } from '@users/core/services/session.service';
 })
 export class SellerCouponsPage {
   private readonly coupon = inject(CouponService);
-  private readonly session = inject(SessionService);
-  protected readonly sellerId = this.session.sellerId;
-  protected readonly coupons = computed(() =>
-    this.coupon.coupons().filter(({ seller }) => seller?.id === this.sellerId()),
-  );
-  protected readonly problem = signal('');
+  protected readonly coupons = this.coupon.list('seller');
+  protected readonly departments = inject(DepartmentChoiceService).list().value;
+  protected readonly action = new ApiAction();
   protected readonly describe = describeCoupon;
 
-  protected save(coupon: Coupon): void {
-    const existing = this.coupon.coupons().find(({ id }) => id === coupon.id);
-    const isTaken = !!existing && existing.seller?.id !== this.sellerId();
-    this.problem.set(isTaken ? `The code ${coupon.id} is already used. Choose another one.` : '');
-    if (isTaken) return;
-    const name = this.session.sessionOf('seller')?.name ?? '';
-    this.coupon.save({ ...coupon, seller: { id: this.sellerId(), name } });
+  protected async add(draft: CouponDraft, editor: CouponEditor): Promise<void> {
+    if (await this.action.run(() => this.coupon.add('seller', draft))) editor.clear();
+    this.coupons.reload();
   }
 
-  protected setActive(id: string, isActive: boolean): void {
-    this.coupon.setActive(id, isActive);
+  protected async setActive(coupon: Coupon, isActive: boolean): Promise<void> {
+    await this.action.run(() => this.coupon.setActive('seller', coupon, isActive));
+    this.coupons.reload();
   }
 }

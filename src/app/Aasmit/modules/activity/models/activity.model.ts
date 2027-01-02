@@ -1,6 +1,5 @@
-/** One change made in the master area. */
+/** One change made in the master area. The API writes it down. */
 export interface Activity {
-  id: string;
   /** Name of the person who was signed in. */
   person: string;
   /** Part of the store, such as "Coupons". */
@@ -8,5 +7,7 @@ export interface Activity {
   recordId: string;
   /** For example "isActive: false". */
   change: string;
-  on: string;
+  /** False when the API refused it. */
+  isDone: boolean;
+  createdAt: string;
 }

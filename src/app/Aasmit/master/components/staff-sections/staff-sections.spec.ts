@@ -12,6 +12,6 @@ describe('StaffSections', () => {
     expect(checked.length).toBe(3);
     checked[0].click();
     clickText(element, 'Save access');
-    expect(saved[0]).toEqual(['/master/returns', '/master/support']);
+    expect(saved[0]).toEqual(['returns', 'support']);
   });
 });

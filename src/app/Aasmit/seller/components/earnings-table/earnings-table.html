@@ -4,7 +4,6 @@
       <thead>
         <tr>
           <th scope="col">Order</th>
-          <th scope="col">Payment</th>
           <th scope="col">Sales</th>
           <th scope="col">Commission</th>
           <th scope="col">Order fee</th>
@@ -15,12 +14,11 @@
         </tr>
       </thead>
       <tbody>
-        @for (item of earnings(); track item.order.id) {
+        @for (item of earnings(); track item.orderNumber) {
           <tr>
             <td>
-              <a [routerLink]="['/seller/orders', item.order.id]">{{ item.order.id }}</a>
+              <a [routerLink]="['/seller/orders', item.orderNumber]">{{ item.orderNumber }}</a>
             </td>
-            <td>{{ paymentText(item.order) }}</td>
             <td>₹{{ item.sales | number }}</td>
             <td>-₹{{ item.commission | number }}</td>
             <td>-₹{{ item.orderFee | number }}</td>

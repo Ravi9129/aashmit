@@ -1,8 +1,10 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { ApiAction } from '@shared/api/utils/api-action';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
-import { GiftCardService } from '../../services/gift-card.service';
+import { TeamGiftCard } from '../../models/team-gift-card.model';
+import { TeamGiftCardService } from '../../services/team-gift-card.service';
 
 /** Every gift card. The code is hidden, so nobody in the team can use it. */
 @Component({
@@ -12,15 +14,12 @@ import { GiftCardService } from '../../services/gift-card.service';
   styleUrl: './master-gift-cards-page.css',
 })
 export class MasterGiftCardsPage {
-  private readonly giftCard = inject(GiftCardService);
-  protected readonly cards = this.giftCard.cards;
-  protected readonly unused = computed(() =>
-    this.cards()
-      .filter(({ redeemedBy, isBlocked }) => !redeemedBy && !isBlocked)
-      .reduce((sum, { amount }) => sum + amount, 0),
-  );
+  private readonly giftCard = inject(TeamGiftCardService);
+  protected readonly cards = this.giftCard.list();
+  protected readonly action = new ApiAction();
 
-  protected setBlocked(id: string, isBlocked: boolean): void {
-    this.giftCard.setBlocked(id, isBlocked);
+  protected async setBlocked({ giftCardId, isBlocked }: TeamGiftCard): Promise<void> {
+    await this.action.run(() => this.giftCard.setBlocked(giftCardId, !isBlocked));
+    this.cards.reload();
   }
 }

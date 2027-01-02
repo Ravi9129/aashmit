@@ -29,25 +29,16 @@ export function sampleOrder(changes: Partial<Order> = {}): Order {
         price: ring.price,
         quantity: 2,
         discount: 98,
-        commissionPercent: 10,
       },
     ],
     shipping: 0,
+    totals: {
+      subtotal: 1398,
+      value: 1300,
+    } as Order['totals'],
     paymentMethod: 'cash-on-delivery',
     status: 'placed',
     events: [{ status: 'placed', on: '2026-12-23T10:00:00.000Z' }],
     ...changes,
   };
-}
-
-/** Moves an order from placed to delivered through every step. */
-export function deliver(
-  orders: { advance(id: string, status: Order['status'], shipment?: Order['shipment']): void },
-  id = 'AAS-TEST',
-): void {
-  orders.advance(id, 'confirmed');
-  orders.advance(id, 'packed');
-  orders.advance(id, 'shipped', { courierName: 'Test Courier', trackingNumber: 'T1' });
-  orders.advance(id, 'out-for-delivery');
-  orders.advance(id, 'delivered');
 }

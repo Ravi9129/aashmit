@@ -1,36 +1,56 @@
-<app-console-page heading="Products" description="Approve what sellers add, or hide a product.">
+<app-console-page
+  heading="Products"
+  description="Approve what sellers add, or hide a product."
+  [problem]="action.problem() || products.problem()"
+>
+  <input
+    #field
+    type="search"
+    placeholder="Product name"
+    aria-label="Search products"
+    (change)="search(field.value)"
+  />
   <label>
     Status
-    <select #select (change)="status.set(select.value)">
+    <select #select [value]="chosenStatus()" (change)="choose(select.value)">
       <option value="">All</option>
       @for (option of statuses; track option.value) {
-        <option [value]="option.value">{{ option.label }}</option>
+        <option [value]="option.value" [selected]="option.value === chosenStatus()">
+          {{ option.label }}
+        </option>
       }
     </select>
   </label>
-  @for (product of products(); track product.id) {
+  @for (product of products.value().items; track product.productId) {
     <app-listed-product-row [product]="product">
-      <span class="muted">{{ product.sellerName }}</span>
+      <span class="muted">{{ product.storeName }}</span>
       @if (product.status === 'in-review') {
-        <button type="button" class="button button--small" (click)="setStatus(product.id, 'live')">
+        <button
+          type="button"
+          class="button button--small"
+          (click)="setStatus(product.productId, 'live')"
+        >
           Approve
         </button>
-        <button type="button" class="text-button" (click)="rejectingId.set(product.id)">
+        <button type="button" class="text-button" (click)="rejectingId.set(product.productId)">
           Do not approve
         </button>
       } @else if (product.status === 'live') {
-        <button type="button" class="text-button" (click)="setStatus(product.id, 'hidden')">
+        <button type="button" class="text-button" (click)="setStatus(product.productId, 'hidden')">
           Hide
         </button>
       } @else if (product.status === 'hidden') {
-        <button type="button" class="text-button" (click)="setStatus(product.id, 'live')">
+        <button type="button" class="text-button" (click)="setStatus(product.productId, 'live')">
           Show again
         </button>
       }
     </app-listed-product-row>
   } @empty {
-    <app-empty-state heading="No products here" />
+    @if (products.isLoaded()) {
+      <app-empty-state heading="No products here" />
+    }
   }
+  <app-pager [total]="products.value().total" [pageSize]="pageSize" [(page)]="page" />
   <app-reason-dialog
     heading="What should the seller correct?"
     actionLabel="Send to seller"

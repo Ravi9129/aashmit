@@ -1,26 +1,19 @@
-@if (summary(); as item) {
+@if (summary.value(); as item) {
   <app-product-listing
-    [heading]="item.name + ' store'"
-    [description]="
-      item.products.length +
-      (item.products.length === 1 ? ' product' : ' products') +
-      ' in one place.'
-    "
-    [products]="item.products"
+    [heading]="item.storeName + ' store'"
+    description="Everything from this store in one place."
+    [scope]="{ store: item.slug }"
     [categories]="[]"
     [sort]="sort()"
   >
     <div class="actions facts">
-      <app-follow-button [sellerId]="item.id" />
-      @if (item.reviewCount) {
-        <app-star-rating [rating]="item.rating" [count]="item.reviewCount" />
-      }
+      <app-follow-button [sellerId]="item.sellerId" />
       @if (followers()) {
         <span>{{ followers() }} {{ followers() === 1 ? 'follower' : 'followers' }}</span>
       }
     </div>
   </app-product-listing>
-} @else {
+} @else if (!summary.isLoading()) {
   <div class="container">
     <app-empty-state class="panel" heading="This store is not available">
       <a class="button" routerLink="/products">See all products</a>

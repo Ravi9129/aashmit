@@ -7,4 +7,7 @@
   </div>
   <ng-content select="[actions]" />
 </header>
+@if (problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
 <div class="panel"><ng-content /></div>

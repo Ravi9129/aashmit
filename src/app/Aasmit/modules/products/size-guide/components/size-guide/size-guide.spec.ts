@@ -1,5 +1,5 @@
 import { render } from '@shared/testing/render';
-import { SIZE_GUIDES } from '../../data/size-guide.data';
+import { SIZE_GUIDES } from '../../testing/sample-size-guides';
 import { SizeGuide } from './size-guide';
 
 describe('SizeGuide', () => {

@@ -1,5 +1,5 @@
 export interface Courier {
-  id: string;
+  courierId: number;
   name: string;
   phone: string;
   isActive: boolean;

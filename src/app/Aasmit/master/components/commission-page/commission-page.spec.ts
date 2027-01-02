@@ -1,18 +1,27 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeApi } from '@shared/testing/fake-api';
 import { fill, render } from '@shared/testing/render';
-import { MarketplaceSettingsService } from '../../services/marketplace-settings.service';
+import { signInAs } from '@shared/testing/sign-in-as';
 import { CommissionPage } from './commission-page';
 
 describe('CommissionPage', () => {
-  it('sets one category and clears it again', async () => {
+  it('changes one category and puts it back on the default', async () => {
     localStorage.clear();
-    const { fixture, element } = await render(CommissionPage);
-    const settings = TestBed.inject(MarketplaceSettingsService);
-    const hoodies = element.querySelectorAll('label')[1];
-    fill(hoodies, 'input', '15');
-    await fixture.whenStable();
-    expect(settings.commissionPercent('hoodies')).toBe(15);
-    fill(hoodies, 'input', '');
-    expect(settings.commissionPercent('hoodies')).toBe(10);
+    signInAs({ role: 'master' });
+    fakeApi()
+      .on('GET /master/commission', { defaultCommissionPercent: 10 })
+      .on('GET /master/commission/categories', [
+        { categoryId: 3, label: 'Hoodies', departmentLabel: 'Clothing', commissionPercent: null },
+      ])
+      .on('PUT /master/commission/categories/3');
+    const { element } = await render(CommissionPage);
+    await vi.waitFor(() => expect(element.textContent).toContain('Hoodies'));
+    fill(element, '.categories input', '15');
+    fill(element, '.categories input', '');
+    await vi.waitFor(() =>
+      expect(fakeApi().bodies('PUT /master/commission/categories/3')).toEqual([
+        { commissionPercent: 15 },
+        { commissionPercent: null },
+      ]),
+    );
   });
 });

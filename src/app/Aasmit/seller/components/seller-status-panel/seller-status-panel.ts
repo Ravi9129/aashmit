@@ -1,9 +1,10 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { StatusBadge } from '@shared/components/status-badge/status-badge';
 import { SELLER_STATUS_LABELS } from '../../data/seller-status.data';
-import { SellerAccount, SellerDetails } from '../../models/seller-account.model';
-import { SellerAccountService } from '../../services/seller-account.service';
+import { SellerCompany, SellerCompanyDetails } from '../../models/seller-company.model';
+import { SellerCompanyService } from '../../services/seller-company.service';
 import { SellerForm } from '../seller-form/seller-form';
 
 /** For sellers who are waiting, not approved or stopped. */
@@ -15,11 +16,18 @@ import { SellerForm } from '../seller-form/seller-form';
   styleUrl: './seller-status-panel.css',
 })
 export class SellerStatusPanel {
-  private readonly sellerAccount = inject(SellerAccountService);
-  readonly seller = input.required<SellerAccount>();
+  private readonly sellerCompany = inject(SellerCompanyService);
+  readonly seller = input.required<SellerCompany>();
   protected readonly status = computed(() => SELLER_STATUS_LABELS[this.seller().status]);
 
-  protected resend(details: SellerDetails): void {
-    this.sellerAccount.updateDetails(this.seller().id, details);
+  protected readonly problem = signal('');
+
+  protected async resend(details: SellerCompanyDetails): Promise<void> {
+    this.problem.set('');
+    try {
+      await this.sellerCompany.saveDetails(details);
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    }
   }
 }

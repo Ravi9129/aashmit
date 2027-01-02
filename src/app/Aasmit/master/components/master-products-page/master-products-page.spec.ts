@@ -1,24 +1,19 @@
-import { TestBed } from '@angular/core/testing';
-import { ListedProductService } from '@modules/products/catalog/services/listed-product.service';
-import { clickText, fill, render } from '@shared/testing/render';
-import { stubDialog } from '@shared/testing/stub-dialog';
+import { fakeApi } from '@shared/testing/fake-api';
+import { clickText, render } from '@shared/testing/render';
+import { sampleTeamProduct } from '@modules/products/catalog/testing/sample-team-product';
 import { MasterProductsPage } from './master-products-page';
 
 describe('MasterProductsPage', () => {
-  it('approves or sends back a waiting product', async () => {
-    localStorage.clear();
-    stubDialog();
-    const { fixture, element } = await render(MasterProductsPage);
-    const product = () => TestBed.inject(ListedProductService).productById('meera-pearl-strand')!;
-    expect(element.querySelector('app-listed-product-row')?.textContent).toContain('Pearl Look');
-    clickText(element, 'Do not approve');
-    await fixture.whenStable();
-    fill(element, 'dialog textarea', 'Add a clear photo');
-    clickText(element, 'Send to seller');
-    expect(product()).toMatchObject({ status: 'rejected', statusReason: 'Add a clear photo' });
-    TestBed.inject(ListedProductService).save(product());
-    await fixture.whenStable();
+  it('approves a product that waits', async () => {
+    fakeApi()
+      .on('GET /master/products', { items: [sampleTeamProduct({ status: 'in-review' })], total: 1 })
+      .on('PUT /master/products/3/status', sampleTeamProduct());
+    const { fixture, element } = await render(MasterProductsPage, { status: 'in-review' });
+    expect(fakeApi().requests[0].query).toContain('status=in-review');
     clickText(element, 'Approve');
-    expect(product().status).toBe('live');
+    await fixture.whenStable();
+    expect(fakeApi().bodies('PUT /master/products/3/status')).toEqual([
+      { status: 'live', reason: '' },
+    ]);
   });
 });

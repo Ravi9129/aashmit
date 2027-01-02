@@ -29,3 +29,11 @@ export function clickText(element: HTMLElement, text: string): void {
   if (!target) throw new Error(`No button or link says "${text}"`);
   target.click();
 }
+
+/** Types the same into every field that fits. */
+export function fillAll(element: HTMLElement, selector: string, value: string): void {
+  element.querySelectorAll<HTMLInputElement>(selector).forEach((field) => {
+    field.value = value;
+    field.dispatchEvent(new Event('input'));
+  });
+}

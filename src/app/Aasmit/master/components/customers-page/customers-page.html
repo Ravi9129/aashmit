@@ -1,12 +1,16 @@
-<app-console-page heading="Customers" description="Everyone who has ordered, newest order first.">
+<app-console-page
+  heading="Customers"
+  description="Everyone who has ordered, newest order first."
+  [problem]="customers.problem()"
+>
   <input
     #field
     type="search"
     placeholder="Search name, phone or city"
     aria-label="Search customers"
-    (input)="search.set(field.value)"
+    (change)="search(field.value)"
   />
-  @if (customers().length) {
+  @if (customers.value().items.length) {
     <div class="table-scroll">
       <table class="data-table">
         <thead>
@@ -22,10 +26,10 @@
           </tr>
         </thead>
         <tbody>
-          @for (item of customers(); track item.id) {
+          @for (item of customers.value().items; track item.customerId) {
             <tr>
               <td>
-                <a [routerLink]="['/master/customers', item.id]">{{ item.name }}</a>
+                <a [routerLink]="['/master/customers', item.customerId]">{{ item.fullName }}</a>
               </td>
               <td>{{ item.phone }}</td>
               <td>{{ item.city }}</td>
@@ -33,13 +37,14 @@
               <td>{{ item.cancelled }}</td>
               <td>{{ item.returned }}</td>
               <td>₹{{ item.spent | number }}</td>
-              <td>{{ item.lastOrderOn | date: 'd MMM y' }}</td>
+              <td>{{ item.lastOrderAt | date: 'd MMM y' }}</td>
             </tr>
           }
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (customers.isLoaded()) {
     <app-empty-state heading="No customers here" />
   }
+  <app-pager [total]="customers.value().total" [pageSize]="pageSize" [(page)]="page" />
 </app-console-page>

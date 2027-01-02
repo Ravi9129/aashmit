@@ -1,7 +1,5 @@
-import { Component, computed, input, output } from '@angular/core';
-import { ReviewTopicId } from '../../data/review-topics.data';
-import { ProductReview } from '../../models/review.model';
-import { reviewHighlights } from '../../utils/review-topics';
+import { Component, input, output } from '@angular/core';
+import { ReviewHighlight } from '../../models/store-review.model';
 
 /** What the reviews talk about most. A click shows only those reviews. */
 @Component({
@@ -10,8 +8,8 @@ import { reviewHighlights } from '../../utils/review-topics';
   styleUrl: './review-highlights.css',
 })
 export class ReviewHighlights {
-  readonly reviews = input.required<readonly ProductReview[]>();
-  readonly selected = input<ReviewTopicId | null>(null);
-  readonly changed = output<ReviewTopicId | null>();
-  protected readonly highlights = computed(() => reviewHighlights(this.reviews()));
+  readonly highlights = input.required<readonly ReviewHighlight[]>();
+  readonly selected = input<number | null>(null);
+  /** Null shows every review again. */
+  readonly changed = output<number | null>();
 }

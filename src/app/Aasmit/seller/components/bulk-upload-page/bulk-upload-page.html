@@ -1,6 +1,7 @@
 <app-console-page
   heading="Add many products"
   description="Fill the example file in Excel or Google Sheets, save it as CSV and choose it here."
+  [problem]="choices.problem()"
 >
   <a actions routerLink="/seller/products">All products</a>
   <p class="actions">
@@ -8,7 +9,14 @@
       >Download example file</a
     >
     <label for="bulk-file">Choose your file</label>
-    <input #field id="bulk-file" type="file" accept=".csv,text/csv" (change)="open(field)" />
+    <input
+      #field
+      id="bulk-file"
+      type="file"
+      accept=".csv,text/csv"
+      [disabled]="!choices.isLoaded()"
+      (change)="open(field)"
+    />
   </p>
   @if (problem(); as text) {
     <p class="problem" role="alert">{{ text }}</p>
@@ -40,7 +48,12 @@
       </table>
     </div>
     <div>
-      <button type="button" class="button" [disabled]="!ready().length" (click)="addAll()">
+      <button
+        type="button"
+        class="button"
+        [disabled]="!ready().length || action.isBusy()"
+        (click)="addAll()"
+      >
         Add {{ ready().length }} {{ ready().length === 1 ? 'product' : 'products' }}
       </button>
     </div>

@@ -1,6 +1,7 @@
 <app-console-page
   heading="Aasmit earnings"
   description="Delivered orders only. GST, courier bills, wallet gifts and salaries are not taken off."
+  [problem]="summary.problem()"
 >
   <div class="actions">
     @for (period of periods; track period.days) {
@@ -15,7 +16,7 @@
       </button>
     }
   </div>
-  <p class="muted">{{ summary().orders }} delivered orders</p>
+  <p class="muted">{{ summary.value().orders }} delivered orders</p>
   <table class="data-table">
     <tbody>
       @for (row of rows(); track row.label) {
@@ -28,7 +29,7 @@
     <tfoot>
       <tr>
         <th scope="row">Left</th>
-        <td>{{ summary().left < 0 ? '-' : '' }}₹{{ abs(summary().left) | number }}</td>
+        <td>{{ left() < 0 ? '-' : '' }}₹{{ abs(left()) | number }}</td>
       </tr>
     </tfoot>
   </table>

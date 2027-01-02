@@ -1,11 +1,12 @@
 import { rupees } from '@shared/utils/rupees';
-import { SITE_CONFIG } from '@shared/data/site.config';
+import { StoreDetails } from '@shared/models/store-details.model';
 import { StorePolicy } from '@master/models/marketplace-settings.model';
 import { FaqTopic } from '../models/faq.model';
 
-const { supportEmail } = SITE_CONFIG;
-
-export const faqTopics = ({ freeShippingAbove, returnWindowDays }: StorePolicy): FaqTopic[] => [
+export const faqTopics = (
+  { freeShippingAbove, returnWindowDays }: StorePolicy,
+  { supportEmail }: StoreDetails,
+): FaqTopic[] => [
   {
     id: 'orders',
     title: 'Orders and payment',
@@ -42,7 +43,7 @@ export const faqTopics = ({ freeShippingAbove, returnWindowDays }: StorePolicy):
       },
       {
         question: 'My order is late. What should I do?',
-        answer: `Check the tracking in Your orders first. If nothing has moved for some days, write to ${supportEmail} with your order number and we will follow up with the courier.`,
+        answer: `Check the tracking in Your orders first. If nothing has moved for some days, write to ${supportEmail || 'us'} with your order number and we will follow up with the courier.`,
       },
     ],
   },

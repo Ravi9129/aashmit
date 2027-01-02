@@ -12,13 +12,13 @@
         </tr>
       </thead>
       <tbody>
-        @for (item of deposits(); track item.id) {
+        @for (item of deposits(); track item.cashDepositId) {
           <tr>
             <td>{{ item.courierName }}</td>
             <td>₹{{ item.amount | number }}</td>
-            <td>{{ item.orderIds.join(', ') }}</td>
+            <td>{{ item.orderNumbers.join(', ') }}</td>
             <td>{{ item.reference }}</td>
-            <td>{{ item.sentOn | date: 'd MMM y' }}</td>
+            <td>{{ item.sentAt | date: 'd MMM y' }}</td>
             <td>
               <app-status-badge
                 [label]="labels[item.status].label"
@@ -29,10 +29,18 @@
               }
               @if (mayDecide() && item.status === 'sent') {
                 <div class="actions">
-                  <button type="button" class="button button--small" (click)="confirm(item.id)">
+                  <button
+                    type="button"
+                    class="button button--small"
+                    (click)="confirmed.emit(item.cashDepositId)"
+                  >
                     Money received
                   </button>
-                  <button type="button" class="text-button" (click)="rejectingId.set(item.id)">
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="rejectingId.set(item.cashDepositId)"
+                  >
                     Not received
                   </button>
                 </div>

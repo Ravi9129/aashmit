@@ -1,6 +1,5 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
 import { UserRole } from '../models/session.model';
 import { signInPath } from '../utils/account-paths';
 import { SessionService } from '../services/session.service';
@@ -10,8 +9,7 @@ export function roleGuard(role: UserRole): CanActivateFn {
   return (_route, state) => {
     const session = inject(SessionService);
     const router = inject(Router);
-    // These pages are rendered only in the browser, so saved data can load before they open.
-    inject(LocalCollectionService).restoreAll();
+    // These pages are rendered only in the browser, where the sign-in is kept.
     session.restore();
     return (
       !!session.sessionOf(role) ||

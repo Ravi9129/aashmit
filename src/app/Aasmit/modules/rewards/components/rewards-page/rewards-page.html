@@ -5,47 +5,44 @@
 />
 <div class="container stack">
   <div class="tiles">
-    <app-stat-tile label="Ready to use" [value]="balance()" path="/products" />
-    <app-stat-tile label="Coming soon" [value]="waiting()" path="/orders" />
+    <app-stat-tile label="Ready to use" [value]="points.value().balance" path="/products" />
   </div>
   <p class="muted">
     @if (settings().rewardPoints) {
-      You earn {{ percent() }}% of what you pay for products, thanks to your
+      You earn {{ points.value().percent }}% of what you pay for products, thanks to your
       <a routerLink="/membership">membership</a>. Points are ready when the return days of an order
       are over.
     } @else {
       New orders do not earn points now. You can still see your old points here.
     }
   </p>
-  @if (entries().length) {
+  @if (points.value().entries.items.length) {
     <div class="panel table-scroll">
       <table class="data-table">
         <thead>
           <tr>
-            <th scope="col">Order</th>
-            <th scope="col">Earned</th>
-            <th scope="col">Used</th>
+            <th scope="col">Date</th>
+            <th scope="col">What</th>
+            <th scope="col">Points</th>
           </tr>
         </thead>
         <tbody>
-          @for (entry of entries(); track entry.order.id) {
+          @for (entry of points.value().entries.items; track entry.pointEntryId) {
             <tr>
+              <td>{{ entry.createdAt | date: 'd MMM y' }}</td>
               <td>
-                <a [routerLink]="['/orders', entry.order.id]">{{ entry.order.id }}</a>
-              </td>
-              <td>
-                {{ entry.earned | number }}
-                @if (entry.isWaiting) {
-                  <span class="muted">(not ready yet)</span>
+                {{ labels[entry.reason] }}
+                @if (entry.orderNumber; as orderNumber) {
+                  <a [routerLink]="['/orders', orderNumber]">{{ orderNumber }}</a>
                 }
               </td>
-              <td>{{ entry.used | number }}</td>
+              <td>{{ entry.points > 0 ? '+' : '' }}{{ entry.points | number }}</td>
             </tr>
           }
         </tbody>
       </table>
     </div>
-  } @else {
+  } @else if (points.isLoaded()) {
     <app-empty-state
       class="panel"
       heading="No points yet"

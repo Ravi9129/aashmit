@@ -1,6 +1,6 @@
 import { Component, effect, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { BankAccount, BankDetails } from '../../models/bank-account.model';
+import { BankDetails, SavedBankAccount } from '../../models/bank-account.model';
 import { FormField } from '../form-field/form-field';
 
 /** Bank account of a seller or vendor. */
@@ -12,7 +12,7 @@ import { FormField } from '../form-field/form-field';
   styleUrl: './bank-account-form.css',
 })
 export class BankAccountForm {
-  readonly account = input<BankAccount>();
+  readonly account = input<SavedBankAccount | null>();
   readonly saved = output<BankDetails>();
 
   private readonly fb = inject(NonNullableFormBuilder);
@@ -25,7 +25,7 @@ export class BankAccountForm {
   constructor() {
     effect(() => {
       const account = this.account();
-      if (account) this.form.patchValue(account);
+      if (account) this.form.patchValue({ holderName: account.holderName, ifsc: account.ifsc });
     });
   }
 

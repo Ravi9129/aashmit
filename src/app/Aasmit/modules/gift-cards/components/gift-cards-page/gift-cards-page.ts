@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { RouterLink } from '@angular/router';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { OnlinePayment } from '@modules/orders/models/order.model';
+import { PaymentFailure, PaymentRequest } from '@modules/payments/models/payment.model';
 import { OnlinePaymentWindow } from '@modules/payments/components/online-payment/online-payment';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SessionService } from '@users/core/services/session.service';
 import { GiftCardDetails } from '../../models/gift-card.model';
 import { GiftCardService } from '../../services/gift-card.service';
 import { GiftCardForm } from '../gift-card-form/gift-card-form';
@@ -19,34 +19,32 @@ import { GiftCardTile } from '../gift-card-tile/gift-card-tile';
 })
 export class GiftCardsPage {
   private readonly giftCard = inject(GiftCardService);
-  private readonly customerId = inject(SessionService).customerId;
-  protected readonly settings = inject(MarketplaceSettingsService).settings;
 
+  protected readonly settings = inject(MarketplaceSettingsService).settings;
   protected readonly parents = [{ label: 'My account', path: '/dashboard' }];
-  protected readonly cards = computed(() => this.giftCard.boughtBy(this.customerId()));
-  /** The card that is being paid. */
-  protected readonly details = signal<GiftCardDetails | null>(null);
-  protected readonly paymentRequest = computed(() => {
-    const details = this.details();
-    return details && { amount: details.amount, description: 'Gift card' };
-  });
+  protected readonly cards = this.giftCard.cards.value;
+  /** Set while the shopper pays. */
+  protected readonly paymentRequest = signal<PaymentRequest | null>(null);
   protected readonly message = signal('');
 
-  protected pay(details: GiftCardDetails): void {
+  protected async pay(details: GiftCardDetails): Promise<void> {
     this.message.set('');
-    this.details.set(details);
+    try {
+      const { payment } = await this.giftCard.buy(details);
+      this.paymentRequest.set({ payment, description: 'Gift card' });
+    } catch (error) {
+      this.message.set(apiErrorMessage(error));
+    }
   }
 
-  protected finish({ reference }: OnlinePayment): void {
-    const details = this.details();
-    if (!details) return;
-    this.giftCard.create(this.customerId(), details, reference);
-    this.details.set(null);
+  protected finish(): void {
+    this.paymentRequest.set(null);
     this.message.set('Your gift card is ready. Copy the code and send it.');
+    this.giftCard.cards.reload();
   }
 
-  protected fail(reason: string): void {
-    this.details.set(null);
+  protected fail({ reason }: PaymentFailure): void {
+    this.paymentRequest.set(null);
     this.message.set(reason);
   }
 }

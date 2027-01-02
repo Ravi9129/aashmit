@@ -1,8 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { ConsolePage } from '@shared/components/console-page/console-page';
-import { SessionService } from '@users/core/services/session.service';
-import { SellerDetails } from '../../models/seller-account.model';
-import { SellerAccountService } from '../../services/seller-account.service';
+import { SellerCompanyDetails } from '../../models/seller-company.model';
+import { SellerCompanyService } from '../../services/seller-company.service';
 import { HolidayMode } from '../holiday-mode/holiday-mode';
 import { SellerForm } from '../seller-form/seller-form';
 
@@ -13,13 +13,20 @@ import { SellerForm } from '../seller-form/seller-form';
   styleUrl: './store-details-page.css',
 })
 export class StoreDetailsPage {
-  private readonly sellerAccount = inject(SellerAccountService);
-  private readonly sellerId = inject(SessionService).sellerId;
-  protected readonly seller = computed(() => this.sellerAccount.sellerById(this.sellerId()));
-  protected readonly isSaved = signal(false);
+  private readonly sellerCompany = inject(SellerCompanyService);
 
-  protected save(details: SellerDetails): void {
-    this.sellerAccount.updateDetails(this.sellerId(), details);
-    this.isSaved.set(true);
+  protected readonly company = this.sellerCompany.company;
+  protected readonly isSaved = signal(false);
+  protected readonly problem = signal('');
+
+  protected async save(details: SellerCompanyDetails): Promise<void> {
+    this.isSaved.set(false);
+    this.problem.set('');
+    try {
+      await this.sellerCompany.saveDetails(details);
+      this.isSaved.set(true);
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    }
   }
 }

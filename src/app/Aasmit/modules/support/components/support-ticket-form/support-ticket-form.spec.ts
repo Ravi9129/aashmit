@@ -11,6 +11,6 @@ describe('SupportTicketForm', () => {
     fill(element, 'input', 'Late order');
     fill(element, 'textarea', 'Where is it?');
     clickText(element, 'Send');
-    expect(sent).toEqual([{ subject: 'Late order', orderId: '', text: 'Where is it?' }]);
+    expect(sent).toEqual([{ subject: 'Late order', orderNumber: '', text: 'Where is it?' }]);
   });
 });

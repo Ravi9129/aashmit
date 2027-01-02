@@ -1,0 +1,107 @@
+@if (limits.problem() || action.problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
+@if (limits.value()) {
+  <form class="stack" [formGroup]="form" (ngSubmit)="save()">
+    <div class="field-grid">
+      <app-form-field
+        label="Most pieces of one option in a bag"
+        type="number"
+        [control]="form.controls.maximumQuantity"
+      />
+      <app-form-field
+        label="Low stock warning from"
+        type="number"
+        [hint]="'Shoppers see “Only 3 left”'"
+        [control]="form.controls.lowStock"
+      />
+      <app-form-field
+        label="Sponsored products at the start of a list"
+        type="number"
+        [control]="form.controls.sponsoredFirst"
+      />
+      <app-form-field
+        label="Most of an order that points can pay (%)"
+        type="number"
+        [control]="form.controls.pointsSharePercent"
+      />
+      <app-form-field
+        label="Days that count for the membership level"
+        type="number"
+        [control]="form.controls.membershipDays"
+      />
+      <app-form-field
+        label="Days added to the delivery time"
+        type="number"
+        [hint]="'Shoppers see the later day'"
+        [control]="form.controls.dispatchDays"
+      />
+      <app-form-field
+        label="Days a seller has to pack"
+        type="number"
+        [hint]="'New orders only'"
+        [control]="form.controls.packingDays"
+      />
+      <app-form-field
+        label="Days a shopper can move the delivery"
+        type="number"
+        [control]="form.controls.laterDays"
+      />
+      <app-form-field
+        label="Delivery tries before an order is cancelled"
+        type="number"
+        [control]="form.controls.deliveryTries"
+      />
+      <app-form-field
+        label="Packed late is a problem above (%)"
+        type="number"
+        [control]="form.controls.latePercent"
+      />
+      <app-form-field
+        label="Cancelled is a problem above (%)"
+        type="number"
+        [control]="form.controls.cancelledPercent"
+      />
+      <app-form-field
+        label="Returned is a problem above (%)"
+        type="number"
+        [control]="form.controls.returnedPercent"
+      />
+      <app-form-field
+        label="Low reviews below (stars)"
+        type="number"
+        [control]="form.controls.lowestRating"
+      />
+      <app-form-field
+        label="Check discounts from (%)"
+        type="number"
+        [hint]="'It may be a typing mistake'"
+        [control]="form.controls.bigDiscountPercent"
+      />
+      <app-form-field
+        label="Check shoppers from this many cancelled or returned orders"
+        type="number"
+        [control]="form.controls.problemOrders"
+      />
+      <app-form-field
+        label="Stock planning: days of sales to look at"
+        type="number"
+        [control]="form.controls.salesDays"
+      />
+      <app-form-field
+        label="Stock planning: days the stock should last"
+        type="number"
+        [control]="form.controls.stockDays"
+      />
+      <app-form-field
+        label="Stock planning: smallest stock to keep"
+        type="number"
+        [control]="form.controls.minimumStock"
+      />
+    </div>
+    <div class="actions">
+      <button type="submit" class="button" [disabled]="action.isBusy()">Save limits</button>
+      <span role="status">{{ isSaved() ? 'Saved.' : '' }}</span>
+    </div>
+  </form>
+}

@@ -4,13 +4,15 @@ import { RefundList } from './refund-list';
 describe('RefundList', () => {
   it('asks for a UPI ID when it is missing', async () => {
     const refund = {
-      orderId: 'A',
-      customerId: 'c',
-      customerName: 'C',
-      reason: 'Product returned',
+      refundId: 1,
+      orderNumber: '10000001',
+      reason: 'product-returned',
       amount: 650,
+      status: 'due',
+      needsAccount: true,
       destination: '',
-      state: 'needs-account',
+      reference: '',
+      paidAt: null,
     };
     const { element } = await render(RefundList, { refunds: [refund] });
     expect(element.textContent).toContain('₹650');

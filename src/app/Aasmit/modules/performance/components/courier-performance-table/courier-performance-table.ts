@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
-import { CourierPerformanceService } from '../../services/courier-performance.service';
+import { PerformanceService } from '../../services/performance.service';
 
 /** One line for each courier. */
 @Component({
@@ -10,5 +10,7 @@ import { CourierPerformanceService } from '../../services/courier-performance.se
   styleUrl: './courier-performance-table.css',
 })
 export class CourierPerformanceTable {
-  protected readonly couriers = inject(CourierPerformanceService).couriers;
+  readonly scope = input.required<'delivery' | 'all'>();
+
+  protected readonly couriers = inject(PerformanceService).couriers(this.scope);
 }

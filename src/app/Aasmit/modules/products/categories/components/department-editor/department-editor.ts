@@ -1,8 +1,7 @@
 import { Component, effect, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
-import { Department } from '@shared/models/product.model';
-import { DepartmentDraft } from '../../models/category-record.model';
+import { DepartmentDraft, DepartmentRecord } from '../../models/category-record.model';
 
 /** Name and short text of a new or existing department. */
 @Component({
@@ -12,7 +11,7 @@ import { DepartmentDraft } from '../../models/category-record.model';
   styleUrl: './department-editor.css',
 })
 export class DepartmentEditor {
-  readonly department = input<Department>();
+  readonly department = input<DepartmentRecord>();
   readonly saved = output<DepartmentDraft>();
 
   private readonly fb = inject(NonNullableFormBuilder);
@@ -36,11 +35,6 @@ export class DepartmentEditor {
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const { label, description } = this.form.getRawValue();
-    const slug = this.department()?.slug;
-    this.saved.emit({
-      label: label.trim(),
-      description: description.trim(),
-      ...(slug && { slug }),
-    });
+    this.saved.emit({ label: label.trim(), description: description.trim() });
   }
 }

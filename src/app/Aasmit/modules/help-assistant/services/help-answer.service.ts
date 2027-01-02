@@ -3,8 +3,7 @@ import { MarketplaceSettingsService } from '@master/services/marketplace-setting
 import { PinCodeService } from '@modules/delivery/services/pin-code.service';
 import { ORDER_STATUS_LABELS } from '@modules/orders/data/order-status.data';
 import { Order } from '@modules/orders/models/order.model';
-import { OrderService } from '@modules/orders/services/order.service';
-import { ReturnRequestService } from '@modules/orders/services/return-request.service';
+import { CustomerOrderService } from '@modules/orders/services/customer-order.service';
 import { rupees } from '@shared/utils/rupees';
 import { SessionService } from '@users/core/services/session.service';
 import { HELP_TOPICS } from '../data/help-topics.data';
@@ -15,8 +14,7 @@ const MAX_ORDERS = 3;
 /** Answers from the shopper's own orders and the current store rules. It never guesses. */
 @Injectable({ providedIn: 'root' })
 export class HelpAnswerService {
-  private readonly order = inject(OrderService);
-  private readonly returnRequest = inject(ReturnRequestService);
+  private readonly orders = inject(CustomerOrderService).list(() => ({ pageSize: 20 })).value;
   private readonly pin = inject(PinCodeService);
   private readonly settings = inject(MarketplaceSettingsService).settings;
   private readonly customerId = inject(SessionService).customerId;
@@ -33,13 +31,13 @@ export class HelpAnswerService {
         return this.track();
       case 'cancel':
         return this.ofOrders(
-          this.orders().filter((order) => this.order.canCancel(order)),
+          this.orders().items.filter((order) => order.canCancel),
           'You can cancel until the courier has the parcel, and change the address until it is packed. Open the order:',
           'No order can be cancelled or changed now. After delivery, use a return.',
         );
       case 'return':
         return this.ofOrders(
-          this.orders().filter((order) => this.returnRequest.canRequest(order)),
+          this.orders().items.filter((order) => order.canReturn),
           'These orders can be returned or exchanged. Open one and choose Return or exchange:',
           `You can return within ${this.settings().returnWindowDays} days of delivery. None of your orders can be returned now.`,
         );
@@ -71,10 +69,6 @@ export class HelpAnswerService {
     }
   }
 
-  private orders(): Order[] {
-    return this.customerId() ? this.order.ordersByCustomer(this.customerId()) : [];
-  }
-
   private track(): HelpAnswer {
     if (!this.customerId()) {
       return {
@@ -86,7 +80,7 @@ export class HelpAnswerService {
       };
     }
     return this.ofOrders(
-      this.orders().filter(({ status }) => status !== 'delivered' && status !== 'cancelled'),
+      this.orders().items.filter(({ status }) => status !== 'delivered' && status !== 'cancelled'),
       'These orders are on the way:',
       'You have no order on the way.',
     );
@@ -94,7 +88,7 @@ export class HelpAnswerService {
 
   private receipt(): HelpAnswer {
     const answer = this.ofOrders(
-      this.orders().filter(({ status }) => status !== 'cancelled'),
+      this.orders().items.filter(({ status }) => status !== 'cancelled'),
       'Open a receipt to print it or save it as PDF:',
       'You have no order with a receipt yet.',
     );

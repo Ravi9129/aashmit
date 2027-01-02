@@ -25,7 +25,8 @@
     padding-block: 14px 32px;
   }
 
-  .top {
+  /* The banner takes the whole row while there are no offers. */
+  .top:has(app-offer-cards) {
     grid-template-columns: minmax(0, 1fr) 340px;
   }
 }

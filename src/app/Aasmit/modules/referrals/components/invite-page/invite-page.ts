@@ -1,9 +1,7 @@
 import { DecimalPipe, DOCUMENT } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { SessionService } from '@users/core/services/session.service';
 import { ReferralService } from '../../services/referral.service';
-import { inviteCode } from '../../utils/invite-code';
 
 /** The invite code of the shopper, how it works and who joined. */
 @Component({
@@ -13,14 +11,13 @@ import { inviteCode } from '../../utils/invite-code';
   styleUrl: './invite-page.css',
 })
 export class InvitePage {
-  private readonly referral = inject(ReferralService);
-  private readonly customerId = inject(SessionService).customerId;
+  private readonly invites = inject(ReferralService).invites.value;
   private readonly window = inject(DOCUMENT).defaultView;
 
   protected readonly parents = [{ label: 'My account', path: '/dashboard' }];
-  protected readonly amount = this.referral.amount;
-  protected readonly code = computed(() => inviteCode(this.customerId()));
-  protected readonly rewards = computed(() => this.referral.rewards(this.customerId()));
+  protected readonly amount = computed(() => this.invites().amount);
+  protected readonly code = computed(() => this.invites().code);
+  protected readonly rewards = computed(() => this.invites().rewards);
   protected readonly isCopied = signal(false);
 
   protected share(): void {

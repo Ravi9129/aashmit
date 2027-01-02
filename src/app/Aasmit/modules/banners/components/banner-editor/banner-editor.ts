@@ -4,10 +4,15 @@ import { categoryPath } from '@modules/products/categories/utils/category-path';
 import { FormField } from '@shared/components/form-field/form-field';
 import { PictureField } from '@shared/components/picture-field/picture-field';
 import { Category } from '@shared/models/product.model';
-import { Banner } from '../../models/banner.model';
-import { BannerDraft } from '../../services/banner.service';
+import { Banner, BannerDraft } from '../../models/banner.model';
 
-const EMPTY = { heading: '', text: '', actionLabel: 'Shop now', path: '', background: '#5a0a22' };
+const EMPTY = {
+  heading: '',
+  text: '',
+  actionLabel: 'Shop now',
+  path: '',
+  backgroundColor: '#5a0a22',
+};
 
 /** Words, picture, colour and target of a home page banner, new or saved. */
 @Component({
@@ -27,7 +32,7 @@ export class BannerEditor {
     text: ['', [Validators.required, Validators.maxLength(140)]],
     actionLabel: ['', [Validators.required, Validators.maxLength(24)]],
     path: ['', Validators.required],
-    background: [''],
+    backgroundColor: [''],
   });
   protected readonly imageUrl = signal('');
   protected readonly options = computed(() => {
@@ -57,15 +62,15 @@ export class BannerEditor {
     const isSamePage = words.path === banner?.path;
     this.saved.emit({
       ...words,
-      imageUrl: this.imageUrl() || undefined,
+      imageUrl: this.imageUrl() || null,
       artworks: isSamePage ? banner.artworks : category ? [category.artwork] : [],
     });
     if (!banner) this.fill();
   }
 
   private fill(banner?: Banner): void {
-    const { heading, text, actionLabel, path, background } = banner ?? EMPTY;
-    this.form.reset({ heading, text, actionLabel, path, background });
+    const { heading, text, actionLabel, path, backgroundColor } = banner ?? EMPTY;
+    this.form.reset({ heading, text, actionLabel, path, backgroundColor });
     this.imageUrl.set(banner?.imageUrl ?? '');
   }
 }

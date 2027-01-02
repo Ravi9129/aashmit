@@ -9,14 +9,14 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { CatalogService } from '@modules/products/catalog/services/catalog.service';
-import { ProductFilterService } from '@modules/products/product-list/services/product-filter.service';
-import { SearchLogService } from '@modules/search-insights/services/search-log.service';
 import { Icon } from '@shared/components/icon/icon';
 import { SearchSuggestion } from '../../models/search-suggestion.model';
 import { RecentSearchService } from '../../services/recent-search.service';
 import { SearchSuggestionService } from '../../services/search-suggestion.service';
 import { VoiceSearch } from '../voice-search/voice-search';
+
+/** Milliseconds. */
+const TYPING_REST = 200;
 
 /** Search field with suggestions. Arrow keys move through them, Enter opens one. */
 @Component({
@@ -29,9 +29,6 @@ export class SearchForm {
   private readonly router = inject(Router);
   private readonly suggestion = inject(SearchSuggestionService);
   private readonly recentSearch = inject(RecentSearchService);
-  private readonly catalog = inject(CatalogService);
-  private readonly productFilter = inject(ProductFilterService);
-  private readonly searchLog = inject(SearchLogService);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   readonly inputId = input.required<string>();
@@ -40,14 +37,19 @@ export class SearchForm {
   private readonly text = signal('');
   private readonly isOpen = signal(false);
   protected readonly activeIndex = linkedSignal({ source: this.text, computation: () => -1 });
-  protected readonly suggestions = computed(() =>
-    this.isOpen() ? this.suggestion.suggest(this.text()) : [],
+  /** Follows the typing after a short rest, so not every letter asks the API. */
+  private readonly rested = signal('');
+  private timer?: ReturnType<typeof setTimeout>;
+  protected readonly suggestions = this.suggestion.suggestions(() =>
+    this.isOpen() ? this.text().trim() && this.rested() : undefined,
   );
   protected readonly isRecent = computed(() => !this.text().trim());
 
   protected type(text: string): void {
     this.text.set(text);
     this.isOpen.set(true);
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.rested.set(text.trim()), TYPING_REST);
   }
 
   protected close(): void {
@@ -87,8 +89,7 @@ export class SearchForm {
   }
 
   private find(query: string): void {
-    const found = this.productFilter.apply(this.catalog.products(), { query }).length;
-    this.searchLog.add(query, found);
+    this.suggestion.count(query);
     this.recentSearch.add(query);
     this.close();
     void this.router.navigate(['/products'], { queryParams: { q: query } });

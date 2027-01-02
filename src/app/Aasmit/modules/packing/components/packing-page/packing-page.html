@@ -1,29 +1,30 @@
 <app-console-page
   heading="Pack orders"
   description="Confirm the new orders, take the pieces from the shelf, then mark them as packed."
+  [problem]="action.problem() || newOrders.problem() || toPack.problem() || pickItems.problem()"
 >
   <section class="no-print">
     <h2>1. New orders</h2>
     <app-packing-list
-      [orders]="newOrders()"
+      [orders]="newOrders.value().items"
       actionLabel="Confirm"
       basePath="/seller/orders"
-      (moved)="packing.move($event, 'confirmed')"
+      (moved)="move($event, 'confirmed')"
     />
   </section>
-  @if (pickItems().length) {
+  @if (pickItems.value().length) {
     <section>
       <h2>2. Take from the shelf</h2>
-      <app-pick-list [items]="pickItems()" />
+      <app-pick-list [items]="pickItems.value()" />
     </section>
   }
   <section class="no-print">
-    <h2>{{ pickItems().length ? 3 : 2 }}. Pack</h2>
+    <h2>{{ pickItems.value().length ? 3 : 2 }}. Pack</h2>
     <app-packing-list
-      [orders]="toPack()"
+      [orders]="toPack.value().items"
       actionLabel="Mark as packed"
       basePath="/seller/orders"
-      (moved)="packing.move($event, 'packed')"
+      (moved)="move($event, 'packed')"
     />
   </section>
 </app-console-page>

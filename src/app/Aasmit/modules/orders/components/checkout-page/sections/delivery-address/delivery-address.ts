@@ -1,4 +1,5 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 import { AddressForm } from '@users/components/address-form/address-form';
 import { SavedAddress } from '@users/models/customer.model';
 import { CustomerService } from '@users/services/customer.service';
@@ -16,15 +17,19 @@ import { AddressCard } from '../../../address-card/address-card';
 export class DeliveryAddress {
   private readonly customer = inject(CustomerService);
 
-  readonly customerId = input.required<string>();
-  readonly selectedId = input<string>();
+  readonly selectedId = input<number | null>();
   readonly chosen = output<SavedAddress>();
-
-  protected readonly addresses = computed(() => this.customer.addresses(this.customerId()));
+  protected readonly addresses = this.customer.addresses;
   protected readonly isAdding = signal(false);
+  protected readonly problem = signal('');
 
-  protected save(address: PostalAddress): void {
-    this.chosen.emit(this.customer.saveAddress(this.customerId(), address));
-    this.isAdding.set(false);
+  protected async save(address: PostalAddress): Promise<void> {
+    this.problem.set('');
+    try {
+      this.chosen.emit(await this.customer.saveAddress(address));
+      this.isAdding.set(false);
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+    }
   }
 }

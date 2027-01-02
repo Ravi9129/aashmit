@@ -11,6 +11,9 @@
       @case ('rejected') {
         <p>Correct the details below and send them again.</p>
         <app-seller-form [seller]="seller()" actionLabel="Send again" (saved)="resend($event)" />
+        @if (problem()) {
+          <p class="problem" role="alert">{{ problem() }}</p>
+        }
       }
       @case ('suspended') {
         <p>Your products are hidden from shoppers. Contact the Aasmit team to continue.</p>

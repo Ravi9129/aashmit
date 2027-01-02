@@ -1,8 +1,9 @@
 <app-console-page
   heading="Newsletter"
-  description="People who asked for news by email. Sending needs an email service, which comes with the backend."
+  description="People who asked for news by email. Download the list for your email service."
+  [problem]="action.problem() || subscribers.problem()"
 >
-  @if (newsletter.subscribers().length) {
+  @if (subscribers.value().items.length) {
     <div class="table-scroll">
       <table class="data-table">
         <thead>
@@ -13,16 +14,16 @@
           </tr>
         </thead>
         <tbody>
-          @for (person of newsletter.subscribers(); track person.id) {
+          @for (person of subscribers.value().items; track person.subscriberId) {
             <tr>
-              <td>{{ person.id }}</td>
-              <td>{{ person.subscribedOn | date: 'd MMM y' }}</td>
+              <td>{{ person.email }}</td>
+              <td>{{ person.createdAt | date: 'd MMM y' }}</td>
               <td>
                 <button
                   type="button"
                   class="text-button"
-                  [attr.aria-label]="'Remove ' + person.id"
-                  (click)="newsletter.unsubscribe(person.id)"
+                  [attr.aria-label]="'Remove ' + person.email"
+                  (click)="remove(person.subscriberId)"
                 >
                   Remove
                 </button>
@@ -35,7 +36,7 @@
     <button type="button" class="button button--outline" (click)="download()">
       Download for Excel
     </button>
-  } @else {
+  } @else if (subscribers.isLoaded()) {
     <app-empty-state heading="Nobody has subscribed yet" />
   }
 </app-console-page>

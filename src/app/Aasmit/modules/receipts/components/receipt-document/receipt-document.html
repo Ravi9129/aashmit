@@ -36,8 +36,8 @@
     <div>
       <p><strong>Sold by</strong></p>
       <p>{{ receipt().sellerName }}</p>
-      <p>{{ site.legalName }}</p>
-      <p>{{ site.address }}</p>
+      <p>{{ site().legalName }}</p>
+      <p>{{ site().address }}</p>
     </div>
     <app-address-card [address]="order().address" />
   </div>
@@ -73,7 +73,7 @@
   @if (refund(); as payment) {
     <p>
       <strong>Refunded ₹{{ payment.amount | number }}</strong> on
-      {{ payment.paidOn | date: 'd MMMM y' }}, reference {{ payment.reference }}.
+      {{ payment.paidAt | date: 'd MMMM y' }}, reference {{ payment.reference }}.
     </p>
   }
   <p class="muted">Made by computer, so it needs no signature. This is not a GST tax invoice.</p>

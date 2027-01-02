@@ -1,25 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { TEST_USERS } from '../data/test-users.data';
+import { fakeApi } from '@shared/testing/fake-api';
+import { signInAs } from '@shared/testing/sign-in-as';
+import { AuthService } from './auth.service';
 import { SessionService } from './session.service';
 
 describe('SessionService', () => {
   beforeEach(() => localStorage.clear());
 
-  it('keeps a session for each role until that role signs out', () => {
-    TestBed.inject(SessionService).signIn(TEST_USERS[0]);
-    TestBed.inject(SessionService).signIn(TEST_USERS[3]);
+  it('keeps a session for each role until that role signs out', async () => {
+    signInAs({ role: 'customer', accountId: '5' });
+    signInAs({ role: 'seller', accountId: '7' });
     TestBed.resetTestingModule();
     const service = TestBed.inject(SessionService);
+    expect(service.customerId()).toBe('');
     service.restore();
-    expect(service.customerId()).toBe('sample-shopper');
-    expect(service.sellerId()).toBe('meera-crafts');
-    service.signOut('seller');
+    expect([service.customerId(), service.sellerId()]).toEqual(['5', '7']);
+
+    fakeApi().on('POST /auth/sign-out');
+    await TestBed.inject(AuthService).signOut('seller');
     expect(service.sessionOf('seller')).toBeNull();
-    expect(service.customerId()).toBe('sample-shopper');
+    expect(service.customerId()).toBe('5');
+    expect(fakeApi().bodies('POST /auth/sign-out')).toEqual([{ refreshToken: 'seller-refresh' }]);
   });
 
-  it('ignores a saved role that does not exist', () => {
-    localStorage.setItem('aasmit.sessions', '{"king":{"name":"A","accountId":"1"}}');
+  it('ignores a damaged sign-in', () => {
+    localStorage.setItem('aasmit.sign-in.master', '{"account":{"fullName":"A"}}');
     const service = TestBed.inject(SessionService);
     service.restore();
     expect(service.sessionOf('master')).toBeNull();

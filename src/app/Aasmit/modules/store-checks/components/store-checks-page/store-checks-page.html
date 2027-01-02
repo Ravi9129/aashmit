@@ -1,18 +1,22 @@
 <app-console-page
   heading="Store checks"
   description="Same names, prices that look wrong, sold out products and shoppers who return a lot. Nothing changes by itself."
+  [problem]="checks.problem()"
 >
   <ul>
-    @for (check of checks(); track check.id) {
+    @for (check of checks.value().items; track check.kind + check.recordId) {
       <li>
         <div>
           <strong>{{ check.title }}</strong>
           <p class="muted">{{ check.text }}</p>
         </div>
-        <a [routerLink]="check.path" [attr.aria-label]="'Open: ' + check.title">Open</a>
+        <a [routerLink]="pathOf(check)" [attr.aria-label]="'Open: ' + check.title">Open</a>
       </li>
     } @empty {
-      <li><app-empty-state heading="Nothing to check now" /></li>
+      @if (checks.isLoaded()) {
+        <li><app-empty-state heading="Nothing to check now" /></li>
+      }
     }
   </ul>
+  <app-pager [total]="checks.value().total" [pageSize]="pageSize" [(page)]="page" />
 </app-console-page>

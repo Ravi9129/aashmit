@@ -1,9 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProductListing } from '@modules/products/product-list/components/product-listing/product-listing';
-import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
-import { BrandService } from '../../services/brand.service';
+import { StoreBrandService } from '../../services/store-brand.service';
 
 /** All products of one brand. */
 
@@ -14,16 +13,15 @@ import { BrandService } from '../../services/brand.service';
   styleUrl: './brand-page.css',
 })
 export class BrandPage {
-  private readonly catalog = inject(CatalogService);
-  private readonly brandService = inject(BrandService);
+  private readonly storeBrands = inject(StoreBrandService).brands;
 
   /** From the address. */
   readonly brandId = input.required<string>();
   readonly sort = input<string>();
 
-  protected readonly products = computed(() => this.catalog.productsByBrand(this.brandId()));
+  protected readonly isLoaded = this.storeBrands.isLoaded;
   /** A brand that shoppers may not see looks the same as one that does not exist. */
   protected readonly brand = computed(() =>
-    this.products().length ? this.brandService.brandById(this.brandId()) : undefined,
+    this.storeBrands.value().find(({ slug }) => slug === this.brandId()),
   );
 }

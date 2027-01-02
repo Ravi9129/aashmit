@@ -1,33 +1,58 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { CatalogService } from '@modules/products/catalog/services/catalog.service';
+import { ShopperLimitsService } from '@modules/products/catalog/services/shopper-limits.service';
 import { Product } from '@shared/models/product.model';
 import { StorageService } from '@shared/services/storage.service';
+import { SessionService } from '@users/core/services/session.service';
 import { CartItem, StoredCartLine } from '../models/cart-item.model';
-import { CatalogService } from '@modules/products/catalog/services/catalog.service';
+import { CustomerBagService } from './customer-bag.service';
 
 const STORAGE_KEY = 'aasmit.cart';
-export const MAX_QUANTITY = 10;
 
+/** The bag. Visitors keep it in the browser, signed-in shoppers in their account. */
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private readonly catalog = inject(CatalogService);
+  private readonly customerBag = inject(CustomerBagService);
+  private readonly customerId = inject(SessionService).customerId;
   private readonly settings = inject(MarketplaceSettingsService).settings;
+  private readonly limits = inject(ShopperLimitsService).limits;
   private readonly storage = inject(StorageService);
-  private readonly lines = signal<readonly StoredCartLine[]>([]);
+  private readonly visitorLines = signal<readonly StoredCartLine[]>([]);
+  private isMerging = false;
 
+  private readonly lines = computed<readonly StoredCartLine[]>(() =>
+    this.customerId() ? this.customerBag.bag.value().lines : this.visitorLines(),
+  );
   readonly isOpen = signal(false);
+  /** Why the last change did not work. */
+  readonly problem = this.customerBag.problem.asReadonly();
+
   /** Read from the catalogue, so prices and stock in the bag are always current. */
   readonly items = computed<CartItem[]>(() =>
     this.lines().flatMap(({ productId, variantId, quantity }) => {
       const product = this.catalog.productById(productId);
       const variant = product?.variants.find(({ id }) => id === variantId);
       return product && variant?.stock
-        ? [{ product, variant, quantity: Math.min(quantity, variant.stock) }]
+        ? [
+            {
+              product,
+              variant,
+              quantity: Math.min(quantity, variant.stock, this.limits().maximumQuantity),
+            },
+          ]
         : [];
     }),
   );
+  readonly isLoading = computed(() => {
+    const isBagLoading = !!this.customerId() && !this.customerBag.bag.isLoaded();
+    return isBagLoading || this.lines().some(({ productId }) => this.catalog.isLoading(productId));
+  });
   /** Lines that were sold out or taken from the store after they went in the bag. */
-  readonly missingCount = computed(() => this.lines().length - this.items().length);
+  readonly missingCount = computed(() =>
+    this.isLoading() ? 0 : this.lines().length - this.items().length,
+  );
   readonly count = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
   readonly subtotal = computed(() =>
     this.items().reduce((sum, item) => sum + item.product.price * item.quantity, 0),
@@ -36,6 +61,13 @@ export class CartService {
     const { freeShippingAbove, shippingFee } = this.settings();
     return !this.count() || this.subtotal() >= freeShippingAbove ? 0 : shippingFee;
   });
+
+  constructor() {
+    // After signing in, what the visitor chose goes into the account.
+    effect(() => {
+      if (this.customerId() && this.visitorLines().length) untracked(() => void this.merge());
+    });
+  }
 
   /** Called after the first browser render so server and browser markup match. */
   restore(): void {
@@ -46,38 +78,34 @@ export class CartService {
     });
   }
 
-  private load(): void {
-    const stored = this.storage.read(STORAGE_KEY);
-    if (!Array.isArray(stored)) return this.lines.set([]);
-    this.lines.set(
-      (stored as (Partial<StoredCartLine> | null)[]).flatMap((line) => {
-        const quantity = Math.min(Math.trunc(Number(line?.quantity)), MAX_QUANTITY);
-        return line?.productId && line.variantId && quantity > 0
-          ? [{ productId: line.productId, variantId: line.variantId, quantity }]
-          : [];
-      }),
-    );
-  }
-
   /** `variantId` can be left out only when the product has a single option. */
   add(product: Product, variantId?: string, quantity = 1): void {
     const id = variantId ?? (product.variants.length === 1 ? product.variants[0].id : undefined);
-    if (!product.variants.some((variant) => variant.id === id && variant.stock > 0)) return;
-    const current = this.lines().find((line) => this.isLine(line, product.id, id!));
+    const variant = product.variants.find((item) => item.id === id && item.stock > 0);
+    if (!variant) return;
+    if (this.customerId()) {
+      void this.customerBag.add(variant.id, Math.min(quantity, this.limits().maximumQuantity));
+      return;
+    }
+    const current = this.lines().find((line) => this.isLine(line, product.id, variant.id));
     if (current) {
-      this.setQuantity(product.id, id!, current.quantity + quantity);
+      this.setQuantity(product.id, variant.id, current.quantity + quantity);
     } else {
       const line = {
         productId: product.id,
-        variantId: id!,
-        quantity: Math.min(quantity, MAX_QUANTITY),
+        variantId: variant.id,
+        quantity: Math.min(quantity, this.limits().maximumQuantity),
       };
       this.update([...this.lines(), line]);
     }
   }
 
   setQuantity(productId: string, variantId: string, quantity: number): void {
-    const next = Math.min(quantity, MAX_QUANTITY);
+    const next = Math.min(quantity, this.limits().maximumQuantity);
+    if (this.customerId()) {
+      void this.customerBag.setQuantity(variantId, next);
+      return;
+    }
     this.update(
       next < 1
         ? this.lines().filter((line) => !this.isLine(line, productId, variantId))
@@ -88,20 +116,46 @@ export class CartService {
   }
 
   canAddMore({ quantity, variant }: CartItem): boolean {
-    return quantity < Math.min(MAX_QUANTITY, variant.stock);
+    return quantity < Math.min(this.limits().maximumQuantity, variant.stock);
   }
 
   removeMissing(): void {
     const items = this.items();
-    this.update(
-      this.lines().filter((line) =>
-        items.some(({ product, variant }) => this.isLine(line, product.id, variant.id)),
-      ),
-    );
+    this.lines()
+      .filter(
+        (line) => !items.some(({ product, variant }) => this.isLine(line, product.id, variant.id)),
+      )
+      .forEach(({ productId, variantId }) => this.setQuantity(productId, variantId, 0));
   }
 
-  clear(): void {
-    this.update([]);
+  /** Reads the bag, prices and stock again, for example after an order. */
+  reload(): void {
+    if (this.customerId()) this.customerBag.bag.reload();
+    this.catalog.refresh([...new Set(this.lines().map(({ productId }) => productId))]);
+  }
+
+  private async merge(): Promise<void> {
+    if (this.isMerging) return;
+    this.isMerging = true;
+    // When it fails, the lines stay in the browser for the next visit.
+    if (await this.customerBag.merge(this.visitorLines())) this.update([]);
+    this.isMerging = false;
+  }
+
+  private load(): void {
+    const stored = this.storage.read(STORAGE_KEY);
+    if (!Array.isArray(stored)) return this.visitorLines.set([]);
+    this.visitorLines.set(
+      (stored as (Partial<StoredCartLine> | null)[]).flatMap((line) => {
+        const quantity = Math.min(
+          Math.trunc(Number(line?.quantity)),
+          this.limits().maximumQuantity,
+        );
+        return line?.productId && line.variantId && quantity > 0
+          ? [{ productId: line.productId, variantId: line.variantId, quantity }]
+          : [];
+      }),
+    );
   }
 
   private isLine(line: StoredCartLine, productId: string, variantId: string): boolean {
@@ -109,7 +163,7 @@ export class CartService {
   }
 
   private update(lines: readonly StoredCartLine[]): void {
-    this.lines.set(lines);
+    this.visitorLines.set(lines);
     this.storage.write(STORAGE_KEY, lines);
   }
 }

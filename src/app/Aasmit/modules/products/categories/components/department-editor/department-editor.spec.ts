@@ -3,7 +3,7 @@ import { DepartmentDraft } from '../../models/category-record.model';
 import { DepartmentEditor } from './department-editor';
 
 describe('DepartmentEditor', () => {
-  it('sends a new department, or the old one with its slug', async () => {
+  it('sends a new department, or the words of the old one', async () => {
     const { fixture, element } = await render(DepartmentEditor);
     const sent: DepartmentDraft[] = [];
     fixture.componentInstance.saved.subscribe((draft) => sent.push(draft));
@@ -15,6 +15,6 @@ describe('DepartmentEditor', () => {
     fixture.componentRef.setInput('department', { slug: 'toys', label: 'Toys', description: 'T' });
     await fixture.whenStable();
     clickText(element, 'Save department');
-    expect(sent[1]).toEqual({ slug: 'toys', label: 'Toys', description: 'T' });
+    expect(sent[1]).toEqual({ label: 'Toys', description: 'T' });
   });
 });

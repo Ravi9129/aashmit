@@ -1,6 +1,9 @@
 <app-toggle-field
   label="Holiday mode"
   hint="Shoppers cannot see or buy your products while this is on. Orders you already have must still be sent."
-  [checked]="!!seller().isAway"
+  [checked]="seller().isAway"
   (changed)="change($event)"
 />
+@if (problem()) {
+  <p class="problem" role="alert">{{ problem() }}</p>
+}

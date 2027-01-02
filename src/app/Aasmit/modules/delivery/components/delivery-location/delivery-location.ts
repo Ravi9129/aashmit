@@ -23,9 +23,9 @@ export class DeliveryLocation {
     this.dialog().nativeElement.showModal();
   }
 
-  protected save(event: Event, pinCode: string): void {
+  protected async save(event: Event, pinCode: string): Promise<void> {
     event.preventDefault();
-    this.problem.set(this.pin.set(pinCode).problem ?? '');
+    this.problem.set((await this.pin.set(pinCode)).problem ?? '');
     if (!this.problem()) this.dialog().nativeElement.close();
   }
 }

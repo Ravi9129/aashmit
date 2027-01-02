@@ -1,54 +1,46 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { fakeApi, refuse } from '@shared/testing/fake-api';
 import { clickText, fill, render } from '@shared/testing/render';
-import { TEST_PASSWORD } from '../../data/test-users.data';
+import { signInResult } from '@shared/testing/sign-in-as';
 import { UserRole } from '../../models/session.model';
 import { SessionService } from '../../services/session.service';
 import { SignInForm } from './sign-in-form';
 
 describe('SignInForm', () => {
-  const signIn = async (
-    role: UserRole,
-    email: string,
-    returnUrl = '/',
-    password = TEST_PASSWORD,
-  ) => {
-    localStorage.clear();
+  beforeEach(() => localStorage.clear());
+
+  const signIn = async (role: UserRole, returnUrl = '/') => {
     const { fixture, element } = await render(SignInForm, { role, returnUrl });
-    fill(element, 'input[type=email]', email);
-    fill(element, 'input[type=password]', password);
-    clickText(element.querySelector('form')!, 'Sign in');
+    fill(element, 'input[type=email]', 'asha@aasmit.test');
+    fill(element, 'input[type=password]', 'long-enough');
+    clickText(element, 'Sign in');
+    await vi.waitFor(() => expect(element.querySelector('button')!.disabled).toBe(false));
     await fixture.whenStable();
     return { element, url: TestBed.inject(Router).url };
   };
 
-  it('returns to the page that asked', async () => {
-    expect((await signIn('customer', 'shopper@aasmit.test', '/checkout')).url).toBe('/checkout');
+  it('asks the API for the role and returns to the page that asked', async () => {
+    fakeApi().on('POST /auth/sign-in', signInResult({ role: 'customer', name: 'Asha' }));
+    expect((await signIn('customer', '/checkout')).url).toBe('/checkout');
+    expect(TestBed.inject(SessionService).sessionOf('customer')?.name).toBe('Asha');
+    expect(fakeApi().bodies('POST /auth/sign-in')).toEqual([
+      { role: 'customer', email: 'asha@aasmit.test', password: 'long-enough' },
+    ]);
   });
 
   it('ignores another site or an area of another role', async () => {
-    expect((await signIn('customer', 'shopper@aasmit.test', '//evil.example')).url).toBe(
-      '/dashboard',
-    );
-    expect((await signIn('master', 'master@aasmit.test', '/seller/products')).url).toBe('/master');
+    fakeApi().on('POST /auth/sign-in', signInResult({ role: 'customer' }));
+    expect((await signIn('customer', '//evil.example')).url).toBe('/dashboard');
+    fakeApi().on('POST /auth/sign-in', signInResult({ role: 'master' }));
+    expect((await signIn('master', '/seller/products')).url).toBe('/master');
   });
 
-  it('refuses a wrong password and an account of another role', async () => {
-    const wrong = await signIn('master', 'master@aasmit.test', '/', 'wrong');
-    expect(wrong.element.textContent).toContain('is wrong');
-    const other = await signIn('seller', 'shopper@aasmit.test');
-    expect(other.element.textContent).toContain('is wrong');
+  it('says when the password is wrong, and when there were too many tries', async () => {
+    fakeApi().on('POST /auth/sign-in', refuse(401, 'Email or password is wrong.'));
+    expect((await signIn('seller')).element.textContent).toContain('is wrong for this sign-in');
     expect(TestBed.inject(SessionService).sessionOf('seller')).toBeNull();
-  });
-
-  it('lists only the test users of the role', async () => {
-    localStorage.clear();
-    const { fixture, element } = await render(SignInForm, { role: 'logistic' });
-    expect(element.querySelectorAll('li').length).toBe(1);
-    clickText(element, 'Delivery team');
-    await fixture.whenStable();
-    clickText(element.querySelector('form')!, 'Sign in');
-    await fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/logistic');
+    fakeApi().on('POST /auth/sign-in', refuse(429, ''));
+    expect((await signIn('seller')).element.textContent).toContain('Wait a minute');
   });
 });

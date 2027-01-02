@@ -3,14 +3,13 @@ import { Component, computed, inject, input } from '@angular/core';
 import { AddressCard } from '@modules/orders/components/address-card/address-card';
 import { PriceSummary } from '@modules/orders/components/price-summary/price-summary';
 import { Order } from '@modules/orders/models/order.model';
-import { OrderService } from '@modules/orders/services/order.service';
+import { placedOn } from '@modules/orders/utils/placed-on';
 import { paymentText } from '@modules/orders/utils/payment-text';
-import { SellerAccountService } from '@seller/services/seller-account.service';
 import { BrandLogo } from '@shared/components/brand-logo/brand-logo';
 import { StatusBadge } from '@shared/components/status-badge/status-badge';
-import { SITE_CONFIG } from '@shared/data/site.config';
+import { StoreDetailsService } from '@shared/services/store-details.service';
 import { optionLabel } from '@shared/utils/product-variants';
-import { RefundService } from '@users/services/refund.service';
+import { CustomerRefund } from '@users/models/customer-refund.model';
 import { amountInWords } from '../../utils/amount-in-words';
 import { receiptNumber } from '../../utils/receipt-number';
 
@@ -22,33 +21,27 @@ import { receiptNumber } from '../../utils/receipt-number';
   styleUrl: './receipt-document.css',
 })
 export class ReceiptDocument {
-  private readonly orderService = inject(OrderService);
-  private readonly seller = inject(SellerAccountService);
-  private readonly refundService = inject(RefundService);
   private readonly document = inject(DOCUMENT);
 
   readonly order = input.required<Order>();
-  protected readonly site = SITE_CONFIG;
+  /** Money that went back for this order. */
+  readonly refund = input<Pick<CustomerRefund, 'amount' | 'paidAt' | 'reference'>>();
+  protected readonly site = inject(StoreDetailsService).details;
   protected readonly optionLabel = optionLabel;
 
   protected readonly receipt = computed(() => {
     const order = this.order();
-    const totals = this.orderService.totals(order);
+    const totals = order.totals;
     return {
       number: receiptNumber(order.id),
-      placedOn: this.orderService.placedOn(order),
+      placedOn: placedOn(order),
       totals,
       words: amountInWords(totals.value),
-      sellerName: this.seller.sellerById(order.sellerId)?.storeName ?? '',
+      sellerName: order.storeName ?? '',
       payment: paymentText(order),
       isPaid: !totals.total || !!order.onlinePayment || order.status === 'delivered',
     };
   });
-
-  /** Money that was already sent back. */
-  protected readonly refund = computed(
-    () => this.refundService.refundByOrder(this.order().id)?.payment,
-  );
 
   protected print(): void {
     const page = this.document.defaultView;

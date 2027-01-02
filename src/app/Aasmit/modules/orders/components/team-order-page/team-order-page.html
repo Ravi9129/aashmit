@@ -1,18 +1,25 @@
 <app-console-page [heading]="'Order ' + orderId()">
   <a actions [routerLink]="basePath()">All orders</a>
-  @if (order(); as item) {
-    @if (item.status !== 'cancelled') {
+  @if (order.value(); as item) {
+    @if (item.order.status !== 'cancelled') {
       <p class="actions">
-        <a [routerLink]="[basePath(), item.id, 'label']">Shipping label</a>
+        <a [routerLink]="[basePath(), item.order.id, 'label']">Shipping label</a>
         @if (hasReceipt()) {
-          <a [routerLink]="[basePath(), item.id, 'receipt']">Receipt</a>
+          <a [routerLink]="[basePath(), item.order.id, 'receipt']">Receipt</a>
         }
       </p>
     }
-    <app-order-view [order]="item">
-      <app-order-actions [order]="item" [allowedSteps]="allowedSteps()" [mayCancel]="mayCancel()" />
+    <app-order-view [order]="item.order">
+      <app-order-actions
+        [order]="item"
+        [scope]="scope()"
+        [mayCancel]="mayCancel()"
+        (changed)="order.set($event)"
+      />
     </app-order-view>
+  } @else if (order.isLoading()) {
+    <p class="muted">Loading…</p>
   } @else {
-    <app-empty-state heading="Order not found" />
+    <app-empty-state heading="Order not found" [text]="order.problem()" />
   }
 </app-console-page>

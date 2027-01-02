@@ -4,12 +4,14 @@ import { PayoutHistory } from './payout-history';
 describe('PayoutHistory', () => {
   it('shows the bank reference', async () => {
     const payout = {
-      id: 'PAY-1',
-      sellerId: 's',
-      orderIds: ['A'],
+      payoutId: 1,
+      orders: [{ orderNumber: '10000001', amount: 1238 }],
       amount: 1238,
       status: 'paid',
-      requestedOn: '2026-12-23',
+      statusReason: '',
+      numberEnding: '0001',
+      requestedAt: '2026-12-23T10:00:00Z',
+      paidAt: '2026-12-24T10:00:00Z',
       reference: 'UTR1',
     };
     const { element } = await render(PayoutHistory, { payouts: [payout] });

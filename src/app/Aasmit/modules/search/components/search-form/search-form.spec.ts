@@ -1,3 +1,4 @@
+import { fakeApi } from '@shared/testing/fake-api';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { fill, render } from '@shared/testing/render';
@@ -33,14 +34,22 @@ describe('SearchForm', () => {
   });
 
   it('opens a suggestion with the keyboard, and closes with Escape', async () => {
-    const { fixture, element, press, submit, router } = await setup();
+    const { element, press, submit, router } = await setup();
+    fakeApi().on('GET /store/search', {
+      categories: [{ slug: 'hoodies', label: 'Hoodies' }],
+      brands: [],
+      products: [],
+    });
     fill(element, 'input', 'hoodies');
-    await fixture.whenStable();
-    expect(element.querySelector('[role="option"]')?.textContent).toContain('Hoodies');
+    await vi.waitFor(() =>
+      expect(element.querySelector('[role="option"]')?.textContent).toContain('Hoodies'),
+    );
     await press('Escape');
     expect(element.querySelector('[role="option"]')).toBeNull();
     fill(element, 'input', 'hoodies');
-    await fixture.whenStable();
+    await vi.waitFor(() =>
+      expect(element.querySelector('[role="option"]')?.textContent).toContain('Hoodies'),
+    );
     await press('ArrowDown');
     expect(element.querySelector('[aria-selected="true"]')?.textContent).toContain('Hoodies');
     await submit();

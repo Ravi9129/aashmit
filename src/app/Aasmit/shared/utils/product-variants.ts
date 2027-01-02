@@ -31,6 +31,7 @@ export function optionLabel({ color, size }: { color: string; size?: string }): 
 /** The photo or drawing of one colour. */
 export function pictureOf(product: Product, colorName: string): ProductPicture {
   const color = product.colors.find(({ name }) => name === colorName) ?? product.colors[0];
+  if (!color) return { artwork: product.artwork, imageUrl: product.imageUrl };
   return {
     artwork: color.artwork,
     imageUrl: color.imageUrls?.[0] ?? (color === product.colors[0] ? product.imageUrl : undefined),

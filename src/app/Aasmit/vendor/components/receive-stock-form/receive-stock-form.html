@@ -1,5 +1,5 @@
 <form class="stack" [formGroup]="form" (ngSubmit)="save()">
-  <h3>Check the stock of {{ order().id }}</h3>
+  <h3>Check the stock of {{ order().purchaseOrderNumber }}</h3>
   <p class="muted">
     {{ order().quantity }} pieces were ordered. Only good pieces go into the stock and are paid.
   </p>

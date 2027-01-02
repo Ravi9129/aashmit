@@ -1,7 +1,7 @@
 import { Component, effect, inject, input, output } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
-import { Vendor } from '../../models/vendor.model';
+import { Vendor, VendorDetails } from '../../models/vendor.model';
 
 /** Company and contact details, used by the vendor and the master team. */
 
@@ -12,8 +12,8 @@ import { Vendor } from '../../models/vendor.model';
   styleUrl: './vendor-form.css',
 })
 export class VendorForm {
-  readonly vendor = input<Vendor>();
-  readonly saved = output<Omit<Vendor, 'id'>>();
+  readonly vendor = input<Vendor | null>();
+  readonly saved = output<VendorDetails>();
 
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly form = this.fb.group({

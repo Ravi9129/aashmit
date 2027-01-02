@@ -16,7 +16,11 @@ export class SharedListPage {
   private readonly catalog = inject(CatalogService);
   /** From the address: product ids with commas. */
   readonly ids = input<string>();
-  protected readonly products = computed(() =>
-    this.catalog.productsByIds((this.ids() ?? '').split(',').filter(Boolean).slice(0, 100)),
+  private readonly slugs = computed(() =>
+    (this.ids() ?? '').split(',').filter(Boolean).slice(0, 50),
   );
+  private readonly list = this.catalog.list(() =>
+    this.slugs().length ? { slugs: this.slugs(), pageSize: 50 } : undefined,
+  );
+  protected readonly products = computed(() => this.list.value().items);
 }

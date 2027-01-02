@@ -1,11 +1,20 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { SessionService } from '@users/core/services/session.service';
 import { MASTER_LINKS } from '../../data/master-navigation.data';
-import { StaffService } from '../../services/staff.service';
 
-/** Account of the owner, who can open everything. */
-export const OWNER_ACCOUNT_ID = 'master';
 export const STAFF_PATH = '/master/staff';
+
+/** Pages whose right has another name in the API. Staff access has none: it is for the owner. */
+const OTHER_SECTIONS: Record<string, string> = {
+  'return-reasons': 'returns',
+  'delivery-staff': 'delivery-team',
+};
+
+/** Name of the right that opens a page of the master area. */
+export function sectionOf(path: string): string {
+  const page = path.replace('/master/', '');
+  return OTHER_SECTIONS[page] ?? page;
+}
 
 /**
  * Which parts of the master area the signed-in person may open. This only hides pages: the
@@ -15,9 +24,8 @@ export const STAFF_PATH = '/master/staff';
 export class MasterAccessService {
   private readonly sessionService = inject(SessionService);
   private readonly session = computed(() => this.sessionService.sessionOf('master'));
-  private readonly staff = inject(StaffService);
 
-  readonly isOwner = computed(() => this.session()?.accountId === OWNER_ACCOUNT_ID);
+  readonly isOwner = computed(() => !!this.session()?.isOwner);
   readonly links = computed(() => MASTER_LINKS.filter(({ path }) => this.canOpen(path)));
 
   canOpen(url: string): boolean {
@@ -28,9 +36,6 @@ export class MasterAccessService {
       ({ path }) => path !== '/master' && (address === path || address.startsWith(`${path}/`)),
     );
     if (this.isOwner() || !section) return true;
-    const member = this.staff.memberById(session.accountId);
-    return (
-      !!member?.isActive && section.path !== STAFF_PATH && member.sections.includes(section.path)
-    );
+    return session.sections.includes(sectionOf(section.path));
   }
 }

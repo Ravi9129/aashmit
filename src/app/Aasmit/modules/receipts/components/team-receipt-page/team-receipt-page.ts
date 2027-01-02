@@ -14,14 +14,13 @@ import { ReceiptDocument } from '../receipt-document/receipt-document';
   styleUrl: './team-receipt-page.css',
 })
 export class TeamReceiptPage {
-  private readonly teamOrder = inject(TeamOrderService);
-
   readonly orderId = input.required<string>();
   readonly scope = input.required<TeamScope>();
   readonly basePath = input.required<string>();
-  protected readonly order = computed(() =>
-    this.teamOrder
-      .orders(this.scope())
-      .find(({ id, status }) => id === this.orderId() && status !== 'cancelled'),
-  );
+
+  protected readonly loaded = inject(TeamOrderService).order(this.scope, this.orderId);
+  protected readonly order = computed(() => {
+    const order = this.loaded.value()?.order;
+    return order?.status === 'cancelled' ? undefined : order;
+  });
 }

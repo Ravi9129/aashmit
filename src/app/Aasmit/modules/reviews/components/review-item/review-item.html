@@ -2,10 +2,10 @@
   <app-star-rating [rating]="review().rating" />
   <h3>{{ review().title }}</h3>
   <p class="text">{{ review().text }}</p>
-  @if (review().photoUrls?.length) {
+  @if (review().photoUrls.length) {
     <ul>
       @for (url of review().photoUrls; track url) {
-        <li><img [src]="url" [alt]="'Photo by ' + review().author" loading="lazy" /></li>
+        <li><img [src]="url" [alt]="'Photo by ' + review().authorName" loading="lazy" /></li>
       }
     </ul>
   }
@@ -16,21 +16,22 @@
     @if (review().isVerified) {
       <strong class="verified">Verified buyer</strong>
     }
-    {{ review().author }}, {{ review().createdOn | date: 'd MMM y' }}. Bought: {{ review().option }}
+    {{ review().authorName }}, {{ review().createdAt | date: 'd MMM y' }}. Bought:
+    {{ review().option }}
   </p>
   @if (review().sellerReply; as reply) {
     <p class="reply"><strong>Reply from the seller:</strong> {{ reply }}</p>
   }
-  @if (customerId() && customerId() !== review().customerId) {
+  @if (canRate()) {
     <button
       type="button"
       class="text-button"
-      [attr.aria-pressed]="review().helpfulFor.includes(customerId())"
+      [attr.aria-pressed]="review().isHelpfulForMe"
       (click)="helpfulToggled.emit()"
     >
-      Helpful ({{ review().helpfulFor.length }})
+      Helpful ({{ review().helpfulCount }})
     </button>
-  } @else if (review().helpfulFor.length) {
-    <p class="muted">Helpful for {{ review().helpfulFor.length }}</p>
+  } @else if (review().helpfulCount) {
+    <p class="muted">Helpful for {{ review().helpfulCount }}</p>
   }
 </article>

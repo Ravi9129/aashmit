@@ -1,6 +1,5 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
-import { CouponCheck } from '@master/services/coupon.service';
 
 @Component({
   selector: 'app-coupon-form',
@@ -9,8 +8,16 @@ import { CouponCheck } from '@master/services/coupon.service';
   styleUrl: './coupon-form.css',
 })
 export class CouponForm {
-  readonly check = input.required<CouponCheck | null>();
-  /** Why another code was not taken. The applied coupon stays. */
-  readonly rejected = input('');
+  /** The coupon that is taken off now. */
+  readonly code = input.required<string | null>();
+  readonly saving = input(0);
+  /** Why the last code was not taken. */
+  readonly problem = input<string | null>(null);
+  /** Empty to take the coupon away. */
   readonly applied = output<string>();
+
+  protected remove(field: HTMLInputElement): void {
+    field.value = '';
+    this.applied.emit('');
+  }
 }

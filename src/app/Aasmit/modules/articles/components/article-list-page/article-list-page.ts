@@ -4,7 +4,7 @@ import { ProductPicture } from '@modules/products/product-cards/components/produ
 import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
-import { ArticleService } from '../../services/article.service';
+import { StoreArticleService } from '../../services/store-article.service';
 
 /** All articles of the style guide. */
 @Component({
@@ -14,12 +14,13 @@ import { ArticleService } from '../../services/article.service';
   styleUrl: './article-list-page.css',
 })
 export class ArticleListPage {
-  private readonly categories = inject(CatalogService).categories;
-  private readonly article = inject(ArticleService);
+  private readonly catalog = inject(CatalogService);
+  protected readonly articles = inject(StoreArticleService).articles;
+
   protected readonly items = computed(() =>
-    this.article.published().map((article) => ({
+    this.articles.value().map((article) => ({
       article,
-      artwork: this.categories().find(({ slug }) => slug === article.categorySlug)?.artwork,
+      artwork: this.catalog.categoryBySlug(article.categorySlug ?? undefined)?.artwork,
     })),
   );
 }

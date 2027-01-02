@@ -1,7 +1,7 @@
-@for (note of notes(); track note.on) {
+@for (note of notes(); track note.createdAt) {
   <article>
     <p>{{ note.text }}</p>
-    <p class="muted">{{ note.writtenBy }}, {{ note.on | date: 'd MMM y, h:mm a' }}</p>
+    <p class="muted">{{ note.writtenBy }}, {{ note.createdAt | date: 'd MMM y, h:mm a' }}</p>
   </article>
 }
 <form class="stack" (submit)="add($event)">

@@ -2,21 +2,21 @@
   <app-form-field label="Colour name" [control]="group().controls.name" />
   <label>
     Colour
-    <input type="color" [formControl]="group().controls.color" />
+    <input type="color" [formControl]="group().controls.colorCode" />
   </label>
-  <app-form-field
-    label="Photo addresses"
-    type="textarea"
-    hint="One on each line. Uploading comes with the backend"
-    [control]="group().controls.photos"
-  />
-  <app-form-field
-    label="360° photo addresses"
-    type="textarea"
-    hint="24 to 36 photos taken around the product, starting at the front. One on each line"
-    [control]="group().controls.spinPhotos"
-  />
 </div>
+<app-product-photos-field
+  label="Photos"
+  hint="Up to 10. The first one is the main picture"
+  [maximum]="10"
+  [control]="group().controls.imageUrls"
+/>
+<app-product-photos-field
+  label="360° photos"
+  hint="24 to 36 photos taken around the product, starting at the front"
+  [maximum]="72"
+  [control]="group().controls.spinImageUrls"
+/>
 @if (canRemove()) {
   <button type="button" class="text-button" (click)="removed.emit()">Remove colour</button>
 }

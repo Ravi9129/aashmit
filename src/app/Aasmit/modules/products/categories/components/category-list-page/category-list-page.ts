@@ -3,7 +3,6 @@ import { RouterLink } from '@angular/router';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { CatalogService } from '../../../catalog/services/catalog.service';
 import { ProductPicture } from '../../../product-cards/components/product-picture/product-picture';
-import { CategoryService } from '../../services/category.service';
 import { categoryPath, departmentPath } from '../../utils/category-path';
 
 /** Every department with its categories, for shoppers. */
@@ -15,9 +14,8 @@ import { categoryPath, departmentPath } from '../../utils/category-path';
 })
 export class CategoryListPage {
   private readonly catalog = inject(CatalogService);
-  private readonly category = inject(CategoryService);
   protected readonly departments = computed(() =>
-    this.category
+    this.catalog
       .departments()
       .map((department) => ({
         ...department,

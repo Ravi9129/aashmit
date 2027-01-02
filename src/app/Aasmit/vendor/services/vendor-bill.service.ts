@@ -1,104 +1,49 @@
-import { computed, inject, Injectable } from '@angular/core';
-import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { LocalCollectionService } from '@shared/services/local-collection.service';
-import { createId } from '@shared/utils/create-id';
-import { addDays } from '@shared/utils/dates';
+import { inject, Injectable } from '@angular/core';
+import { ApiData } from '@shared/api/models/api-data.model';
+import { ApiClient } from '@shared/api/services/api-client.service';
+import { Page } from '@shared/api/models/page.model';
 import { PurchaseOrder } from '../models/purchase-order.model';
-import { VendorBill, VendorBillDetails, VendorBillStatus } from '../models/vendor-bill.model';
-import { receivedPieces } from '../utils/received-pieces';
-import { PurchaseOrderService } from './purchase-order.service';
-import { VendorBankService } from './vendor-bank.service';
+import { VendorBankAccount, VendorBill, VendorBillDetails } from '../models/vendor-bill.model';
 
-/** Bills of vendors, from sending to payment. */
+/** Bills of vendors. The bank transfer itself happens outside the store. */
 @Injectable({ providedIn: 'root' })
 export class VendorBillService {
-  private readonly purchaseOrder = inject(PurchaseOrderService);
-  private readonly bank = inject(VendorBankService);
-  private readonly settings = inject(MarketplaceSettingsService).settings;
-  private readonly records = inject(LocalCollectionService).open<VendorBill>('vendor-bills', []);
+  private readonly api = inject(ApiClient);
 
-  /** Newest first. */
-  readonly bills = computed(() =>
-    [...this.records.all()].sort((a, b) => b.sentOn.localeCompare(a.sentOn)),
-  );
-
-  billsByVendor(vendorId: string): VendorBill[] {
-    return this.bills().filter((bill) => bill.vendorId === vendorId);
+  bills(area: '/vendor/bills' | '/master/vendor-bills'): ApiData<Page<VendorBill>> {
+    return this.api.loadAll<VendorBill>(() => ({ path: area }));
   }
 
-  /** Purchase orders with good pieces and without a bill. A rejected bill can be sent again. */
-  billable(vendorId: string): PurchaseOrder[] {
-    const billed = new Set(
-      this.billsByVendor(vendorId)
-        .filter(({ status }) => status !== 'rejected')
-        .map(({ purchaseOrderId }) => purchaseOrderId),
+  /** Received orders without a bill. */
+  billable(): ApiData<PurchaseOrder[]> {
+    return this.api.load<PurchaseOrder[]>(() => '/vendor/bills/billable', []);
+  }
+
+  async send(details: VendorBillDetails): Promise<void> {
+    await this.api.send(this.api.post('/vendor/bills', details));
+  }
+
+  async approve(vendorBillId: number): Promise<void> {
+    await this.api.send(this.api.post(`/master/vendor-bills/${vendorBillId}/approve`));
+  }
+
+  async reject(vendorBillId: number, reason: string): Promise<void> {
+    await this.api.send(this.api.post(`/master/vendor-bills/${vendorBillId}/reject`, { reason }));
+  }
+
+  async markPaid(vendorBillId: number, reference: string): Promise<void> {
+    await this.api.send(
+      this.api.post(`/master/vendor-bills/${vendorBillId}/mark-paid`, { reference }),
     );
-    return this.purchaseOrder
-      .purchaseOrdersByVendor(vendorId)
-      .filter(
-        (order) =>
-          order.status === 'received' && receivedPieces(order) > 0 && !billed.has(order.id),
-      );
   }
 
-  amount({ goods, tax }: VendorBill): number {
-    return goods + tax;
+  bankAccounts(): ApiData<VendorBankAccount[]> {
+    return this.api.load<VendorBankAccount[]>(() => '/master/vendor-bills/bank-accounts', []);
   }
 
-  total(vendorId: string, status: VendorBillStatus): number {
-    return this.billsByVendor(vendorId)
-      .filter((bill) => bill.status === status)
-      .reduce((sum, bill) => sum + this.amount(bill), 0);
-  }
-
-  isLate(bill: VendorBill, now = new Date()): boolean {
-    return (bill.status === 'sent' || bill.status === 'approved') && now > new Date(bill.dueOn);
-  }
-
-  /** Returns what is wrong, or null when the bill was sent. */
-  send(vendorId: string, details: VendorBillDetails): string | null {
-    const order = this.billable(vendorId).find(({ id }) => id === details.purchaseOrderId);
-    if (!order) return 'This purchase order cannot be billed.';
-    const number = details.invoiceNumber.trim();
-    const isUsed = this.billsByVendor(vendorId).some(
-      ({ invoiceNumber, status }) => invoiceNumber === number && status !== 'rejected',
+  async verifyBankAccount({ vendorId, changedAt }: VendorBankAccount): Promise<void> {
+    await this.api.send(
+      this.api.post(`/master/vendor-bills/bank-accounts/${vendorId}/verify`, { changedAt }),
     );
-    if (isUsed) return 'You have already used this invoice number.';
-    const now = new Date().toISOString();
-    this.records.save({
-      ...details,
-      id: createId('BILL'),
-      vendorId,
-      invoiceNumber: number,
-      goods: receivedPieces(order) * order.unitCost,
-      status: 'sent',
-      sentOn: now,
-      dueOn: addDays(now, this.settings().vendorPaymentDays).toISOString(),
-    });
-    return null;
-  }
-
-  approve(id: string): void {
-    this.move(id, 'sent', { status: 'approved' });
-  }
-
-  reject(id: string, statusReason: string): void {
-    this.move(id, 'sent', { status: 'rejected', statusReason });
-  }
-
-  canPay(bill: VendorBill): boolean {
-    return bill.status === 'approved' && !!this.bank.accountOf(bill.vendorId)?.isVerified;
-  }
-
-  /** Records a bank transfer that was already made. It does not move money. */
-  markPaid(id: string, reference: string): void {
-    const bill = this.records.find(id);
-    if (bill && this.canPay(bill)) {
-      this.move(id, 'approved', { status: 'paid', reference, paidOn: new Date().toISOString() });
-    }
-  }
-
-  private move(id: string, from: VendorBillStatus, changes: Partial<VendorBill>): void {
-    if (this.records.find(id)?.status === from) this.records.update(id, changes);
   }
 }

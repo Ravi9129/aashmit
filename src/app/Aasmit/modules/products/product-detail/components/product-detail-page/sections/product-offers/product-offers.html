@@ -1,7 +1,7 @@
 @if (coupons().length) {
   <h2>Offers</h2>
   <ul>
-    @for (coupon of coupons(); track coupon.id) {
+    @for (coupon of coupons(); track coupon.code) {
       <li>
         <app-icon name="tag" />
         <span>
@@ -13,7 +13,7 @@
           @if (coupon.minimumOrder) {
             above ₹{{ coupon.minimumOrder | number }}
           }
-          with code <strong>{{ coupon.id }}</strong>
+          with code <strong>{{ coupon.code }}</strong>
         </span>
       </li>
     }

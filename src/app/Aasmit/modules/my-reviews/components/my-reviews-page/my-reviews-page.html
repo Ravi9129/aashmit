@@ -1,13 +1,16 @@
 <app-page-header heading="Your reviews" [parents]="[{ label: 'My account', path: '/dashboard' }]" />
 <div class="container stack">
+  @if (problem() || mine.problem(); as message) {
+    <p class="problem" role="alert">{{ message }}</p>
+  }
   <section class="panel" aria-labelledby="to-review">
     <h2 id="to-review">Waiting for your review</h2>
-    @for (line of lines(); track line.productId) {
+    @for (line of mine.value().toReview; track line.productId) {
       <div class="line">
-        <app-product-picture [artwork]="line.artwork" [imageUrl]="line.imageUrl" />
+        <app-product-picture [artwork]="line.artwork" [imageUrl]="line.imageUrl ?? undefined" />
         <div>
-          <a [routerLink]="['/products', line.productId]">{{ line.name }}</a>
-          <p class="muted">{{ optionLabel(line) }}</p>
+          <a [routerLink]="['/products', line.productSlug]">{{ line.name }}</a>
+          <p class="muted">{{ line.color }}{{ line.size ? ', ' + line.size : '' }}</p>
         </div>
         @if (writingId() !== line.productId) {
           <button
@@ -27,19 +30,19 @@
       <p class="muted">Nothing is waiting. Products appear here after delivery.</p>
     }
   </section>
-  @if (written().length) {
+  @if (mine.value().written.length) {
     <section class="panel" aria-labelledby="written">
       <h2 id="written">Written by you</h2>
-      @for (item of written(); track item.review.id) {
+      @for (item of mine.value().written; track item.productReviewId) {
         <article>
-          <a [routerLink]="['/products', item.review.productId]" fragment="reviews">{{
-            item.name
+          <a [routerLink]="['/products', item.productSlug]" fragment="reviews">{{
+            item.productName
           }}</a>
-          <app-star-rating [rating]="item.review.rating" />
+          <app-star-rating [rating]="item.rating" />
           <p>
-            <strong>{{ item.review.title }}</strong> {{ item.review.text }}
+            <strong>{{ item.title }}</strong> {{ item.text }}
           </p>
-          @if (item.review.sellerReply; as reply) {
+          @if (item.sellerReply; as reply) {
             <p class="muted">Answer of the seller: {{ reply }}</p>
           }
         </article>

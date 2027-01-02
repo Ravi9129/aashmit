@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
 import { SessionService } from '@users/core/services/session.service';
-import { StockAlertService } from '@modules/products/catalog/services/stock-alert.service';
+import { CustomerAlertService } from '@modules/products/catalog/services/customer-alert.service';
 
 /** Asks for a message when a sold out option is back. */
 @Component({
@@ -10,19 +10,15 @@ import { StockAlertService } from '@modules/products/catalog/services/stock-aler
   styleUrl: './stock-alert-button.css',
 })
 export class StockAlertButton {
-  private readonly stockAlert = inject(StockAlertService);
+  private readonly customerAlert = inject(CustomerAlertService);
   private readonly customerId = inject(SessionService).customerId;
   private readonly router = inject(Router);
 
-  readonly productId = input.required<string>();
   readonly variantId = input.required<string>();
-  protected readonly isAsked = computed(() =>
-    this.stockAlert.has(this.customerId(), this.productId(), this.variantId()),
-  );
+  protected readonly isAsked = computed(() => this.customerAlert.hasStockAlert(this.variantId()));
 
   protected ask(): void {
-    const customerId = this.customerId();
-    if (customerId) this.stockAlert.add(customerId, this.productId(), this.variantId());
+    if (this.customerId()) void this.customerAlert.setStockAlert(this.variantId(), true);
     else void this.router.navigateByUrl('/sign-in');
   }
 }

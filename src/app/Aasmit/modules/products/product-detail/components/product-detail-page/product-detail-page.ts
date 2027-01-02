@@ -12,7 +12,6 @@ import {
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { DeliveryCheck } from '@modules/delivery/components/delivery-check/delivery-check';
-import { CategoryService } from '@modules/products/categories/services/category.service';
 import { categoryPath, departmentPath } from '@modules/products/categories/utils/category-path';
 import { PriceAlertButton } from '@modules/products/price-alerts/components/price-alert-button/price-alert-button';
 import { QuantityOfferList } from '@modules/quantity-offers/components/quantity-offer-list/quantity-offer-list';
@@ -66,8 +65,7 @@ import { ProductShare } from './sections/product-share/product-share';
   styleUrl: './product-detail-page.css',
 })
 export class ProductDetailPage {
-  private readonly catalog = inject(CatalogService);
-  private readonly categories = inject(CategoryService);
+  protected readonly catalog = inject(CatalogService);
   private readonly title = inject(Title);
 
   /** From the address. */
@@ -76,16 +74,13 @@ export class ProductDetailPage {
   readonly startColor = input<string>(undefined, { alias: 'color' });
 
   protected readonly product = computed(() => this.catalog.productById(this.productId()));
-  protected readonly related = computed(() => {
-    const product = this.product();
-    return product ? this.catalog.relatedProducts(product, 10) : [];
-  });
+  protected readonly related = this.catalog.related(() => this.product()?.id).value;
   protected readonly category = computed(() =>
-    this.categories.categoryBySlug(this.product()?.categorySlug),
+    this.catalog.categoryBySlug(this.product()?.categorySlug),
   );
   protected readonly parents = computed<NavLink[]>(() => {
     const category = this.category();
-    const department = this.categories.departmentBySlug(category?.department);
+    const department = this.catalog.departmentBySlug(category?.department);
     return category && department
       ? [
           { label: department.label, path: departmentPath(department.slug) },
@@ -118,6 +113,10 @@ export class ProductDetailPage {
       const id = this.product()?.id;
       if (id) untracked(() => this.recentlyViewed.add(id));
     });
-    effect(() => this.title.setTitle(`${this.product()?.name ?? 'Product not found'} | Aasmit`));
+    effect(() => this.title.setTitle(`${this.product()?.name ?? this.missingName()} | Aasmit`));
+  }
+
+  private missingName(): string {
+    return this.catalog.isLoading(this.productId()) ? 'Product' : 'Product not found';
   }
 }

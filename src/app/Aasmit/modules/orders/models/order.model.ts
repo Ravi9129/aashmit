@@ -1,4 +1,3 @@
-import { DeliveryTimeId } from '@modules/delivery/models/delivery-choice.model';
 import { ProductArtwork } from '@shared/models/product.model';
 
 export type OrderStatusId =
@@ -28,7 +27,7 @@ export type PaymentMethodId = 'cash-on-delivery' | 'online';
 
 export interface OnlinePayment {
   /** `wallet` is the wallet of our store, `payment-app` one of another company. */
-  kind: 'upi' | 'card' | 'net-banking' | 'payment-app' | 'wallet';
+  kind: 'upi' | 'card' | 'net-banking' | 'payment-app' | 'wallet' | 'other';
   reference: string;
   /** No real money was taken. */
   isTest?: boolean;
@@ -36,6 +35,8 @@ export interface OnlinePayment {
 }
 
 export interface OrderLine {
+  /** Number in the API. */
+  id?: number;
   productId: string;
   variantId: string;
   name: string;
@@ -48,10 +49,6 @@ export interface OrderLine {
   quantity: number;
   /** This line's share of the quantity offer, the coupon, the reward points and the online discount. */
   discount: number;
-  /** The part of the discount that a coupon of the seller gave. */
-  sellerDiscount?: number;
-  /** Rate when it was ordered, so later changes do not touch old orders. */
-  commissionPercent: number;
 }
 
 export interface OrderEvent {
@@ -76,20 +73,13 @@ export interface Order {
   checkoutId: string;
   customerId: string;
   sellerId: string;
+  storeName?: string;
+  /** As the API counted them. */
+  totals: OrderTotals;
   address: PostalAddress;
   lines: OrderLine[];
   shipping: number;
   couponCode?: string;
-  /** Saved with "Buy more, save more". */
-  offerDiscount?: number;
-  /** Saved by paying before delivery. */
-  onlineDiscount?: number;
-  /** Reward points paid with this order. */
-  pointsUsed?: number;
-  /** Paid from the wallet of the shopper. */
-  walletUsed?: number;
-  /** Points percent when it was ordered, so later changes do not touch old orders. */
-  rewardPercent?: number;
   /** Set when it is packed as a gift. The fee is once for each checkout. */
   gift?: { message: string; fee: number };
   /** A few words for the courier. */
@@ -98,12 +88,8 @@ export interface Order {
   deliveryCode?: string;
   /** ISO date the shopper was promised. */
   expectedBy?: string;
-  /** Time of the day the shopper asked for. */
-  deliveryTime?: DeliveryTimeId;
-  /** Charge for cash on delivery, once for each checkout. */
-  cashFee?: number;
-  /** Fixed fee the seller pays, as it was when the order was placed. */
-  sellerFee?: number;
+  /** Time of the day the shopper asked for, in words. Empty when any time is fine. */
+  deliveryTime?: string;
   paymentMethod: PaymentMethodId;
   /** Set when the order was paid online. */
   onlinePayment?: OnlinePayment;

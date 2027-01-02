@@ -1,4 +1,4 @@
-import { ProductArtwork } from '@shared/models/product.model';
+import { Product, ProductArtwork } from '@shared/models/product.model';
 
 export interface HeroSlide {
   id: string;
@@ -33,13 +33,13 @@ export interface ShopPanel {
   path: string;
   actionLabel: string;
   /** Four products, shown two by two. */
-  productIds: string[];
+  products: Product[];
 }
 
 export interface FullLook {
   heading: string;
   text: string;
-  productIds: string[];
+  products: Product[];
 }
 
 export interface Review {

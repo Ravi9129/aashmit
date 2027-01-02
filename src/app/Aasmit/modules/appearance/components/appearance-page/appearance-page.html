@@ -1,18 +1,24 @@
 <app-console-page
   heading="Store design"
   description="Changes show at once on every page, also in the seller, vendor and logistic areas."
+  [problem]="action.problem() || choices.problem()"
 >
   <a actions routerLink="/master/banners">Home page banners</a>
   <p class="saved" role="status">{{ message() }}</p>
   <h2>Logo</h2>
   <app-logo-editor [appearance]="appearance()" (changed)="change($event)" />
   <h2>Theme</h2>
-  <app-theme-picker [colors]="appearance().colors" (chosen)="change({ colors: $event })" />
+  <app-theme-picker
+    [themes]="choices.value().themes"
+    [colors]="colors()"
+    (chosen)="changeColors($event)"
+  />
   <h2>Own colours</h2>
-  <app-theme-colors-form [colors]="appearance().colors" (saved)="change({ colors: $event })" />
+  <app-theme-colors-form [colors]="colors()" (saved)="changeColors($event)" />
   <h2>Fonts</h2>
   <app-font-picker
-    [fontPairId]="appearance().fontPairId"
+    [pairs]="choices.value().fontPairs"
+    [fontPairId]="appearance().fontPair.fontPairId"
     [textSize]="appearance().textSize"
     (changed)="change($event)"
   />

@@ -2,12 +2,11 @@
   <app-product-listing
     [heading]="item.label"
     [description]="item.description"
-    [products]="catalog.productsByDepartment(item.slug)"
     [categories]="siblings()"
-    [categorySlug]="category()"
+    [scope]="{ department: item.slug, category: category() }"
     [sort]="sort()"
   />
-} @else {
+} @else if (catalog.isTreeLoaded()) {
   <app-page-header heading="Category not found" />
   <div class="container">
     <app-empty-state heading="We do not have this category." text="It may have a new name.">

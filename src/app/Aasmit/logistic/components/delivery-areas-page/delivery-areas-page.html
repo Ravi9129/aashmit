@@ -1,13 +1,14 @@
 <app-console-page
   heading="Delivery areas"
   description="Shoppers see the expected date from here. Nobody can order to an area that is off."
+  [problem]="action.problem() || areas.problem()"
 >
-  @for (area of areas(); track area.id) {
+  @for (area of areas.value(); track area.deliveryAreaId) {
     <app-toggle-field
       [label]="area.name"
       [hint]="describe(area)"
       [checked]="area.isActive"
-      (changed)="setActive(area.id, $event)"
+      (changed)="setActive(area, $event)"
     />
   }
   <h2>Add or change an area</h2>

@@ -1,6 +1,7 @@
-import { Component, input, output, signal } from '@angular/core';
+import { Component, inject, input, output, signal } from '@angular/core';
 
-import { resizeImage } from '@shared/utils/resize-image';
+import { PhotoService } from '@shared/api/services/photo.service';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
 
 export const MAX_REVIEW_PHOTOS = 3;
 
@@ -11,6 +12,8 @@ export const MAX_REVIEW_PHOTOS = 3;
   styleUrl: './review-photos-field.css',
 })
 export class ReviewPhotosField {
+  private readonly photo = inject(PhotoService);
+
   readonly photoUrls = input.required<readonly string[]>();
   readonly changed = output<string[]>();
   protected readonly maximum = MAX_REVIEW_PHOTOS;
@@ -20,9 +23,12 @@ export class ReviewPhotosField {
     const files = [...(field.files ?? [])].slice(0, this.maximum - this.photoUrls().length);
     field.value = '';
     this.problem.set('');
-    const results = await Promise.allSettled(files.map((file) => resizeImage(file)));
+    const results = await Promise.allSettled(
+      files.map((file) => this.photo.upload('customer', file)),
+    );
     const added = results.flatMap((result) => (result.status === 'fulfilled' ? result.value : []));
-    if (added.length < files.length) this.problem.set('Choose a JPG, PNG or WebP picture.');
+    const failed = results.find(({ status }) => status === 'rejected');
+    if (failed) this.problem.set(apiErrorMessage((failed as PromiseRejectedResult).reason));
     if (added.length) this.changed.emit([...this.photoUrls(), ...added]);
   }
 

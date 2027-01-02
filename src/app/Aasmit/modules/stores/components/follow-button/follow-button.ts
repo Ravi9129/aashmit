@@ -13,13 +13,11 @@ export class FollowButton {
   private readonly store = inject(StoreService);
   private readonly router = inject(Router);
   private readonly customerId = inject(SessionService).customerId;
-  readonly sellerId = input.required<string>();
-  protected readonly isFollowing = computed(() =>
-    this.store.isFollowing(this.customerId(), this.sellerId()),
-  );
+  readonly sellerId = input.required<number>();
+  protected readonly isFollowing = computed(() => this.store.isFollowing(this.sellerId()));
 
   protected toggle(): void {
-    if (this.customerId()) this.store.toggleFollow(this.customerId(), this.sellerId());
+    if (this.customerId()) void this.store.toggleFollow(this.sellerId());
     else void this.router.navigate(['/sign-in'], { queryParams: { returnUrl: this.router.url } });
   }
 }

@@ -1,4 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
+import { apiErrorMessage } from '@shared/api/utils/api-error';
+import { sectionOf } from '@master/core/services/master-access.service';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { ToggleField } from '@shared/components/toggle-field/toggle-field';
@@ -18,26 +20,39 @@ import { StaffSections } from '../staff-sections/staff-sections';
 })
 export class StaffPage {
   private readonly staffService = inject(StaffService);
-  protected readonly staff = this.staffService.staff;
-  protected readonly editingId = signal<string | null>(null);
-  protected readonly problem = signal<string | null>(null);
 
-  protected sectionNames(member: StaffMember): string {
-    return MASTER_LINKS.filter(({ path }) => member.sections.includes(path))
+  protected readonly staff = this.staffService.staff;
+  protected readonly editingId = signal<number | null>(null);
+  protected readonly problem = signal('');
+
+  protected sectionNames({ sections }: StaffMember): string {
+    return MASTER_LINKS.filter(({ path }) => sections.includes(sectionOf(path)))
       .map(({ label }) => label)
       .join(', ');
   }
 
-  protected add(details: StaffDetails): void {
-    this.problem.set(this.staffService.add(details));
+  protected async add(details: StaffDetails): Promise<void> {
+    await this.run(() => this.staffService.add(details));
   }
 
-  protected saveSections(id: string, sections: string[]): void {
-    this.staffService.setSections(id, sections);
-    this.editingId.set(null);
+  protected async saveSections(member: StaffMember, sections: string[]): Promise<void> {
+    await this.run(async () => {
+      await this.staffService.change({ ...member, sections });
+      this.editingId.set(null);
+    });
   }
 
-  protected setActive(id: string, isActive: boolean): void {
-    this.staffService.setActive(id, isActive);
+  protected async setActive(member: StaffMember, isActive: boolean): Promise<void> {
+    await this.run(() => this.staffService.change({ ...member, isActive }));
+  }
+
+  private async run(work: () => Promise<void>): Promise<void> {
+    this.problem.set('');
+    try {
+      await work();
+    } catch (error) {
+      this.problem.set(apiErrorMessage(error));
+      this.staff.reload();
+    }
   }
 }
