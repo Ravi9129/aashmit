@@ -1,0 +1,8 @@
+@if (nearest(); as item) {
+  <p>
+    Add ₹{{ item.missing | number }} more to use code <strong>{{ item.coupon.id }}</strong> ({{
+      item.coupon.kind === 'percent' ? item.coupon.value + '%' : '₹' + (item.coupon.value | number)
+    }}
+    off).
+  </p>
+}

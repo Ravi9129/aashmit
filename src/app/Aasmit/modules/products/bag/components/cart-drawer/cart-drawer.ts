@@ -1,3 +1,4 @@
+import { CouponProgress } from '@modules/offers/components/coupon-progress/coupon-progress';
 import { DecimalPipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -15,6 +16,7 @@ import { SavedForLater } from '../saved-for-later/saved-for-later';
 @Component({
   selector: 'app-cart-drawer',
   imports: [
+    CouponProgress,
     DecimalPipe,
     Drawer,
     FreeDeliveryBar,

@@ -10,4 +10,6 @@ import { ProductCard } from '../product-card/product-card';
 })
 export class ProductGrid {
   readonly products = input.required<readonly Product[]>();
+  /** Colours the shopper filters by. */
+  readonly colors = input<readonly string[]>([]);
 }

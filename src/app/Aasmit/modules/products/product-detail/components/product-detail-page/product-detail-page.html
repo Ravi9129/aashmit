@@ -25,7 +25,7 @@
     </div>
     <app-buy-bar [product]="item" [watched]="purchase" />
     <app-bought-together class="panel" [product]="item" />
-    <app-product-reviews class="panel" [productId]="item.id" />
+    <app-product-reviews class="panel" [productId]="item.id" [hasSizes]="!!item.variants[0].size" />
     <app-product-questions id="questions" class="panel" [productId]="item.id" />
     <app-product-carousel
       heading="You may also like"

@@ -1,0 +1,55 @@
+<app-page-header
+  heading="Bulk orders"
+  description="For companies, teams and weddings. Tell us what you need and we call you with a price."
+/>
+<div class="container content">
+  @if (isSent()) {
+    <app-empty-state
+      class="panel"
+      heading="We got your request"
+      text="Our team calls you on the number you gave."
+    />
+  } @else {
+    <form class="panel stack" [formGroup]="form" (ngSubmit)="send()">
+      <div class="field-grid">
+        <app-form-field label="Your name" autocomplete="name" [control]="form.controls.name" />
+        <app-form-field
+          label="Company or group (optional)"
+          autocomplete="organization"
+          [control]="form.controls.company"
+        />
+        <app-form-field
+          label="Mobile number"
+          type="tel"
+          hint="10 digits"
+          autocomplete="tel-national"
+          [control]="form.controls.phone"
+        />
+        <app-form-field
+          label="Email (optional)"
+          type="email"
+          autocomplete="email"
+          [control]="form.controls.email"
+        />
+        <app-form-field
+          label="Pieces"
+          type="number"
+          [hint]="minimum + ' or more'"
+          [control]="form.controls.pieces"
+        />
+        <app-form-field
+          label="Needed by (optional)"
+          type="date"
+          [control]="form.controls.neededBy"
+        />
+      </div>
+      <app-form-field
+        label="What do you need?"
+        type="textarea"
+        hint="Products, colours, sizes and a logo if you want one"
+        [control]="form.controls.text"
+      />
+      <div><button type="submit" class="button">Ask for a price</button></div>
+    </form>
+  }
+</div>

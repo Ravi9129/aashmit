@@ -5,12 +5,13 @@ import { CatalogService } from '@modules/products/catalog/services/catalog.servi
 import { QuantityOfferList } from '@modules/quantity-offers/components/quantity-offer-list/quantity-offer-list';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SectionHeading } from '@shared/components/section-heading/section-heading';
+import { BudgetLinks } from '../budget-links/budget-links';
 import { CouponCard } from '../coupon-card/coupon-card';
 
 /** Every way to save, on one page. */
 @Component({
   selector: 'app-offers-page',
-  imports: [CouponCard, PageHeader, ProductGrid, QuantityOfferList, SectionHeading],
+  imports: [BudgetLinks, CouponCard, PageHeader, ProductGrid, QuantityOfferList, SectionHeading],
   templateUrl: './offers-page.html',
   styleUrl: './offers-page.css',
 })

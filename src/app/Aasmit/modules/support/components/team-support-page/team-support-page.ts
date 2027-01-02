@@ -3,7 +3,7 @@ import { Component, input } from '@angular/core';
 import { ConsolePage } from '@shared/components/console-page/console-page';
 import { SupportDesk } from '../support-desk/support-desk';
 
-/** Support page of sellers and vendors. */
+/** Support page of sellers, vendors and the delivery team. */
 
 @Component({
   selector: 'app-team-support-page',

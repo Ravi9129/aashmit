@@ -1,8 +1,8 @@
 <article>
   <div class="media">
     <app-product-picture
-      [artwork]="product().artwork"
-      [imageUrl]="product().imageUrl"
+      [artwork]="shownColor()?.artwork ?? product().artwork"
+      [imageUrl]="shownColor()?.imageUrls?.[0] ?? product().imageUrl"
       [alt]="product().name"
     />
     @if (isSoldOut()) {
@@ -34,6 +34,7 @@
       <a
         class="add"
         [routerLink]="['/products', product().id]"
+        [queryParams]="pageParams()"
         [attr.aria-label]="'Choose colour and size: ' + product().name"
       >
         <app-icon name="bag" />
@@ -57,7 +58,9 @@
       }
     </p>
     <h3>
-      <a [routerLink]="['/products', product().id]">{{ product().name }}</a>
+      <a [routerLink]="['/products', product().id]" [queryParams]="pageParams()">{{
+        product().name
+      }}</a>
     </h3>
     <div class="rating">
       @if (rating().count) {

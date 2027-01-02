@@ -1,0 +1,16 @@
+@if (chips().length) {
+  <ul aria-label="Chosen filters">
+    @for (chip of chips(); track chip.key + chip.value) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-label]="'Remove filter ' + chip.label"
+          (click)="remove(chip.key, chip.value)"
+        >
+          {{ chip.label }}
+          <app-icon name="close" />
+        </button>
+      </li>
+    }
+  </ul>
+}

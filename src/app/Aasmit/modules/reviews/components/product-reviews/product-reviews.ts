@@ -5,6 +5,9 @@ import { ReviewFilter } from '../../models/review-filter.model';
 import { REVIEW_SORTS, ReviewSort } from '../../models/review-sort.model';
 import { ReviewDetails } from '../../models/review.model';
 import { ReviewService } from '../../services/review.service';
+import { ReviewTopicId } from '../../data/review-topics.data';
+import { mentions } from '../../utils/review-topics';
+import { ReviewHighlights } from '../review-highlights/review-highlights';
 import { RatingSummary } from '../rating-summary/rating-summary';
 import { ReviewFilters } from '../review-filters/review-filters';
 import { ReviewForm } from '../review-form/review-form';
@@ -14,7 +17,7 @@ import { ReviewItem } from '../review-item/review-item';
 
 @Component({
   selector: 'app-product-reviews',
-  imports: [EmptyState, RatingSummary, ReviewFilters, ReviewForm, ReviewItem],
+  imports: [EmptyState, RatingSummary, ReviewFilters, ReviewForm, ReviewHighlights, ReviewItem],
   templateUrl: './product-reviews.html',
   styleUrl: './product-reviews.css',
 })
@@ -23,11 +26,14 @@ export class ProductReviews {
   private readonly sessionService = inject(SessionService);
 
   readonly productId = input.required<string>();
+  readonly hasSizes = input(false);
 
   protected readonly sorts = REVIEW_SORTS;
   protected readonly sort = signal<ReviewSort>('newest');
   protected readonly stars = signal(0);
   protected readonly filter = signal<ReviewFilter>({ withPhotos: false, verifiedOnly: false });
+  protected readonly topic = signal<ReviewTopicId | null>(null);
+  protected readonly allReviews = computed(() => this.reviewService.reviewsFor(this.productId()));
   protected readonly isWriting = signal(false);
 
   protected readonly customerId = this.sessionService.customerId;
@@ -40,14 +46,16 @@ export class ProductReviews {
   );
   protected readonly visibleReviews = computed(() => {
     const { withPhotos, verifiedOnly } = this.filter();
-    const reviews = this.reviewService
-      .reviewsFor(this.productId())
-      .filter(
-        ({ rating, photoUrls, isVerified }) =>
-          (!this.stars() || rating === this.stars()) &&
-          (!withPhotos || !!photoUrls?.length) &&
-          (!verifiedOnly || !!isVerified),
+    const topic = this.topic();
+    const reviews = this.allReviews().filter((review) => {
+      const { rating, photoUrls, isVerified } = review;
+      return (
+        (!topic || mentions(review, topic)) &&
+        (!this.stars() || rating === this.stars()) &&
+        (!withPhotos || !!photoUrls?.length) &&
+        (!verifiedOnly || !!isVerified)
       );
+    });
     switch (this.sort()) {
       case 'helpful':
         return reviews.sort((a, b) => b.helpfulFor.length - a.helpfulFor.length);

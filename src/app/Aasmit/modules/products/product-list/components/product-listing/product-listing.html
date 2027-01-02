@@ -3,32 +3,54 @@
 </app-page-header>
 
 <div class="container layout">
-  <div class="panel stack">
-    @if (categories().length) {
-      <app-category-links [categories]="categories()" />
-    }
+  @if (categories().length) {
+    <div class="panel categories"><app-category-links [categories]="categories()" /></div>
+  }
+  <aside class="panel" aria-label="Filters"><app-filter-panel [facets]="facets()" /></aside>
+  <div class="results">
     <div class="toolbar">
-      <app-product-facets [facets]="facets()" />
+      <button type="button" class="open-filters" (click)="isFilterOpen.set(true)">
+        Filters{{ chosenCount() ? ' (' + chosenCount() + ')' : '' }}
+      </button>
       <app-product-sort [count]="visibleProducts().length" [sort]="activeSort()" />
     </div>
+    <app-chosen-filters [facets]="facets()" />
+    @if (visibleProducts().length) {
+      <app-product-grid [products]="shownProducts()" [colors]="facetValues().color" />
+      @if (hasMore()) {
+        <button type="button" class="button button--outline more" (click)="showMore()">
+          Show more products
+        </button>
+      }
+    } @else {
+      <div class="panel empty">
+        <h2>No products found</h2>
+        <p>Try a shorter search, fewer filters, or another category.</p>
+        <a class="button" routerLink="/products">See all products</a>
+      </div>
+      @if (otherProducts().length) {
+        <h2>You may like these</h2>
+        <app-product-grid [products]="otherProducts()" />
+      }
+    }
   </div>
-
-  @if (visibleProducts().length) {
-    <app-product-grid [products]="shownProducts()" />
-    @if (hasMore()) {
-      <button type="button" class="button button--outline more" (click)="showMore()">
-        Show more products
-      </button>
-    }
-  } @else {
-    <div class="panel empty">
-      <h2>No products found</h2>
-      <p>Try a shorter search, fewer filters, or another category above.</p>
-      <a class="button" routerLink="/products">See all products</a>
-    </div>
-    @if (otherProducts().length) {
-      <h2>You may like these</h2>
-      <app-product-grid [products]="otherProducts()" />
-    }
-  }
 </div>
+
+<app-drawer
+  heading="Filters"
+  side="left"
+  [open]="isFilterOpen()"
+  (closed)="isFilterOpen.set(false)"
+>
+  @if (isFilterOpen()) {
+    <div class="drawer-filters">
+      <app-filter-panel [facets]="facets()" [showsHeading]="false" />
+    </div>
+    <div class="drawer-action">
+      <button type="button" class="button" (click)="isFilterOpen.set(false)">
+        Show {{ visibleProducts().length }}
+        {{ visibleProducts().length === 1 ? 'product' : 'products' }}
+      </button>
+    </div>
+  }
+</app-drawer>

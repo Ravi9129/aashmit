@@ -1,0 +1,8 @@
+<app-page-header heading="Collections" description="Pieces that go together, chosen by our team." />
+<div class="container content">
+  @if (collections().length) {
+    <app-collection-list class="panel" [collections]="collections()" />
+  } @else {
+    <app-empty-state class="panel" heading="No collections now" text="New ones come soon." />
+  }
+</div>

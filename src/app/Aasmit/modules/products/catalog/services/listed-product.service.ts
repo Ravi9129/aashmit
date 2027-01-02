@@ -3,6 +3,7 @@ import { MarketplaceSettingsService } from '@master/services/marketplace-setting
 import { OWN_SELLER_ID } from '@shared/data/own-store.data';
 import { Product } from '@shared/models/product.model';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
+import { PriceHistoryService } from '@modules/products/price-history/services/price-history.service';
 import { OWN_PRODUCTS } from '../data/own-products.data';
 import { SELLER_PRODUCTS } from '../data/seller-products.data';
 import { ListedProduct, ListingStatus } from '../models/listed-product.model';
@@ -10,6 +11,7 @@ import { ListedProduct, ListingStatus } from '../models/listed-product.model';
 /** Every product of every seller, seen by shoppers or not. Shoppers use CatalogService. */
 @Injectable({ providedIn: 'root' })
 export class ListedProductService {
+  private readonly priceHistory = inject(PriceHistoryService);
   private readonly settings = inject(MarketplaceSettingsService).settings;
   private readonly records = inject(LocalCollectionService).open<ListedProduct>('products', [
     ...OWN_PRODUCTS.map((product) => ({ ...product, status: 'live' as const })),
@@ -29,6 +31,8 @@ export class ListedProductService {
   /** A new or edited product. Other sellers wait for approval when the master team wants it. */
   save(product: Product): void {
     const mustWait = product.sellerId !== OWN_SELLER_ID && this.settings().productApprovalRequired;
+    const earlier = this.productById(product.id);
+    if (earlier) this.priceHistory.change(product.id, earlier.price, product.price);
     this.records.save({
       ...product,
       status: mustWait ? 'in-review' : 'live',

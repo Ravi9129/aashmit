@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+input {
+  width: 110px;
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+}

@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output } from '@angular/core';
 import { SizeGuide } from '@modules/products/size-guide/components/size-guide/size-guide';
 import { CategoryService } from '@modules/products/categories/services/category.service';
 import { SizeFinder } from '@modules/products/size-finder/components/size-finder/size-finder';
+import { FitSummary } from '@modules/reviews/components/fit-summary/fit-summary';
 import { Product } from '@shared/models/product.model';
 import { sizesOf } from '@shared/utils/product-variants';
 import { ProductPicture } from '@modules/products/product-cards/components/product-picture/product-picture';
@@ -10,7 +11,7 @@ import { ProductPicture } from '@modules/products/product-cards/components/produ
 
 @Component({
   selector: 'app-product-options',
-  imports: [ProductPicture, SizeFinder, SizeGuide],
+  imports: [FitSummary, ProductPicture, SizeFinder, SizeGuide],
   templateUrl: './product-options.html',
   styleUrl: './product-options.css',
 })

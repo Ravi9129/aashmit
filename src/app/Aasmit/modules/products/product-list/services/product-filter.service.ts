@@ -47,6 +47,7 @@ export class ProductFilterService {
               ({ from, to }) => product.price >= from && product.price <= to,
             )) &&
           (!filter.minimumRating || average(product) >= filter.minimumRating) &&
+          (!filter.minimumDiscount || discount(product) * 100 >= filter.minimumDiscount) &&
           this.hasVariant(product, filter) &&
           words.every((word) => this.hasWord(text, word))
         );

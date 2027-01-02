@@ -1,0 +1,30 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field label="Name" hint="Up to 40 letters" [control]="form.controls.name" />
+    <app-form-field label="Text" hint="Up to 120 letters" [control]="form.controls.description" />
+  </div>
+  <fieldset>
+    <legend>Products ({{ productIds().length }})</legend>
+    <div class="choices">
+      @for (product of products(); track product.id) {
+        <label>
+          <input
+            type="checkbox"
+            [checked]="productIds().includes(product.id)"
+            (change)="toggle(product.id)"
+          />
+          {{ product.name }}
+        </label>
+      }
+    </div>
+  </fieldset>
+  @if (isEmpty()) {
+    <p class="problem" role="alert">Choose one product or more.</p>
+  }
+  <div class="actions">
+    <button type="submit" class="button">
+      {{ collection() ? 'Save collection' : 'Add collection' }}
+    </button>
+    <ng-content />
+  </div>
+</form>

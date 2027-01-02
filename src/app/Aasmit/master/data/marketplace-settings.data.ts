@@ -9,6 +9,7 @@ export const DEFAULT_MARKETPLACE_SETTINGS: MarketplaceSettings = {
   brandApprovalRequired: true,
   cashOnDelivery: true,
   onlinePayment: true,
+  onlineDiscountPercent: 0,
   cashOnDeliveryMinimum: 0,
   cashOnDeliveryFee: 0,
   cashOnDeliveryLimit: 0,

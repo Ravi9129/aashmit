@@ -1,0 +1,36 @@
+<app-page-header
+  heading="Your membership"
+  description="Free for everyone. It grows with your orders."
+  [parents]="parents"
+/>
+<div class="container stack">
+  <section class="panel">
+    <h2>{{ level().name }}</h2>
+    @if (next(); as goal) {
+      <progress [value]="spent()" [max]="goal.from" aria-label="Way to the next level"></progress>
+      <p>
+        Shop for <strong>₹{{ goal.from - spent() | number: '1.0-0' }}</strong> more to become
+        {{ goal.name }}.
+      </p>
+    } @else {
+      <p>This is the highest level. Thank you for shopping with us.</p>
+    }
+    <p class="muted">
+      We count delivered orders of the last 12 months, without products you returned.
+    </p>
+  </section>
+  <ul>
+    @for (item of membership.levels(); track item.id) {
+      <li class="panel" [class.current]="item.id === level().id">
+        <h3>{{ item.name }}</h3>
+        <p>{{ item.from ? 'From ₹' + (item.from | number) : 'From your first order' }}</p>
+        @if (settings().rewardPoints) {
+          <p>
+            <strong>{{ settings().rewardPercent + item.extraPercent }}%</strong> back as reward
+            points
+          </p>
+        }
+      </li>
+    }
+  </ul>
+</div>

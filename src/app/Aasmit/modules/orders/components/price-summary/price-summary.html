@@ -15,6 +15,12 @@
       <dd class="saving">-₹{{ totals().discount | number }}</dd>
     </div>
   }
+  @if (totals().onlineDiscount) {
+    <div>
+      <dt>Paid online</dt>
+      <dd class="saving">-₹{{ totals().onlineDiscount | number }}</dd>
+    </div>
+  }
   @if (totals().pointsDiscount) {
     <div>
       <dt>Reward points</dt>

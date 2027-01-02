@@ -1,7 +1,17 @@
 <header>
   <app-brand-logo style="--logo-height: 20px" />
   <strong>{{ area() }}</strong>
-  <span class="account">{{ accountName() }}</span>
+  @if (links().length) {
+    <a
+      class="account"
+      [routerLink]="links()[0].path + '/account'"
+      title="Your sign-in and password"
+    >
+      <app-icon name="user" />{{ accountName() }}
+    </a>
+  } @else {
+    <span class="account">{{ accountName() }}</span>
+  }
   <button type="button" class="text-button" (click)="signedOut.emit()">Sign out</button>
 </header>
 <div class="body">

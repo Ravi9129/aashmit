@@ -30,6 +30,15 @@ export class ProductCard {
   protected readonly quickView = inject(QuickViewService);
 
   readonly product = input.required<Product>();
+  /** Colours the shopper filters by. The card shows the first one that the product has. */
+  readonly colors = input<readonly string[]>([]);
+  protected readonly shownColor = computed(() =>
+    this.product().colors.find(({ name }) => this.colors().includes(name)),
+  );
+  protected readonly pageParams = computed(() => {
+    const color = this.shownColor()?.name;
+    return color ? { color } : undefined;
+  });
   protected readonly isSaved = computed(() => this.wishlist.has(this.product().id));
   protected readonly brandName = computed(
     () => this.brand.brandById(this.product().brandId)?.name ?? '',

@@ -58,6 +58,21 @@ describe('CheckoutService', () => {
     expect(orders.totals(order)).toEqual(totals);
   });
 
+  it('takes off the discount for paying online, and not for cash', () => {
+    add('zip-travel-hoodie', 'midnight-m');
+    add('blue-stone-ring');
+    settings.update({ onlineDiscountPercent: 5 });
+    const cash = checkout.totals();
+    expect(cash.onlineDiscount).toBe(0);
+    checkout.choosePayment('online');
+    const totals = checkout.totals();
+    expect(totals.onlineDiscount).toBe(Math.floor(cash.subtotal * 0.05));
+    expect(totals.total).toBe(cash.total - totals.onlineDiscount);
+    const payment = { kind: 'upi' as const, reference: 'T', paidOn: '2027-01-02T10:00:00.000Z' };
+    const [order] = orders.ordersByCheckout(checkout.placeOrders('me', address, payment)!);
+    expect(orders.totals(order)).toEqual(totals);
+  });
+
   it('does not place an empty bag or one above the cash limit', () => {
     expect(checkout.placeOrders('me', address)).toBeNull();
     add('blue-stone-ring');

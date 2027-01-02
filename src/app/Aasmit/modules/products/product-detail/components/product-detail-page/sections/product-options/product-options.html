@@ -46,6 +46,7 @@
         </label>
       }
     </div>
+    <app-fit-summary [productId]="product().id" />
     @if (sizeGuide(); as guide) {
       <app-size-guide [table]="guide" />
       <app-size-finder [product]="product()" [guide]="guide" (chosen)="sizeChanged.emit($event)" />

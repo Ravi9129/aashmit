@@ -12,9 +12,7 @@
 }
 
 .layout {
-  max-width: 1520px;
-  margin-inline: auto;
-  padding: 10px 10px 24px;
+  padding-block: 10px 24px;
 }
 
 @media (min-width: 900px) {
@@ -24,7 +22,7 @@
   }
 
   .layout {
-    padding: 14px 24px 40px;
+    padding-block: 14px 32px;
   }
 
   .top {

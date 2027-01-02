@@ -1,0 +1,33 @@
+:host {
+  display: block;
+}
+
+.stack {
+  padding-block: 14px 32px;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+progress {
+  width: min(100%, 480px);
+  height: 10px;
+  margin-block: 10px 6px;
+  accent-color: var(--color-brand);
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+
+h3 {
+  margin-bottom: 4px;
+  font-size: 1.125rem;
+}
+
+.current {
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+}

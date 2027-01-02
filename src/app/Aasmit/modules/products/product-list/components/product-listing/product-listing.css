@@ -2,27 +2,45 @@
   display: block;
 }
 
-.layout {
+.layout,
+.results {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
+  align-content: start;
+  gap: 12px;
+}
+
+.layout {
   padding-block: 12px 28px;
 }
 
-.panel {
-  gap: 10px;
-  padding-block: 12px;
+.categories {
+  padding-block: 10px;
 }
 
-/* Filters and order share one row when there is room. */
+aside {
+  display: none;
+}
+
 .toolbar {
-  display: grid;
-  gap: 6px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
-app-category-links + .toolbar {
-  padding-top: 10px;
-  border-top: 1px solid var(--color-line);
+.toolbar app-product-sort {
+  flex: 1;
+  min-width: 0;
+}
+
+.open-filters {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-brand);
+  font-weight: 600;
 }
 
 .more {
@@ -33,31 +51,57 @@ app-category-links + .toolbar {
   display: grid;
   justify-items: center;
   gap: 10px;
-  padding: 56px 20px;
+  padding: 40px 20px;
   text-align: center;
 }
 
 .empty h2 {
-  font-size: 2rem;
+  font-size: 1.75rem;
 }
 
-.empty .button {
-  margin-top: 12px;
+.drawer-filters {
+  flex: 1;
+  padding: 4px 20px 16px;
 }
 
-@media (min-width: 768px) {
+/* Stays in reach under a long list. */
+.drawer-action {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
+}
+
+.drawer-action .button {
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
   .layout {
-    gap: 16px;
+    grid-template-columns: 256px minmax(0, 1fr);
+    align-items: start;
+    gap: 14px 16px;
     padding-block: 14px 32px;
   }
 
-  .panel {
-    padding-inline: 20px;
+  .categories {
+    grid-column: 1 / -1;
   }
 
-  .toolbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
-    gap: 24px;
+  /* Scrolls by itself, under the navbar. */
+  aside {
+    position: sticky;
+    top: 84px;
+    display: block;
+    overflow-y: auto;
+    max-height: calc(100dvh - 96px);
+    padding: 6px 16px 10px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .open-filters {
+    display: none;
   }
 }

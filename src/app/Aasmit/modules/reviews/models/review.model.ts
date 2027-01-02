@@ -1,3 +1,5 @@
+import { FitAnswerId } from '../data/fit-answers.data';
+
 export interface ProductReview {
   id: string;
   productId: string;
@@ -10,6 +12,8 @@ export interface ProductReview {
   /** Colour and size that was bought, for example "Maroon, M". */
   option: string;
   createdOn: string;
+  /** Only for products with sizes. */
+  fit?: FitAnswerId;
   /** Small photos from the shopper. */
   photoUrls?: string[];
   /** The product was delivered to this shopper. Sample reviews do not have it. */
@@ -22,7 +26,7 @@ export interface ProductReview {
 }
 
 /** What the shopper fills in. */
-export type ReviewDetails = Pick<ProductReview, 'rating' | 'title' | 'text' | 'photoUrls'>;
+export type ReviewDetails = Pick<ProductReview, 'rating' | 'title' | 'text' | 'photoUrls' | 'fit'>;
 
 export interface ReviewSummary {
   average: number;

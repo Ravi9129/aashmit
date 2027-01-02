@@ -204,53 +204,68 @@ Each colour and size of a product has its own stock (`variants` in `shared/model
 
 Every feature has its own folder in `src/app/Aasmit/modules`.
 
-| Feature                                                                      | Module                            | Who controls it                                                       |
-| ---------------------------------------------------------------------------- | --------------------------------- | --------------------------------------------------------------------- |
-| Limited-time deals. The old price comes back by itself                       | `deals`                           | `/seller/deals`, `/master/deals`                                      |
-| Search that forgives spelling mistakes, with suggestions and recent searches | `search`                          |                                                                       |
-| Compare products                                                             | `products/compare`                |                                                                       |
-| Expected delivery date, and areas without delivery                           | `delivery`                        | `/logistic/areas`, `/master/areas`                                    |
-| Reward points, ready after the return days                                   | `rewards`                         | `/master/control`                                                     |
-| Notifications, made from orders, refunds and stock                           | `notifications`                   |                                                                       |
-| Home page banners and the top message                                        | `banners`                         | `/master/banners`                                                     |
-| Reviews with photos, "verified buyer" and filters                            | `reviews`                         | `/master/reviews`                                                     |
-| Who changed what in the master area                                          | `activity`                        | `/master/activity`                                                    |
-| Gift packing, buy again, returns and exchanges                               | `orders`                          | `/master/control`, return pages                                       |
-| Logo, theme, fonts and text size of the whole store                          | `appearance`                      | `/master/appearance`                                                  |
-| Online payment with Razorpay                                                 | `payments`, `src/server/payments` | `/master/control`, keys in `.env`                                     |
-| Receipts with their own number                                               | `receipts`                        | Order page of the shopper, seller and master                          |
-| Filters, save for later, stock alerts, recently viewed                       | `products`                        |                                                                       |
-| Find my size, from the size guide                                            | `products/size-finder`            |                                                                       |
-| Message when the price drops                                                 | `products/price-alerts`           |                                                                       |
-| Up to three delivery tries, then back to the seller                          | `failed-deliveries`               | Order page in `/logistic/shipments`                                   |
-| Parcel label with barcode                                                    | `shipping-label`                  | Order page of every team                                              |
-| Orders as a file for Excel                                                   | `order-export`                    | Order list of every team                                              |
-| What to order again, from the sales                                          | `stock-planning`                  | `/master/stock-planning`                                              |
-| 360° view, zoom and full-screen pictures                                     | `products/product-viewer`         | "360° photo addresses" in the product form                            |
-| Look at a product without leaving the list                                   | `products/quick-view`             |                                                                       |
-| Buy more, save more, for the whole bag                                       | `quantity-offers`                 | `/master/quantity-offers`                                             |
-| Products shown first as "Sponsored"                                          | `promotions`                      | `/seller/promotions`, `/master/promotions`                            |
-| Page with all offers                                                         | `offers`                          | `/master/coupons`                                                     |
-| Tracking with order number and phone                                         | `order-tracking`                  |                                                                       |
-| Store pages and followed stores                                              | `stores`                          |                                                                       |
-| Style guide articles                                                         | `articles`                        | `/master/articles`                                                    |
-| News by email                                                                | `newsletter`                      | `/master/newsletter`                                                  |
-| Same names, strange prices, sold out products, many returns                  | `store-checks`                    | `/master/checks`                                                      |
-| Wallet: gift cards, invites and returned money, used at checkout             | `wallet`                          |                                                                       |
-| Gift cards                                                                   | `gift-cards`                      | `/master/gift-cards`                                                  |
-| Invite a friend, both get money after the return days                        | `referrals`                       | `/master/control`                                                     |
-| Help that answers from the orders of the shopper                             | `help-assistant`                  |                                                                       |
-| Change address or note until the order is packed                             | `order-changes`                   |                                                                       |
-| Link to a list of saved products                                             | `shared-lists`                    |                                                                       |
-| What shoppers search for, and what they do not find                          | `search-insights`                 | `/master/searches`                                                    |
-| Confirm and pack many orders at once, with a pick list to print              | `packing`                         | `/seller/packing`                                                     |
-| Delivery list for each courier, with the cash to collect                     | `run-sheets`                      | `/logistic/run-sheet`                                                 |
-| Numbers of sellers, couriers and vendors                                     | `performance`                     | `/master/performance`, `/seller/performance`, `/logistic/performance` |
-| Prices of vendors, compared when stock is ordered                            | `vendor-prices`                   | `/vendor/prices`, `/master/vendors`                                   |
-| One shopper: orders, messages, team notes, cash on delivery on or off        | `customer-care`                   | `/master/customers`                                                   |
-| News for sellers, vendors and the delivery team                              | `team-notices`                    | `/master/notices`                                                     |
-| What Aasmit earned                                                           | `earnings`                        | `/master/earnings`                                                    |
-| Reviews to write                                                             | `my-reviews`                      |                                                                       |
+| Feature                                                                      | Module                                              | Who controls it                                                              |
+| ---------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Limited-time deals. The old price comes back by itself                       | `deals`                                             | `/seller/deals`, `/master/deals`                                             |
+| Search that forgives spelling mistakes, with suggestions and recent searches | `search`                                            |                                                                              |
+| Compare products                                                             | `products/compare`                                  |                                                                              |
+| Expected delivery date, and areas without delivery                           | `delivery`                                          | `/logistic/areas`, `/master/areas`                                           |
+| Reward points, ready after the return days                                   | `rewards`                                           | `/master/control`                                                            |
+| Notifications, made from orders, refunds and stock                           | `notifications`                                     |                                                                              |
+| Home page banners and the top message                                        | `banners`                                           | `/master/banners`                                                            |
+| Reviews with photos, "verified buyer" and filters                            | `reviews`                                           | `/master/reviews`                                                            |
+| Who changed what in the master area                                          | `activity`                                          | `/master/activity`                                                           |
+| Gift packing, buy again, returns and exchanges                               | `orders`                                            | `/master/control`, return pages                                              |
+| Logo, theme, fonts and text size of the whole store                          | `appearance`                                        | `/master/appearance`                                                         |
+| Online payment with Razorpay                                                 | `payments`, `src/server/payments`                   | `/master/control`, keys in `.env`                                            |
+| Receipts with their own number                                               | `receipts`                                          | Order page of the shopper, seller and master                                 |
+| Filters, save for later, stock alerts, recently viewed                       | `products`                                          |                                                                              |
+| Find my size, from the size guide                                            | `products/size-finder`                              |                                                                              |
+| Message when the price drops                                                 | `products/price-alerts`                             |                                                                              |
+| Up to three delivery tries, then back to the seller                          | `failed-deliveries`                                 | Order page in `/logistic/shipments`                                          |
+| Parcel label with barcode                                                    | `shipping-label`                                    | Order page of every team                                                     |
+| Orders as a file for Excel                                                   | `order-export`                                      | Order list of every team                                                     |
+| What to order again, from the sales                                          | `stock-planning`                                    | `/master/stock-planning`                                                     |
+| 360° view, zoom and full-screen pictures                                     | `products/product-viewer`                           | "360° photo addresses" in the product form                                   |
+| Look at a product without leaving the list                                   | `products/quick-view`                               |                                                                              |
+| Buy more, save more, for the whole bag                                       | `quantity-offers`                                   | `/master/quantity-offers`                                                    |
+| Products shown first as "Sponsored"                                          | `promotions`                                        | `/seller/promotions`, `/master/promotions`                                   |
+| Page with all offers                                                         | `offers`                                            | `/master/coupons`                                                            |
+| Tracking with order number and phone                                         | `order-tracking`                                    |                                                                              |
+| Store pages and followed stores                                              | `stores`                                            |                                                                              |
+| Style guide articles                                                         | `articles`                                          | `/master/articles`                                                           |
+| News by email                                                                | `newsletter`                                        | `/master/newsletter`                                                         |
+| Same names, strange prices, sold out products, many returns                  | `store-checks`                                      | `/master/checks`                                                             |
+| Wallet: gift cards, invites and returned money, used at checkout             | `wallet`                                            |                                                                              |
+| Gift cards                                                                   | `gift-cards`                                        | `/master/gift-cards`                                                         |
+| Invite a friend, both get money after the return days                        | `referrals`                                         | `/master/control`                                                            |
+| Help that answers from the orders of the shopper                             | `help-assistant`                                    |                                                                              |
+| Change address or note until the order is packed                             | `order-changes`                                     |                                                                              |
+| Link to a list of saved products                                             | `shared-lists`                                      |                                                                              |
+| What shoppers search for, and what they do not find                          | `search-insights`                                   | `/master/searches`                                                           |
+| Confirm and pack many orders at once, with a pick list to print              | `packing`                                           | `/seller/packing`                                                            |
+| Delivery list for each courier, with the cash to collect                     | `run-sheets`                                        | `/logistic/run-sheet`                                                        |
+| Numbers of sellers, couriers and vendors                                     | `performance`                                       | `/master/performance`, `/seller/performance`, `/logistic/performance`        |
+| Prices of vendors, compared when stock is ordered                            | `vendor-prices`                                     | `/vendor/prices`, `/master/vendors`                                          |
+| One shopper: orders, messages, team notes, cash on delivery on or off        | `customer-care`                                     | `/master/customers`                                                          |
+| News for sellers, vendors and the delivery team                              | `team-notices`                                      | `/master/notices`                                                            |
+| Own name, email and password of a team member                                | `team-account`                                      | `/seller/account`, `/vendor/account`, `/logistic/account`, `/master/account` |
+| Levels with extra reward points                                              | `membership`                                        | `/master/membership`                                                         |
+| Find a present by price, kind and size                                       | `gift-finder`                                       |                                                                              |
+| Delivery day and time at checkout                                            | `delivery/components/delivery-choice`               | Seen in the order and in `/logistic/run-sheet`                               |
+| What reviews talk about most                                                 | `reviews/components/review-highlights`              |                                                                              |
+| Pieces bought in the last 30 days                                            | `products/popularity`                               |                                                                              |
+| Score of each product page, with what to add                                 | `listing-quality`                                   | `/seller/listing-quality`                                                    |
+| Why products come back                                                       | `return-insights`                                   | `/seller/return-reasons`, `/master/return-reasons`                           |
+| Products for one occasion or theme                                           | `products/collections`                              | `/master/collections`                                                        |
+| Earlier prices of a product                                                  | `products/price-history`                            | Saved when a price changes or a deal starts                                  |
+| How it fits, told by buyers                                                  | `reviews/components/fit-summary`                    |                                                                              |
+| Ask for a price for many pieces                                              | `bulk-orders`                                       | `/master/bulk-orders`                                                        |
+| Discount for paying online                                                   | `orders/services/checkout.service.ts`               | `/master/control`, 0 switches it off                                         |
+| "Add a little more" for a coupon, and links by price                         | `offers/components/coupon-progress`, `budget-links` |                                                                              |
+| Sign-ins of the delivery team                                                | `logistic/components/delivery-staff-page`           | `/master/delivery-staff`                                                     |
+| What Aasmit earned                                                           | `earnings`                                          | `/master/earnings`                                                           |
+| Reviews to write                                                             | `my-reviews`                                        |                                                                              |
 
 A seller can take the whole store off sale for a while with holiday mode in `/seller/store` (`seller/components/holiday-mode`).
 
@@ -325,9 +340,12 @@ Like all data, the design is saved in the browser of the master team for now. Sh
   - `catalog`: all products, what shoppers may see, stock, recently viewed
   - `categories`: departments, categories, their pages and menus
   - `product-cards`: card, row, grid, picture and price
-  - `product-list`: list page, filters and sort
+  - `product-list`: list page, filters on the left (`filter-panel`, `filter-group`, `chosen-filters`) and sort
   - `product-detail`: the page of one product and its sections
   - `product-viewer`: zoom, full screen and 360° view
+  - `collections`: products for one occasion, from any category
+  - `price-history`: earlier prices of a product
+  - `popularity`: how often a product was bought lately
   - `bag`, `wishlist`, `compare`, `quick-view`, `price-alerts`, `size-guide`, `size-finder`
 - `pages` holds pages that are not a product area, and their sections.
 - `modules/brands`, `modules/orders`, `modules/reviews`, `modules/reports` and `modules/support` hold what several areas share.

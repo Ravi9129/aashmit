@@ -3,7 +3,7 @@
   <section class="panel" aria-labelledby="password-heading">
     <h2 id="password-heading">Change your password</h2>
     @if (account(); as user) {
-      <app-change-password-form [email]="user.email" />
+      <app-change-password-form role="customer" [email]="user.email" />
     }
   </section>
   <div class="stack">

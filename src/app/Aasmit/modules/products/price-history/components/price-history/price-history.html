@@ -1,0 +1,20 @@
+@if (points().length) {
+  <details>
+    <summary>
+      Price history
+      @if (product().price <= lowest()) {
+        <strong>Lowest price so far</strong>
+      }
+    </summary>
+    <ul>
+      @for (point of points(); track $index) {
+        <li>
+          <span>₹{{ point.price | number }}</span>
+          <span class="muted">{{
+            point.since ? 'from ' + (point.since | date: 'd MMM y') : 'before'
+          }}</span>
+        </li>
+      }
+    </ul>
+  </details>
+}

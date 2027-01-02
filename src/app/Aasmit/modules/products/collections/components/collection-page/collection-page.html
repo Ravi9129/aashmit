@@ -1,0 +1,17 @@
+@if (collection(); as item) {
+  <app-page-header [heading]="item.name" [description]="item.description" [parents]="parents" />
+  <div class="container content">
+    <p>
+      {{ item.products.length }} {{ item.products.length === 1 ? 'product' : 'products' }}, together
+      ₹{{ total() | number }}
+    </p>
+    <app-product-grid [products]="item.products" />
+  </div>
+} @else {
+  <app-page-header heading="Collection not found" [parents]="parents" />
+  <div class="container content">
+    <app-empty-state class="panel" heading="This collection is not open now">
+      <a class="button" routerLink="/collections">See all collections</a>
+    </app-empty-state>
+  </div>
+}

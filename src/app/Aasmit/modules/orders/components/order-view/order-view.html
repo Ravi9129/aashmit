@@ -25,6 +25,9 @@
     <section class="panel">
       <h2>Deliver to</h2>
       <app-address-card [address]="order().address" />
+      @if (timeText(); as time) {
+        <p>Wanted time: {{ time }}</p>
+      }
       @if (order().deliveryNote; as note) {
         <p class="muted">Note for the courier: {{ note }}</p>
       }

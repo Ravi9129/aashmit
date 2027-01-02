@@ -1,0 +1,45 @@
+<app-console-page
+  heading="Collections"
+  description="Products for one occasion or theme, from any category. Shoppers see them on the home page."
+>
+  @for (item of collection.collections(); track item.id) {
+    <div class="row">
+      <app-toggle-field
+        [label]="item.name"
+        [hint]="item.productIds.length + ' products. ' + item.description"
+        [checked]="item.isActive"
+        (changed)="collection.change(item.id, { isActive: $event })"
+      />
+      <div class="actions">
+        <button
+          type="button"
+          class="text-button"
+          [attr.aria-label]="'Change collection ' + item.name"
+          [attr.aria-expanded]="editingId() === item.id"
+          (click)="editingId.set(editingId() === item.id ? null : item.id)"
+        >
+          Change
+        </button>
+        <button
+          type="button"
+          class="text-button"
+          [attr.aria-label]="'Delete collection ' + item.name"
+          (click)="collection.remove(item.id)"
+        >
+          Delete
+        </button>
+      </div>
+    </div>
+    @if (editingId() === item.id) {
+      <app-collection-editor
+        [products]="products()"
+        [collection]="item"
+        (saved)="change(item.id, $event)"
+      >
+        <button type="button" class="text-button" (click)="editingId.set(null)">Cancel</button>
+      </app-collection-editor>
+    }
+  }
+  <h2>Add a collection</h2>
+  <app-collection-editor [products]="products()" (saved)="collection.add($event)" />
+</app-console-page>

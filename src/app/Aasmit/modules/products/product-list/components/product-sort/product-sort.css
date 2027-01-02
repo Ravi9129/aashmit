@@ -7,11 +7,24 @@
   white-space: nowrap;
 }
 
+/* On a phone the chosen order says enough. */
+@media (max-width: 479px) {
+  label {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+
 p {
   margin-right: auto;
 }
 
 select {
+  min-width: 0;
+  max-width: 170px;
   min-height: 40px;
   padding: 0 4px;
   border: 0;
@@ -19,10 +32,4 @@ select {
   color: var(--color-ink);
   font: inherit;
   font-weight: 600;
-}
-
-@media (min-width: 768px) {
-  p {
-    margin-right: 16px;
-  }
 }

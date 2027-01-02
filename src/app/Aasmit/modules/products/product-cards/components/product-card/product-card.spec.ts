@@ -25,6 +25,16 @@ describe('ProductCard', () => {
     expect(element.textContent).toContain('Aasmit');
   });
 
+  it('opens in the colour the shopper filters by', async () => {
+    const { element } = await render(ProductCard, {
+      product: SAMPLE_PRODUCTS[0],
+      colors: ['Maroon'],
+    });
+    expect(element.querySelector('h3 a')?.getAttribute('href')).toBe(
+      '/products/zip-travel-hoodie?color=Maroon',
+    );
+  });
+
   it('saves to the wishlist and reports the pressed state', async () => {
     const { fixture, element } = await render(ProductCard, { product: ring });
     const button = element.querySelector<HTMLButtonElement>('.save')!;

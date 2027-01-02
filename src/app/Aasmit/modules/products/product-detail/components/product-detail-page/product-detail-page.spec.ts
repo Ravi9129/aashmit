@@ -19,6 +19,14 @@ describe('ProductDetailPage', () => {
     expect(element.textContent).toContain('Colour: Berry');
   });
 
+  it('starts with the colour from the address', async () => {
+    const { element } = await render(ProductDetailPage, {
+      productId: 'zip-travel-hoodie',
+      color: 'Maroon',
+    });
+    expect(element.textContent).toContain('Colour: Maroon');
+  });
+
   it('hides products the master settings do not allow', async () => {
     const { element } = await render(ProductDetailPage, { productId: 'meera-emerald-drops' });
     expect(element.textContent).toContain('This product is not available');

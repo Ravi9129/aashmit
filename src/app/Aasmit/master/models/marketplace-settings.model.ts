@@ -10,6 +10,8 @@ export interface MarketplaceSettings {
   cashOnDelivery: boolean;
   /** Razorpay, or test payments until its keys are set on the server. */
   onlinePayment: boolean;
+  /** Percent off the products when the shopper pays before delivery. 0 switches it off. */
+  onlineDiscountPercent: number;
   /** Smallest order for cash on delivery. */
   cashOnDeliveryMinimum: number;
   /** Extra charge for cash on delivery. */

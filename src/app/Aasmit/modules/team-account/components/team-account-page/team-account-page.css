@@ -1,0 +1,27 @@
+:host {
+  display: block;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 20px;
+}
+
+dt {
+  color: var(--color-text-muted);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin-block: 20px 12px;
+  font-size: var(--text-section);
+}
+
+app-change-password-form {
+  max-width: 420px;
+}

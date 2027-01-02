@@ -4,6 +4,7 @@ import { OrderService } from '@modules/orders/services/order.service';
 import { NotificationService } from '@modules/notifications/services/notification.service';
 import { StoreService } from '@modules/stores/services/store.service';
 import { MyReviewService } from '@modules/my-reviews/services/my-review.service';
+import { MembershipService } from '@modules/membership/services/membership.service';
 import { RewardPointService } from '@modules/rewards/services/reward-point.service';
 import { WalletService } from '@modules/wallet/services/wallet.service';
 import { CustomerService } from '@users/services/customer.service';
@@ -33,6 +34,7 @@ export class DashboardPage {
   private readonly customer = inject(CustomerService);
   private readonly notification = inject(NotificationService);
   private readonly rewardPoint = inject(RewardPointService);
+  private readonly membership = inject(MembershipService);
   private readonly wallet = inject(WalletService);
   private readonly myReview = inject(MyReviewService);
   private readonly store = inject(StoreService);
@@ -84,6 +86,12 @@ export class DashboardPage {
         label: 'Reward points',
         detail: points ? `Worth ${rupees(points)}` : 'Earn on every order',
         path: '/rewards',
+      },
+      {
+        icon: 'check',
+        label: 'Membership',
+        detail: `${this.membership.levelOf(id).name} level`,
+        path: '/membership',
       },
       {
         icon: 'star',

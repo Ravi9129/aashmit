@@ -28,3 +28,8 @@ h2 {
     align-items: start;
   }
 }
+
+/* Options that have nothing to show take no space. */
+aside > :empty {
+  display: none;
+}

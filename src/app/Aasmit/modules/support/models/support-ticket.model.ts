@@ -9,7 +9,7 @@ export interface SupportMessage {
   on: string;
 }
 
-/** A question of a shopper, seller or vendor to the Aasmit team. */
+/** A question of a shopper, seller, vendor or the delivery team to the Aasmit team. */
 export interface SupportTicket {
   id: string;
   owner: Session;

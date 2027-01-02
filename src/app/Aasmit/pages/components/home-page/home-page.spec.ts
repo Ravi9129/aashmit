@@ -13,7 +13,7 @@ describe('HomePage', () => {
     const ids = [...element.querySelectorAll('[aria-labelledby]')].map((section) =>
       section.getAttribute('aria-labelledby')!,
     );
-    expect(ids.length).toBe(8);
+    expect(ids.length).toBe(9);
     expect(ids.filter((id) => !element.querySelector(`#${id}`))).toEqual([]);
   });
 });

@@ -6,11 +6,13 @@ import {
   inject,
   input,
   linkedSignal,
+  signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { departmentPath } from '@modules/products/categories/utils/category-path';
 import { PromotionService } from '@modules/promotions/services/promotion.service';
+import { Drawer } from '@shared/components/drawer/drawer';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { NavLink } from '@shared/models/navigation.model';
 import { Category, Product } from '@shared/models/product.model';
@@ -19,7 +21,8 @@ import { PRODUCT_SORTS, ProductSort } from '../../models/product-filter.model';
 import { ProductFacetService } from '../../services/product-facet.service';
 import { ProductFilterService } from '../../services/product-filter.service';
 import { CategoryLinks } from '../category-links/category-links';
-import { ProductFacets } from '../product-facets/product-facets';
+import { ChosenFilters } from '../chosen-filters/chosen-filters';
+import { FilterPanel } from '../filter-panel/filter-panel';
 import { ProductSortMenu } from '../product-sort/product-sort';
 import { ProductGrid } from '@modules/products/product-cards/components/product-grid/product-grid';
 
@@ -28,7 +31,16 @@ const PAGE_SIZE = 24;
 /** Heading, filters and product grid, used by the products, category and brand pages. */
 @Component({
   selector: 'app-product-listing',
-  imports: [CategoryLinks, PageHeader, ProductFacets, ProductGrid, ProductSortMenu, RouterLink],
+  imports: [
+    CategoryLinks,
+    ChosenFilters,
+    Drawer,
+    FilterPanel,
+    PageHeader,
+    ProductGrid,
+    ProductSortMenu,
+    RouterLink,
+  ],
   templateUrl: './product-listing.html',
   styleUrl: './product-listing.css',
 })
@@ -60,9 +72,15 @@ export class ProductListing {
   );
 
   /** Every filter except category, search and sort, read from the address. */
-  private readonly facetValues = computed(() => this.productFacet.read(this.params()));
+  protected readonly facetValues = computed(() => this.productFacet.read(this.params()));
   protected readonly facets = computed(() =>
     this.productFacet.facets(this.categoryProducts(), this.facetValues()),
+  );
+
+  /** On small screens the filters open in a side panel. */
+  protected readonly isFilterOpen = signal(false);
+  protected readonly chosenCount = computed(() =>
+    this.facets().reduce((count, { values }) => count + values.length, 0),
   );
 
   /** More products appear with a button. Any other list starts from the top again. */

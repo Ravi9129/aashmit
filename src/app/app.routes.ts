@@ -1,6 +1,10 @@
 import { Routes } from '@angular/router';
 import { LOGISTIC_ROUTES } from '@logistic/logistic.routes';
 import { MASTER_ROUTES } from '@master/master.routes';
+import { GIFT_FINDER_ROUTES } from '@modules/gift-finder/gift-finder.routes';
+import { MEMBERSHIP_ROUTES } from '@modules/membership/membership.routes';
+import { BULK_ORDER_ROUTES } from '@modules/bulk-orders/bulk-orders.routes';
+import { COLLECTION_ROUTES } from '@modules/products/collections/collections.routes';
 import { ARTICLE_ROUTES } from '@modules/articles/articles.routes';
 import { BRAND_ROUTES } from '@modules/brands/brands.routes';
 import { COMPARE_ROUTES } from '@modules/products/compare/compare.routes';
@@ -44,6 +48,10 @@ export const routes: Routes = [
       ...ARTICLE_ROUTES,
       ...ORDER_ROUTES,
       ...REWARD_ROUTES,
+      ...MEMBERSHIP_ROUTES,
+      ...GIFT_FINDER_ROUTES,
+      ...COLLECTION_ROUTES,
+      ...BULK_ORDER_ROUTES,
       ...WALLET_ROUTES,
       ...GIFT_CARD_ROUTES,
       ...REFERRAL_ROUTES,

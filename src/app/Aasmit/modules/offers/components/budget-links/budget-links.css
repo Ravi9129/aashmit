@@ -1,0 +1,29 @@
+:host {
+  display: block;
+}
+
+h2 {
+  margin-bottom: 12px;
+  font-size: var(--text-section);
+}
+
+ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+a {
+  display: block;
+  padding: 10px 16px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-brand);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a:hover {
+  border-color: var(--color-brand);
+  background: var(--color-accent-soft);
+}

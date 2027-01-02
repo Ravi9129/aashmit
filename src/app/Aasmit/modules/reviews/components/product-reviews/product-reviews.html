@@ -24,9 +24,14 @@
     </div>
     <div>
       @if (isWriting()) {
-        <app-review-form [review]="ownReview()" (saved)="save($event)" />
+        <app-review-form [review]="ownReview()" [hasSizes]="hasSizes()" (saved)="save($event)" />
       }
       @if (summary().count) {
+        <app-review-highlights
+          [reviews]="allReviews()"
+          [selected]="topic()"
+          (changed)="topic.set($event)"
+        />
         <app-review-filters [filter]="filter()" (changed)="filter.set($event)" />
       }
       @if (visibleReviews().length) {

@@ -65,6 +65,14 @@ export class CouponService {
     return { coupon, discount: Math.min(amount, limit || eligible, eligible) };
   }
 
+  /** Rupees still missing for this coupon. 0 when nothing in the bag fits or nothing is missing. */
+  missing(coupon: Coupon, items: readonly CartItem[]): number {
+    const eligible = items
+      .filter(({ product }) => this.covers(coupon, product))
+      .reduce((sum, { product, quantity }) => sum + product.price * quantity, 0);
+    return eligible ? Math.max(coupon.minimumOrder - eligible, 0) : 0;
+  }
+
   covers(
     { department, seller }: Coupon,
     product: Pick<Product, 'department' | 'sellerId'>,

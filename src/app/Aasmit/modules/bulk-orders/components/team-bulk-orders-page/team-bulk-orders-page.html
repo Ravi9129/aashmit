@@ -1,0 +1,69 @@
+<app-console-page heading="Bulk orders" description="Call back and agree on a price.">
+  @if (bulkRequest.requests().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Asked on</th>
+            <th scope="col">Who</th>
+            <th scope="col">Pieces</th>
+            <th scope="col">What</th>
+            <th scope="col">Needed by</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Next step</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of bulkRequest.requests(); track item.id) {
+            <tr>
+              <td>{{ item.requestedOn | date: 'd MMM y' }}</td>
+              <td>
+                <strong>{{ item.name }}</strong><br />
+                @if (item.company) {
+                  {{ item.company }}<br />
+                }
+                <a [href]="'tel:' + item.phone">{{ item.phone }}</a>
+                @if (item.email) {
+                  <br /><a [href]="'mailto:' + item.email">{{ item.email }}</a>
+                }
+              </td>
+              <td>{{ item.pieces }}</td>
+              <td class="text">{{ item.text }}</td>
+              <td>{{ item.neededBy ? (item.neededBy | date: 'd MMM y') : 'Any time' }}</td>
+              <td>
+                <app-status-badge
+                  [label]="status[item.status].label"
+                  [tone]="status[item.status].tone"
+                />
+              </td>
+              <td>
+                @if (item.status === 'new') {
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="bulkRequest.setStatus(item.id, 'contacted')"
+                  >
+                    Mark as called
+                  </button>
+                } @else if (item.status === 'contacted') {
+                  <button
+                    type="button"
+                    class="text-button"
+                    (click)="bulkRequest.setStatus(item.id, 'closed')"
+                  >
+                    Close
+                  </button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state
+      heading="No requests yet"
+      text="They come from the bulk order page of the store."
+    />
+  }
+</app-console-page>

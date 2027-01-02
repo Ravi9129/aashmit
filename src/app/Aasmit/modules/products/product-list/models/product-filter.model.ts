@@ -23,6 +23,8 @@ export interface ProductFilter {
   sizes?: readonly string[];
   priceRanges?: readonly PriceRange[];
   minimumRating?: number;
+  /** In percent. */
+  minimumDiscount?: number;
   inStockOnly?: boolean;
   sort?: ProductSort;
 }

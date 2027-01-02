@@ -10,8 +10,9 @@
   </div>
   <p class="muted">
     @if (settings().rewardPoints) {
-      You earn {{ settings().rewardPercent }}% of what you pay for products. Points are ready when
-      the return days of an order are over.
+      You earn {{ percent() }}% of what you pay for products, thanks to your
+      <a routerLink="/membership">membership</a>. Points are ready when the return days of an order
+      are over.
     } @else {
       New orders do not earn points now. You can still see your old points here.
     }

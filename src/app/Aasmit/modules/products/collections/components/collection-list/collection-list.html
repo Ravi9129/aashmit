@@ -1,0 +1,15 @@
+<ul>
+  @for (item of collections(); track item.id) {
+    <li>
+      <a [routerLink]="['/collections', item.id]">
+        <span class="pictures">
+          @for (product of item.products.slice(0, 3); track product.id) {
+            <app-product-picture [artwork]="product.artwork" [imageUrl]="product.imageUrl" />
+          }
+        </span>
+        <strong>{{ item.name }}</strong>
+        <span class="muted">{{ item.description }}</span>
+      </a>
+    </li>
+  }
+</ul>

@@ -27,6 +27,9 @@
     />
     <span>
       UPI, card or net banking
+      @if (onlineDiscount() && settings().onlinePayment) {
+        <strong>Save ₹{{ onlineDiscount() | number }}</strong>
+      }
       <span class="muted">{{ onlineNote() }}</span>
     </span>
   </label>

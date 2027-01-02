@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SessionService } from '../../core/services/session.service';
 import { AccountDataService } from '../../services/account-data.service';
-import { ChangePasswordForm } from './sections/change-password-form/change-password-form';
+import { ChangePasswordForm } from '../../core/components/change-password-form/change-password-form';
 
 /** Password, a copy of the data, and closing the account. */
 @Component({

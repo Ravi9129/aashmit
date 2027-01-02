@@ -1,0 +1,21 @@
+:host {
+  display: block;
+}
+
+summary {
+  padding-block: 6px;
+  cursor: pointer;
+}
+
+strong {
+  margin-left: 8px;
+  color: var(--color-saving);
+}
+
+li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 320px;
+  padding-block: 4px;
+}

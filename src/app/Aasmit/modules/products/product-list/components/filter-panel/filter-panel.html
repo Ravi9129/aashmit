@@ -1,0 +1,13 @@
+@if (showsHeading() || isFiltered()) {
+  <header>
+    @if (showsHeading()) {
+      <h2>Filters</h2>
+    }
+    @if (isFiltered()) {
+      <button type="button" class="text-button" (click)="productFacet.clear()">Clear all</button>
+    }
+  </header>
+}
+@for (facet of filled(); track facet.key) {
+  <app-filter-group [facet]="facet" (changed)="productFacet.choose(facet.key, $event)" />
+}

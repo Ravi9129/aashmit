@@ -21,7 +21,7 @@
         }
       </div>
       @if (writingId() === line.productId) {
-        <app-review-form (saved)="save(line.productId, $event)" />
+        <app-review-form [hasSizes]="!!line.size" (saved)="save(line.productId, $event)" />
       }
     } @empty {
       <p class="muted">Nothing is waiting. Products appear here after delivery.</p>

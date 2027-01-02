@@ -9,4 +9,5 @@ export const LOGISTIC_LINKS: ConsoleLink[] = [
   { icon: 'pin', label: 'Delivery areas', path: '/logistic/areas' },
   { icon: 'users', label: 'Couriers', path: '/logistic/couriers' },
   { icon: 'star', label: 'Performance', path: '/logistic/performance' },
+  { icon: 'heart', label: 'Support', path: '/logistic/support' },
 ];

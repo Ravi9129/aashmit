@@ -24,8 +24,21 @@ header {
 }
 
 .account {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
   margin-left: auto;
   color: var(--color-text-muted);
+}
+
+a.account:hover {
+  color: var(--color-brand);
+}
+
+.account app-icon {
+  width: 17px;
+  height: 17px;
 }
 
 .body {

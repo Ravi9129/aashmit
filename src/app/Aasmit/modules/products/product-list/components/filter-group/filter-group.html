@@ -1,0 +1,33 @@
+<details open>
+  <summary>{{ facet().label }}</summary>
+  <div role="group" [attr.aria-label]="facet().label" [class.sizes]="facet().key === 'size'">
+    @for (option of options(); track option.value) {
+      @let isChosen = facet().values.includes(option.value);
+      <label [class.none]="!option.count && !isChosen">
+        <input
+          #box
+          type="checkbox"
+          [value]="option.value"
+          [checked]="isChosen"
+          [disabled]="!option.count && !isChosen"
+          (change)="toggle(option.value, box.checked)"
+        />
+        @if (option.swatch) {
+          <i [style.background]="option.swatch"></i>
+        }
+        <span>{{ option.label }}</span>
+        <small
+          >{{ option.count
+          }}<span class="visually-hidden">{{
+            option.count === 1 ? ' product' : ' products'
+          }}</span></small
+        >
+      </label>
+    }
+  </div>
+  @if (hiddenCount()) {
+    <button type="button" class="text-button" (click)="showsAll.set(true)">
+      Show {{ hiddenCount() }} more
+    </button>
+  }
+</details>

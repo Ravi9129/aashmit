@@ -1,0 +1,8 @@
+<h2>Shop by price and discount</h2>
+<ul>
+  @for (link of links(); track link.label) {
+    <li>
+      <a routerLink="/products" [queryParams]="link.query">{{ link.label }}</a>
+    </li>
+  }
+</ul>

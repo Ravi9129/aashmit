@@ -28,6 +28,22 @@ export const LOGISTIC_ROUTES: Routes = [
       import('./components/logistic-layout/logistic-layout').then((m) => m.LogisticLayout),
     children: [
       {
+        path: 'support',
+        data: { role: 'logistic' },
+        loadComponent: () =>
+          import('@modules/support/components/team-support-page/team-support-page').then(
+            (m) => m.TeamSupportPage,
+          ),
+      },
+      {
+        path: 'account',
+        data: { role: 'logistic' },
+        loadComponent: () =>
+          import('@modules/team-account/components/team-account-page/team-account-page').then(
+            (m) => m.TeamAccountPage,
+          ),
+      },
+      {
         path: '',
         loadComponent: () =>
           import('./components/logistic-dashboard-page/logistic-dashboard-page').then(

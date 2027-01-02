@@ -1,3 +1,6 @@
+import { CollectionList } from '@modules/products/collections/components/collection-list/collection-list';
+import { CollectionService } from '@modules/products/collections/services/collection.service';
+import { SectionHeading } from '@shared/components/section-heading/section-heading';
 import { Component, computed, inject } from '@angular/core';
 import { ProductCarousel } from '@modules/products/product-cards/components/product-carousel/product-carousel';
 import { CatalogService } from '@modules/products/catalog/services/catalog.service';
@@ -16,6 +19,8 @@ import { ShopPanels } from './sections/shop-panels/shop-panels';
 @Component({
   selector: 'app-home-page',
   imports: [
+    CollectionList,
+    SectionHeading,
     CategoryStrip,
     CustomerReviews,
     ExploreProducts,
@@ -30,6 +35,7 @@ import { ShopPanels } from './sections/shop-panels/shop-panels';
   styleUrl: './home-page.css',
 })
 export class HomePage {
+  protected readonly collections = inject(CollectionService).openCollections;
   protected readonly content = inject(PageContentService);
   protected readonly catalog = inject(CatalogService);
 

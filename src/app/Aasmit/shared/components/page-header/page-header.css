@@ -9,31 +9,16 @@ header {
 }
 
 /* Silk folds taken from the logo artwork. */
-header::before,
 header::after {
   position: absolute;
-  width: 260px;
-  aspect-ratio: 1.75;
-  background: var(--silk-start) 0 0 / cover;
-  content: '';
-  pointer-events: none;
-}
-
-header::before {
-  display: none;
-  top: 0;
-  left: 0;
-  mask-image: linear-gradient(105deg, #000 55%, transparent 88%);
-}
-
-header::after {
   right: 0;
   bottom: 0;
   width: 84px;
   aspect-ratio: 0.93;
-  background-image: var(--silk-end);
-  background-position: 100% 100%;
+  background: var(--silk-end) 100% 100% / cover;
+  content: '';
   mask-image: linear-gradient(to left, #000 35%, transparent 96%);
+  pointer-events: none;
 }
 
 .container {
@@ -83,11 +68,5 @@ p {
 
   header::after {
     width: 150px;
-  }
-}
-
-@media (min-width: 1600px) {
-  header::before {
-    display: block;
   }
 }

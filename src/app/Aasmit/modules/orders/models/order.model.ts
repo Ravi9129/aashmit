@@ -1,3 +1,4 @@
+import { DeliveryTimeId } from '@modules/delivery/models/delivery-choice.model';
 import { ProductArtwork } from '@shared/models/product.model';
 
 export type OrderStatusId =
@@ -45,7 +46,7 @@ export interface OrderLine {
   /** Price of one when it was ordered. */
   price: number;
   quantity: number;
-  /** This line's share of the quantity offer, the coupon and the reward points. */
+  /** This line's share of the quantity offer, the coupon, the reward points and the online discount. */
   discount: number;
   /** The part of the discount that a coupon of the seller gave. */
   sellerDiscount?: number;
@@ -81,6 +82,8 @@ export interface Order {
   couponCode?: string;
   /** Saved with "Buy more, save more". */
   offerDiscount?: number;
+  /** Saved by paying before delivery. */
+  onlineDiscount?: number;
   /** Reward points paid with this order. */
   pointsUsed?: number;
   /** Paid from the wallet of the shopper. */
@@ -95,6 +98,8 @@ export interface Order {
   deliveryCode?: string;
   /** ISO date the shopper was promised. */
   expectedBy?: string;
+  /** Time of the day the shopper asked for. */
+  deliveryTime?: DeliveryTimeId;
   /** Charge for cash on delivery, once for each checkout. */
   cashFee?: number;
   /** Fixed fee the seller pays, as it was when the order was placed. */
@@ -118,6 +123,8 @@ export interface OrderTotals {
   discount: number;
   /** Saved with "Buy more, save more". */
   offerDiscount: number;
+  /** Saved by paying before delivery. */
+  onlineDiscount: number;
   pointsDiscount: number;
   shipping: number;
   giftFee: number;

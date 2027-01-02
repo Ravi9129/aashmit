@@ -1,0 +1,22 @@
+@if (highlights().length) {
+  <h3>Shoppers write about</h3>
+  <ul>
+    @for (item of highlights(); track item.id) {
+      <li>
+        <button
+          type="button"
+          [attr.aria-pressed]="item.id === selected()"
+          (click)="changed.emit(item.id === selected() ? null : item.id)"
+        >
+          {{ item.label }}
+          @if (item.happy) {
+            <span class="happy">{{ item.happy }} happy</span>
+          }
+          @if (item.unhappy) {
+            <span class="unhappy">{{ item.unhappy }} not happy</span>
+          }
+        </button>
+      </li>
+    }
+  </ul>
+}

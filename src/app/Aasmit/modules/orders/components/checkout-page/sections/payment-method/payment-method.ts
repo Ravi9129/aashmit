@@ -14,6 +14,8 @@ import { PaymentMethodId } from '../../../../models/order.model';
 export class PaymentMethod {
   readonly method = input.required<PaymentMethodId>();
   readonly cashProblem = input.required<string | null>();
+  /** Rupees saved by paying online. */
+  readonly onlineDiscount = input(0);
   readonly chosen = output<PaymentMethodId>();
   protected readonly settings = inject(MarketplaceSettingsService).settings;
   private readonly gateway = inject(PaymentGatewayService);

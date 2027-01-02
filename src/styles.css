@@ -40,7 +40,7 @@
   --text-section: 1.25rem;
   --heading-weight: 500;
   --control-height: 46px;
-  --container-width: 1320px;
+  --container-width: 1472px;
   --page-gutter: 16px;
   --section-space: 40px;
   --header-height: 118px;
@@ -63,7 +63,7 @@
 
 @media (min-width: 768px) {
   :root {
-    --page-gutter: 40px;
+    --page-gutter: 24px;
     --section-space: 56px;
     --header-height: 76px;
   }

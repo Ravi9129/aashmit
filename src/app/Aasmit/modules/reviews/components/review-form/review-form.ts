@@ -1,6 +1,7 @@
 import { Component, effect, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { FormField } from '@shared/components/form-field/form-field';
+import { FIT_ANSWERS, FitAnswerId } from '../../data/fit-answers.data';
 import { ProductReview, ReviewDetails } from '../../models/review.model';
 import { ReviewPhotosField } from '../review-photos-field/review-photos-field';
 
@@ -13,9 +14,12 @@ import { ReviewPhotosField } from '../review-photos-field/review-photos-field';
   styleUrl: './review-form.css',
 })
 export class ReviewForm {
+  /** Asks how it fits. Only for products with sizes. */
+  readonly hasSizes = input(false);
   readonly review = input<ProductReview>();
   readonly saved = output<ReviewDetails>();
 
+  protected readonly fitAnswers = FIT_ANSWERS;
   protected readonly stars = [1, 2, 3, 4, 5];
   private readonly fb = inject(NonNullableFormBuilder);
   protected readonly form = this.fb.group({
@@ -24,6 +28,7 @@ export class ReviewForm {
     text: ['', [Validators.required, Validators.maxLength(2000)]],
   });
   protected readonly photoUrls = linkedSignal(() => this.review()?.photoUrls ?? []);
+  protected readonly fit = linkedSignal<FitAnswerId | undefined>(() => this.review()?.fit);
   protected readonly isRatingMissing = signal(false);
 
   constructor() {
@@ -37,7 +42,12 @@ export class ReviewForm {
     this.form.markAllAsTouched();
     this.isRatingMissing.set(this.form.controls.rating.invalid);
     if (this.form.valid) {
-      this.saved.emit({ ...this.form.getRawValue(), photoUrls: this.photoUrls() });
+      const fit = this.fit();
+      this.saved.emit({
+        ...this.form.getRawValue(),
+        photoUrls: this.photoUrls(),
+        ...(fit && { fit }),
+      });
     }
   }
 }

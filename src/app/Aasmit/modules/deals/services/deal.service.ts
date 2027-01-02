@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { computed, effect, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { Product } from '@shared/models/product.model';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
+import { PriceHistoryService } from '@modules/products/price-history/services/price-history.service';
 import { Deal } from '../models/deal.model';
 
 /** Longest wait of a browser timer that is always safe. */
@@ -12,6 +13,7 @@ const MAX_WAIT_MS = 86_400_000;
 @Injectable({ providedIn: 'root' })
 export class DealService {
   private readonly records = inject(LocalCollectionService).open<Deal>('deals', []);
+  private readonly priceHistory = inject(PriceHistoryService);
   private readonly now = signal(Date.now());
 
   readonly deals = this.records.all;
@@ -41,6 +43,7 @@ export class DealService {
     const end = new Date(endsOn);
     if (!(end.getTime() > Date.now())) return 'Choose an end time in the future.';
     this.now.set(Date.now());
+    this.priceHistory.startDeal(product.id, product.price, price, end.toISOString());
     this.records.save({
       id: product.id,
       sellerId: product.sellerId,
@@ -51,6 +54,7 @@ export class DealService {
   }
 
   stop(id: string): void {
+    this.priceHistory.stopDeal(id);
     this.records.update(id, { isStopped: true });
   }
 }

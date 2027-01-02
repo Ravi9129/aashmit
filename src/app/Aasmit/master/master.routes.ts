@@ -66,6 +66,35 @@ export const MASTER_ROUTES: Routes = [
           ),
       },
       {
+        path: 'membership',
+        loadComponent: () =>
+          import('@modules/membership/components/membership-levels-page/membership-levels-page').then(
+            (m) => m.MembershipLevelsPage,
+          ),
+      },
+      {
+        path: 'return-reasons',
+        data: { scope: 'all' },
+        loadComponent: () =>
+          import('@modules/return-insights/components/return-insights-page/return-insights-page').then(
+            (m) => m.ReturnInsightsPage,
+          ),
+      },
+      {
+        path: 'collections',
+        loadComponent: () =>
+          import('@modules/products/collections/components/team-collections-page/team-collections-page').then(
+            (m) => m.TeamCollectionsPage,
+          ),
+      },
+      {
+        path: 'bulk-orders',
+        loadComponent: () =>
+          import('@modules/bulk-orders/components/team-bulk-orders-page/team-bulk-orders-page').then(
+            (m) => m.TeamBulkOrdersPage,
+          ),
+      },
+      {
         path: 'performance',
         loadComponent: () =>
           import('@modules/performance/components/team-performance-page/team-performance-page').then(
@@ -103,6 +132,21 @@ export const MASTER_ROUTES: Routes = [
         loadComponent: () =>
           import('./components/master-support-page/master-support-page').then(
             (m) => m.MasterSupportPage,
+          ),
+      },
+      {
+        path: 'account',
+        data: { role: 'master' },
+        loadComponent: () =>
+          import('@modules/team-account/components/team-account-page/team-account-page').then(
+            (m) => m.TeamAccountPage,
+          ),
+      },
+      {
+        path: 'delivery-staff',
+        loadComponent: () =>
+          import('@logistic/components/delivery-staff-page/delivery-staff-page').then(
+            (m) => m.DeliveryStaffPage,
           ),
       },
       {

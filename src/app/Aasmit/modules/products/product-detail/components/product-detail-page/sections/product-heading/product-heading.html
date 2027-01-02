@@ -8,8 +8,12 @@
     <span>See reviews</span>
   </a>
 }
+@if (boughtLately(); as pieces) {
+  <p class="muted">{{ pieces }} bought in the last 30 days</p>
+}
 <app-product-price [price]="product().price" [compareAtPrice]="product().compareAtPrice" />
 @if (product().dealEndsOn; as endsOn) {
   <app-deal-countdown [endsOn]="endsOn" />
 }
 <p class="muted">Price includes all taxes.</p>
+<app-price-history [product]="product()" />

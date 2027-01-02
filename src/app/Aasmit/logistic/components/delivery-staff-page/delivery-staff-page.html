@@ -1,0 +1,48 @@
+<app-console-page
+  heading="Delivery staff"
+  description="People who can sign in at /logistic/sign-in."
+>
+  <ul>
+    @for (member of members(); track member.id) {
+      <li>
+        <span>
+          <strong>{{ member.name }}</strong>
+          <span class="muted">{{ member.email }}</span>
+        </span>
+        @if (removingId() === member.id) {
+          <button type="button" class="text-button" (click)="remove(member.id, member.accountId)">
+            Yes, remove
+          </button>
+          <button type="button" class="text-button" (click)="removingId.set(null)">Keep</button>
+        } @else {
+          <button
+            type="button"
+            class="text-button"
+            [attr.aria-label]="'Remove ' + member.name"
+            (click)="removingId.set(member.id)"
+          >
+            Remove
+          </button>
+        }
+      </li>
+    } @empty {
+      <li><app-empty-state heading="No delivery staff yet" /></li>
+    }
+  </ul>
+  <h2>Add a person</h2>
+  <form [formGroup]="form" (ngSubmit)="add()">
+    <div class="field-grid">
+      <app-form-field label="Name" [control]="form.controls.name" />
+      <app-form-field
+        label="Email"
+        type="email"
+        hint="They choose a password with “Forgot password”."
+        [control]="form.controls.email"
+      />
+    </div>
+    @if (problem()) {
+      <p class="problem" role="alert">{{ problem() }}</p>
+    }
+    <button type="submit" class="button">Add person</button>
+  </form>
+</app-console-page>

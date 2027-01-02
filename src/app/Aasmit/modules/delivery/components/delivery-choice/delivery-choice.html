@@ -1,0 +1,18 @@
+<label>
+  Delivery day
+  <select #day (change)="chooseDay(day.value)">
+    @for (item of days(); track item.laterDays) {
+      <option [value]="item.laterDays" [selected]="item.laterDays === choice().laterDays">
+        {{ item.date | date: 'EEE, d MMM' }}{{ item.laterDays ? '' : ' (earliest)' }}
+      </option>
+    }
+  </select>
+</label>
+<label>
+  Time
+  <select #time (change)="chooseTime(time.value)">
+    @for (item of times; track item.id) {
+      <option [value]="item.id" [selected]="item.id === choice().time">{{ item.label }}</option>
+    }
+  </select>
+</label>

@@ -1,4 +1,4 @@
-<div class="layout">
+<div class="container layout">
   <h1 class="visually-hidden">Aasmit clothing and artificial jewellery</h1>
   <app-category-strip [categories]="catalog.filledCategories().slice(0, 12)" />
   <div class="top">
@@ -34,6 +34,12 @@
   }
   @if (content.moods().length) {
     <app-mood-collections [moods]="content.moods()" />
+  }
+  @if (collections().length) {
+    <section class="panel" aria-labelledby="collections">
+      <app-section-heading heading="Collections" headingId="collections" />
+      <app-collection-list [collections]="collections().slice(0, 4)" />
+    </section>
   }
   @if (newArrivals().length) {
     <app-product-carousel

@@ -1,0 +1,33 @@
+<app-console-page
+  heading="Why products come back"
+  description="Returns of delivered orders, the most returned product first."
+>
+  @if (insights().length) {
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th scope="col">Product</th>
+            <th scope="col">Delivered</th>
+            <th scope="col">Returned</th>
+            <th scope="col">Main reason</th>
+            <th scope="col">What to do</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of insights(); track item.productId) {
+            <tr>
+              <td>{{ item.name }}</td>
+              <td>{{ item.delivered }}</td>
+              <td>{{ item.returned }} ({{ item.percent }}%)</td>
+              <td>{{ item.reason }}</td>
+              <td>{{ item.advice }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state heading="No returns yet" text="Reasons appear after the first return." />
+  }
+</app-console-page>

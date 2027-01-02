@@ -26,6 +26,14 @@ export const VENDOR_ROUTES: Routes = [
       import('./core/components/vendor-layout/vendor-layout').then((m) => m.VendorLayout),
     children: [
       {
+        path: 'account',
+        data: { role: 'vendor' },
+        loadComponent: () =>
+          import('@modules/team-account/components/team-account-page/team-account-page').then(
+            (m) => m.TeamAccountPage,
+          ),
+      },
+      {
         path: '',
         loadComponent: () =>
           import('./components/vendor-dashboard-page/vendor-dashboard-page').then(

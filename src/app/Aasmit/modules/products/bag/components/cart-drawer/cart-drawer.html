@@ -31,6 +31,9 @@
         <strong>₹{{ cart.subtotal() | number: '1.0-2' }}</strong>
       </p>
       <app-quantity-offer-progress [pieces]="cart.count()" />
+      @defer (when cart.isOpen()) {
+        <app-coupon-progress [items]="cart.items()" />
+      }
       <app-free-delivery-bar
         [subtotal]="cart.subtotal()"
         [freeFrom]="settings().freeShippingAbove"

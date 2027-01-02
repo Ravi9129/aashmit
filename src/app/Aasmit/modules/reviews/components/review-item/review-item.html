@@ -9,6 +9,9 @@
       }
     </ul>
   }
+  @if (fitLabel(); as label) {
+    <p>Fit: {{ label }}</p>
+  }
   <p class="muted">
     @if (review().isVerified) {
       <strong class="verified">Verified buyer</strong>

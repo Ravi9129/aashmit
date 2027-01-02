@@ -11,6 +11,22 @@
   @if (isRatingMissing()) {
     <p class="problem" role="alert">Choose a rating.</p>
   }
+  @if (hasSizes()) {
+    <fieldset>
+      <legend>How does it fit? (optional)</legend>
+      @for (answer of fitAnswers; track answer.id) {
+        <label>
+          <input
+            type="radio"
+            name="fit"
+            [checked]="answer.id === fit()"
+            (change)="fit.set(answer.id)"
+          />
+          {{ answer.label }}
+        </label>
+      }
+    </fieldset>
+  }
   <app-form-field label="Title" hint="Up to 80 letters" [control]="form.controls.title" />
   <app-form-field label="Your review" type="textarea" [control]="form.controls.text" />
   <app-review-photos-field [photoUrls]="photoUrls()" (changed)="photoUrls.set($event)" />

@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+li > span {
+  display: grid;
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  margin-block: 20px 12px;
+  font-size: var(--text-section);
+}
+
+form {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  max-width: 760px;
+}
+
+.field-grid {
+  width: 100%;
+}

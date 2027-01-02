@@ -8,6 +8,14 @@
         [selectedId]="address()?.id"
         (chosen)="chooseAddress($event)"
       />
+      @if (delivery()?.arrivesOn; as earliest) {
+        <app-delivery-choice
+          class="panel"
+          [earliest]="earliest"
+          [choice]="deliveryChoice()"
+          (changed)="deliveryChoice.set($event)"
+        />
+      }
       <app-delivery-note
         class="panel"
         [note]="deliveryNote()"
@@ -23,6 +31,7 @@
           class="panel"
           [method]="method()"
           [cashProblem]="cashProblem()"
+          [onlineDiscount]="onlineDiscount()"
           (chosen)="choosePayment($event)"
         />
       }
@@ -56,9 +65,9 @@
       }
       <app-price-summary [totals]="totals()" [couponCode]="couponCheck()?.coupon?.id" />
       @if (delivery(); as check) {
-        @if (check.arrivesOn) {
+        @if (arrivesOn(); as day) {
           <p>
-            Arrives by <strong>{{ check.arrivesOn | date: 'EEEE, d MMMM' }}</strong>
+            Arrives by <strong>{{ day | date: 'EEEE, d MMMM' }}</strong>
           </p>
         } @else {
           <p class="problem" role="alert">{{ check.problem }}</p>

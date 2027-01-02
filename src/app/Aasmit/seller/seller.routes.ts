@@ -29,6 +29,14 @@ export const SELLER_ROUTES: Routes = [
       import('./core/components/seller-layout/seller-layout').then((m) => m.SellerLayout),
     children: [
       {
+        path: 'account',
+        data: { role: 'seller' },
+        loadComponent: () =>
+          import('@modules/team-account/components/team-account-page/team-account-page').then(
+            (m) => m.TeamAccountPage,
+          ),
+      },
+      {
         path: '',
         loadComponent: () =>
           import('./components/seller-dashboard-page/seller-dashboard-page').then(
@@ -56,6 +64,21 @@ export const SELLER_ROUTES: Routes = [
         path: 'products/:productId',
         loadComponent: () =>
           import('./components/product-form-page/product-form-page').then((m) => m.ProductFormPage),
+      },
+      {
+        path: 'listing-quality',
+        loadComponent: () =>
+          import('@modules/listing-quality/components/listing-quality-page/listing-quality-page').then(
+            (m) => m.ListingQualityPage,
+          ),
+      },
+      {
+        path: 'return-reasons',
+        data: { scope: 'own' },
+        loadComponent: () =>
+          import('@modules/return-insights/components/return-insights-page/return-insights-page').then(
+            (m) => m.ReturnInsightsPage,
+          ),
       },
       {
         path: 'stock',

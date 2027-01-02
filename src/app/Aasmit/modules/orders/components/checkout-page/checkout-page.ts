@@ -2,12 +2,14 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
+import { DeliveryChoiceField } from '@modules/delivery/components/delivery-choice/delivery-choice';
 import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
 import { CartService } from '@modules/products/bag/services/cart.service';
 import { OnlinePaymentWindow } from '@modules/payments/components/online-payment/online-payment';
 import { PaymentRequest } from '@modules/payments/models/payment.model';
 import { PointsOption } from '@modules/rewards/components/points-option/points-option';
 import { WalletOption } from '@modules/wallet/components/wallet-option/wallet-option';
+import { addDays } from '@shared/utils/dates';
 import { createId } from '@shared/utils/create-id';
 import { EmptyState } from '@shared/components/empty-state/empty-state';
 import { PageHeader } from '@shared/components/page-header/page-header';
@@ -35,6 +37,7 @@ import { PaymentMethod } from './sections/payment-method/payment-method';
     CouponList,
     DatePipe,
     DeliveryAddress,
+    DeliveryChoiceField,
     DeliveryNote,
     EmptyState,
     GiftOption,
@@ -62,6 +65,7 @@ export class CheckoutPage {
   protected readonly couponCheck = this.checkout.couponCheck;
   protected readonly problem = this.checkout.problem;
   protected readonly method = this.checkout.paymentMethod;
+  protected readonly onlineDiscount = this.checkout.onlineDiscount;
   protected readonly cashProblem = this.checkout.cashProblem;
   protected readonly settings = inject(MarketplaceSettingsService).settings;
   protected readonly giftMessage = this.checkout.giftMessage;
@@ -69,11 +73,16 @@ export class CheckoutPage {
   protected readonly walletBalance = this.checkout.walletBalance;
   protected readonly isPaidByWallet = this.checkout.isPaidByWallet;
   protected readonly deliveryNote = this.checkout.deliveryNote;
+  protected readonly deliveryChoice = this.checkout.deliveryChoice;
   protected readonly usedCodes = this.checkout.usedCodes;
   private readonly deliveryArea = inject(DeliveryAreaService);
   protected readonly delivery = computed(() => {
     const address = this.address();
     return address && this.deliveryArea.check(address.pinCode);
+  });
+  protected readonly arrivesOn = computed(() => {
+    const earliest = this.delivery()?.arrivesOn;
+    return earliest && addDays(earliest.toISOString(), this.deliveryChoice().laterDays);
   });
   /** Set while the shopper pays online. */
   protected readonly paymentRequest = signal<PaymentRequest | null>(null);

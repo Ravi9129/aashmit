@@ -72,6 +72,8 @@ export class ProductDetailPage {
 
   /** From the address. */
   readonly productId = input.required<string>();
+  /** Name of a colour, when a filtered list opened the page. */
+  readonly startColor = input<string>(undefined, { alias: 'color' });
 
   protected readonly product = computed(() => this.catalog.productById(this.productId()));
   protected readonly related = computed(() => {
@@ -93,7 +95,10 @@ export class ProductDetailPage {
   });
 
   /** Goes back to the first colour when another product opens on the same page. */
-  protected readonly color = linkedSignal(() => this.product()?.colors[0].name ?? '');
+  protected readonly color = linkedSignal(() => {
+    const colors = this.product()?.colors ?? [];
+    return (colors.find(({ name }) => name === this.startColor()) ?? colors[0])?.name ?? '';
+  });
 
   private readonly recentlyViewed = inject(RecentlyViewedService);
   protected readonly viewed = computed(() =>

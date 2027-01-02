@@ -11,7 +11,8 @@ describe('ProductReviews', () => {
 
   it('filters by stars and sorts', async () => {
     const { fixture, element } = await render(ProductReviews, { productId: 'zip-travel-hoodie' });
-    const titles = () => [...element.querySelectorAll('h3')].map((item) => item.textContent);
+    const titles = () =>
+      [...element.querySelectorAll('app-review-item h3')].map((item) => item.textContent);
     fill(element, 'select', 'lowest');
     await fixture.whenStable();
     expect(titles()[0]).toContain('runs a little large');

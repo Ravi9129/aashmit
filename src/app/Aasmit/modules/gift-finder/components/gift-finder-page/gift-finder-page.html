@@ -1,0 +1,50 @@
+<app-page-header
+  heading="Gift finder"
+  description="Three short questions, then the best rated presents."
+/>
+<div class="container stack">
+  <div class="panel questions">
+    <label>
+      How much may it cost?
+      <select #cost (change)="answer({ budget: cost.value || null })">
+        <option value="">Any price</option>
+        @for (option of budgets; track option.value) {
+          <option [value]="option.value" [selected]="option.value === budget()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </label>
+    <label>
+      What kind of present?
+      <select #type (change)="answer({ kind: type.value || null })">
+        <option value="">Surprise me</option>
+        @for (option of kinds(); track option.slug) {
+          <option [value]="option.slug" [selected]="option.slug === kind()">
+            {{ option.label }}
+          </option>
+        }
+      </select>
+    </label>
+    <label>
+      Do you know the size?
+      <select #known (change)="answer({ size: known.value || null })">
+        <option value="">Yes</option>
+        <option value="unknown" [selected]="size() === 'unknown'">
+          No, show presents without a size
+        </option>
+      </select>
+    </label>
+  </div>
+  <p role="status">{{ gifts().length }} {{ gifts().length === 1 ? 'present' : 'presents' }}</p>
+  @if (gifts().length) {
+    <app-product-grid [products]="gifts()" />
+    <p class="muted">You can choose gift packing and write a card at checkout.</p>
+  } @else {
+    <app-empty-state
+      class="panel"
+      heading="No present fits these answers"
+      text="Try a higher price or another kind."
+    />
+  }
+</div>

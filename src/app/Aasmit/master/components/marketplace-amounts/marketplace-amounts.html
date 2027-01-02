@@ -11,6 +11,12 @@
       [control]="form.controls.freeShippingAbove"
     />
     <app-form-field
+      label="Discount for paying online (%)"
+      type="number"
+      hint="Aasmit pays for it. 0 switches it off"
+      [control]="form.controls.onlineDiscountPercent"
+    />
+    <app-form-field
       label="Smallest cash on delivery order (₹)"
       type="number"
       hint="0 means no limit"
