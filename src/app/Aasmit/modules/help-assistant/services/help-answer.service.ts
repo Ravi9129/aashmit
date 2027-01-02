@@ -48,6 +48,8 @@ export class HelpAnswerService {
           text: 'A refund starts when the cancelled or returned product is checked. See each one here.',
           links: [{ label: 'Payments and refunds', path: '/payments' }],
         };
+      case 'receipt':
+        return this.receipt();
       case 'delivery':
         return this.delivery();
       case 'payment':
@@ -88,6 +90,18 @@ export class HelpAnswerService {
       'These orders are on the way:',
       'You have no order on the way.',
     );
+  }
+
+  private receipt(): HelpAnswer {
+    const answer = this.ofOrders(
+      this.orders().filter(({ status }) => status !== 'cancelled'),
+      'Open a receipt to print it or save it as PDF:',
+      'You have no order with a receipt yet.',
+    );
+    const links = answer.links.map((link) =>
+      link.path.startsWith('/orders/') ? { ...link, path: `${link.path}/receipt` } : link,
+    );
+    return { ...answer, links };
   }
 
   private ofOrders(orders: Order[], some: string, none: string): HelpAnswer {

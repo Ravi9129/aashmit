@@ -45,6 +45,7 @@ app-quantity-picker {
 }
 
 .summary .button {
+  margin-top: 12px;
   width: 100%;
 }
 
@@ -53,4 +54,15 @@ app-quantity-picker {
   justify-items: start;
   gap: 16px;
   padding: 24px 20px;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.missing {
+  padding: 12px 20px;
+  background: var(--color-accent-soft);
 }

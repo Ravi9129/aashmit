@@ -23,6 +23,8 @@ describe('HelpAnswerService', () => {
     expect(service.answer('track').text).toContain('no order');
     TestBed.inject(OrderService).place(sampleOrder());
     expect(service.answer('track').links[0].path).toBe('/orders/AAS-TEST');
+    expect(service.topicOf('bill kahan milega')).toBe('receipt');
+    expect(service.answer('receipt').links[0].path).toBe('/orders/AAS-TEST/receipt');
     expect(service.answer('return').links[0].path).toBe('/orders');
   });
 });

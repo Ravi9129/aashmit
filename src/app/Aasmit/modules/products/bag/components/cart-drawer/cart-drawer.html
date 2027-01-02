@@ -1,4 +1,10 @@
 <app-drawer [heading]="'Your bag (' + cart.count() + ')'" [open]="cart.isOpen()" (closed)="close()">
+  @if (cart.missingCount(); as missing) {
+    <p class="missing" role="status">
+      {{ missing }} {{ missing === 1 ? 'product is' : 'products are' }} not available any more.
+      <button type="button" class="text-button" (click)="cart.removeMissing()">OK, remove</button>
+    </p>
+  }
   @if (cart.items().length) {
     <ul>
       @for (item of cart.items(); track item.product.id + item.variant.id) {
@@ -17,9 +23,19 @@
               [name]="item.product.name"
               (changed)="cart.setQuantity(item.product.id, item.variant.id, $event)"
             />
-            <button type="button" class="text-button" (click)="later.save(item)">
-              Save for later
-            </button>
+            <p class="links">
+              <button
+                type="button"
+                class="text-button"
+                [attr.aria-label]="'Remove from bag: ' + item.product.name"
+                (click)="cart.setQuantity(item.product.id, item.variant.id, 0)"
+              >
+                Remove
+              </button>
+              <button type="button" class="text-button" (click)="later.save(item)">
+                Save for later
+              </button>
+            </p>
           </div>
         </li>
       }

@@ -16,5 +16,15 @@
     </p>
     <p class="muted">{{ order().id }}, {{ placedOn() | date: 'd MMM y' }}</p>
   </div>
-  <strong>₹{{ total() | number }}</strong>
+  <div class="side">
+    <strong>₹{{ total() | number }}</strong>
+    @if (order().status !== 'cancelled') {
+      <a
+        class="button button--outline button--small"
+        [routerLink]="['/orders', order().id, 'receipt']"
+        [attr.aria-label]="'Receipt of order ' + order().id"
+        >Receipt</a
+      >
+    }
+  </div>
 </article>

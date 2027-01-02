@@ -11,6 +11,7 @@ import { Icon } from '@shared/components/icon/icon';
 import { Product } from '@shared/models/product.model';
 import { totalStock } from '@shared/utils/product-variants';
 import { CartService } from '@modules/products/bag/services/cart.service';
+import { OptionChoiceService } from '@modules/products/bag/services/option-choice.service';
 import { WishlistService } from '@modules/products/wishlist/services/wishlist.service';
 import { ProductPicture } from '../product-picture/product-picture';
 import { ProductPrice } from '../product-price/product-price';
@@ -23,6 +24,7 @@ import { ProductPrice } from '../product-price/product-price';
 })
 export class ProductCard {
   private readonly cart = inject(CartService);
+  private readonly optionChoice = inject(OptionChoiceService);
   private readonly wishlist = inject(WishlistService);
   private readonly brand = inject(BrandService);
   private readonly review = inject(ReviewService);
@@ -48,7 +50,7 @@ export class ProductCard {
   protected readonly rating = computed(() => this.review.summary(this.product().id));
   protected readonly arrivesOn = inject(PinCodeService).arrivesOn;
   protected readonly isSoldOut = computed(() => !totalStock(this.product()));
-  /** With several colours or sizes the shopper chooses on the product page. */
+  /** With several colours or sizes a small window asks for the choice. */
   protected readonly hasOptions = computed(() => this.product().variants.length > 1);
 
   protected toggleSaved(): void {
@@ -56,6 +58,13 @@ export class ProductCard {
   }
 
   protected addToBag(): void {
+    if (this.hasOptions()) {
+      this.optionChoice.choice.set({
+        productId: this.product().id,
+        color: this.shownColor()?.name,
+      });
+      return;
+    }
     this.cart.add(this.product());
     this.cart.isOpen.set(true);
   }

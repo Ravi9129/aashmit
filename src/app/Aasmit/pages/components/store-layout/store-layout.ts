@@ -8,6 +8,8 @@ import { NewsletterForm } from '@modules/newsletter/components/newsletter-form/n
 import { NotificationService } from '@modules/notifications/services/notification.service';
 import { CartDrawer } from '@modules/products/bag/components/cart-drawer/cart-drawer';
 import { ProductPicture } from '@modules/products/product-cards/components/product-picture/product-picture';
+import { OptionDialog } from '@modules/products/bag/components/option-dialog/option-dialog';
+import { OptionChoiceService } from '@modules/products/bag/services/option-choice.service';
 import { CartService } from '@modules/products/bag/services/cart.service';
 import { CategoryMenuService } from '@modules/products/categories/services/category-menu.service';
 import { WishlistService } from '@modules/products/wishlist/services/wishlist.service';
@@ -35,6 +37,7 @@ import { TrustStrip } from './sections/trust-strip/trust-strip';
     HelpAssistant,
     Navbar,
     NewsletterForm,
+    OptionDialog,
     ProductPicture,
     QuickViewDialog,
     RouterOutlet,
@@ -48,6 +51,7 @@ import { TrustStrip } from './sections/trust-strip/trust-strip';
 export class StoreLayout {
   private readonly settings = inject(MarketplaceSettingsService).settings;
   protected readonly cart = inject(CartService);
+  protected readonly optionChoice = inject(OptionChoiceService);
   protected readonly quickView = inject(QuickViewService);
   protected readonly wishlist = inject(WishlistService);
   protected readonly categoryMenu = inject(CategoryMenuService);

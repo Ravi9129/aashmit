@@ -1,0 +1,27 @@
+@if (product(); as item) {
+  <dialog
+    #dialog
+    [attr.aria-label]="'Choose colour and size: ' + item.name"
+    (close)="close()"
+    (click)="closeOnBackdrop($event)"
+  >
+    <div class="content">
+      <button type="button" class="icon-button" aria-label="Close" (click)="dialog.close()">
+        <app-icon name="close" />
+      </button>
+      <div class="heading">
+        @if (picture(); as view) {
+          <app-product-picture [artwork]="view.artwork" [imageUrl]="view.imageUrl" />
+        }
+        <div>
+          <h2>{{ item.name }}</h2>
+          <app-product-price [price]="item.price" [compareAtPrice]="item.compareAtPrice" />
+          <a [routerLink]="['/products', item.id]" [queryParams]="{ color: color() }">
+            See all details
+          </a>
+        </div>
+      </div>
+      <app-product-purchase [product]="item" [color]="color()" (colorChanged)="color.set($event)" />
+    </div>
+  </dialog>
+}

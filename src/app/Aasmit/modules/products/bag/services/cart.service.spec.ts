@@ -49,6 +49,17 @@ describe('CartService', () => {
     expect(cart.canAddMore(cart.items()[0])).toBe(false);
     products.setStock(hoodie.id, 'midnight-m', 0);
     expect(cart.items()).toEqual([]);
+    expect(cart.missingCount()).toBe(1);
+    cart.removeMissing();
+    expect(cart.missingCount()).toBe(0);
+  });
+
+  it('follows a change in another tab', () => {
+    cart.restore();
+    const lines = [{ productId: ring.id, variantId: ringOption, quantity: 2 }];
+    localStorage.setItem('aasmit.cart', JSON.stringify(lines));
+    dispatchEvent(new StorageEvent('storage', { key: 'aasmit.cart' }));
+    expect(cart.count()).toBe(2);
   });
 
   it('charges shipping only below the free amount', () => {

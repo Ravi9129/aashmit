@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { render } from '@shared/testing/render';
 import { CartService } from '@modules/products/bag/services/cart.service';
+import { OptionChoiceService } from '@modules/products/bag/services/option-choice.service';
 import { WishlistService } from '@modules/products/wishlist/services/wishlist.service';
 import { SAMPLE_PRODUCTS } from '@modules/products/catalog/testing/sample-catalog';
 import { ProductCard } from './product-card';
@@ -18,10 +19,13 @@ describe('ProductCard', () => {
     expect(cart.isOpen()).toBe(true);
   });
 
-  it('sends products with colours or sizes to their page', async () => {
+  it('asks for the options of a product with colours or sizes', async () => {
     const { element } = await render(ProductCard, { product: SAMPLE_PRODUCTS[0] });
     const paths = [...element.querySelectorAll('a')].map((link) => link.getAttribute('href'));
-    expect(paths).toEqual(['/products/zip-travel-hoodie', '/products/zip-travel-hoodie']);
+    expect(paths).toEqual(['/products/zip-travel-hoodie']);
+    element.querySelector<HTMLButtonElement>('.add')!.click();
+    expect(TestBed.inject(OptionChoiceService).choice()?.productId).toBe('zip-travel-hoodie');
+    expect(TestBed.inject(CartService).count()).toBe(0);
     expect(element.textContent).toContain('Aasmit');
   });
 

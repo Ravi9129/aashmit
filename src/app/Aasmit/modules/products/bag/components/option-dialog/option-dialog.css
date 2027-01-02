@@ -1,0 +1,49 @@
+dialog {
+  width: min(460px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-raised);
+}
+
+dialog::backdrop {
+  background: color-mix(in srgb, var(--color-ink) 50%, transparent);
+}
+
+.content {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.icon-button {
+  position: absolute;
+  z-index: 1;
+  top: 6px;
+  right: 6px;
+}
+
+.heading {
+  display: flex;
+  gap: 14px;
+  padding-right: 32px;
+}
+
+app-product-picture {
+  flex: none;
+  width: 84px;
+  height: 96px;
+  border-radius: var(--radius-sm);
+}
+
+h2 {
+  font-size: 1.125rem;
+}
+
+a {
+  color: var(--color-brand);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-underline-offset: 4px;
+}

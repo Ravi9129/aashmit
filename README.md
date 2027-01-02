@@ -168,6 +168,7 @@ On `/sign-in`, choose **Add test orders** first. It adds orders in every stage, 
 | Logo                                      | `shared/components/brand-logo`, pictures in `public/images`                                |
 | Footer                                    | `shared/components/footer`                                                                 |
 | Heading area of every page except home    | `shared/components/page-header`                                                            |
+| Colour and size window of a card          | `modules/products/bag/components/option-dialog`                                            |
 | Shopping bag panel                        | `modules/products/bag/components/cart-drawer`                                              |
 | Product card                              | `modules/products/product-cards/components/product-card`                                   |
 

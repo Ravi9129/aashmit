@@ -30,20 +30,14 @@
     >
       <app-icon name="eye" />
     </button>
-    @if (hasOptions()) {
-      <a
-        class="add"
-        [routerLink]="['/products', product().id]"
-        [queryParams]="pageParams()"
-        [attr.aria-label]="'Choose colour and size: ' + product().name"
-      >
-        <app-icon name="bag" />
-      </a>
-    } @else if (!isSoldOut()) {
+    @if (!isSoldOut()) {
       <button
         type="button"
         class="add"
-        [attr.aria-label]="'Add to bag: ' + product().name"
+        [attr.aria-label]="
+          (hasOptions() ? 'Choose size and add to bag: ' : 'Add to bag: ') + product().name
+        "
+        [attr.aria-haspopup]="hasOptions() ? 'dialog' : null"
         (click)="addToBag()"
       >
         <app-icon name="bag" />

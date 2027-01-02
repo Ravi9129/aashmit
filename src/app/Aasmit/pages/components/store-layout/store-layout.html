@@ -25,6 +25,9 @@
 <app-scroll-to-top />
 <app-compare-bar />
 <app-cart-drawer />
+@defer (when optionChoice.choice()) {
+  <app-option-dialog />
+}
 @defer (when quickView.productId()) {
   <app-quick-view-dialog />
 }

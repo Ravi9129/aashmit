@@ -13,6 +13,11 @@ export const HELP_TOPICS: HelpTopic[] = [
     words: ['return', 'exchange', 'replace', 'damaged', 'wapas', 'badal', 'kharab'],
   },
   {
+    id: 'receipt',
+    label: 'Get a receipt',
+    words: ['receipt', 'recipt', 'bill', 'invoice', 'rasid', 'raseed'],
+  },
+  {
     id: 'cancel',
     label: 'Cancel or change an order',
     words: ['cancel', 'change', 'wrong address', 'radd', 'address'],

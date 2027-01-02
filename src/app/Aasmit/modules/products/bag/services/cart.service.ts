@@ -26,6 +26,8 @@ export class CartService {
         : [];
     }),
   );
+  /** Lines that were sold out or taken from the store after they went in the bag. */
+  readonly missingCount = computed(() => this.lines().length - this.items().length);
   readonly count = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
   readonly subtotal = computed(() =>
     this.items().reduce((sum, item) => sum + item.product.price * item.quantity, 0),
@@ -37,8 +39,16 @@ export class CartService {
 
   /** Called after the first browser render so server and browser markup match. */
   restore(): void {
+    this.load();
+    // The bag stays the same in every open tab.
+    addEventListener('storage', ({ key }) => {
+      if (key === STORAGE_KEY) this.load();
+    });
+  }
+
+  private load(): void {
     const stored = this.storage.read(STORAGE_KEY);
-    if (!Array.isArray(stored)) return;
+    if (!Array.isArray(stored)) return this.lines.set([]);
     this.lines.set(
       (stored as (Partial<StoredCartLine> | null)[]).flatMap((line) => {
         const quantity = Math.min(Math.trunc(Number(line?.quantity)), MAX_QUANTITY);
@@ -79,6 +89,15 @@ export class CartService {
 
   canAddMore({ quantity, variant }: CartItem): boolean {
     return quantity < Math.min(MAX_QUANTITY, variant.stock);
+  }
+
+  removeMissing(): void {
+    const items = this.items();
+    this.update(
+      this.lines().filter((line) =>
+        items.some(({ product, variant }) => this.isLine(line, product.id, variant.id)),
+      ),
+    );
   }
 
   clear(): void {

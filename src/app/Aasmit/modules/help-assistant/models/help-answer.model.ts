@@ -1,7 +1,16 @@
 import { NavLink } from '@shared/models/navigation.model';
 
 export type HelpTopicId =
-  'track' | 'cancel' | 'return' | 'refund' | 'delivery' | 'payment' | 'size' | 'offers' | 'person';
+  | 'track'
+  | 'cancel'
+  | 'return'
+  | 'refund'
+  | 'receipt'
+  | 'delivery'
+  | 'payment'
+  | 'size'
+  | 'offers'
+  | 'person';
 
 export interface HelpTopic {
   id: HelpTopicId;

@@ -19,7 +19,9 @@
           </button>
         }
         @if (item.status !== 'cancelled') {
-          <a [routerLink]="['/orders', item.id, 'receipt']">Receipt</a>
+          <a class="button button--outline" [routerLink]="['/orders', item.id, 'receipt']"
+            >View receipt</a
+          >
         }
         <app-order-actions [order]="item" [allowedSteps]="noSteps" [mayCancel]="true" />
       </div>

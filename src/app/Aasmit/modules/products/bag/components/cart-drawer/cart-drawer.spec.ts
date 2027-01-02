@@ -27,9 +27,7 @@ describe('CartDrawer', () => {
     expect(cart.count()).toBe(2);
     expect(element.textContent).toContain('Your order has free shipping.');
 
-    cart.setQuantity(ring.id, ring.variants[0].id, 1);
-    await fixture.whenStable();
-    element.querySelector<HTMLButtonElement>('[aria-label^="Remove one"]')!.click();
+    element.querySelector<HTMLButtonElement>('[aria-label^="Remove from bag"]')!.click();
     await fixture.whenStable();
     expect(element.textContent).toContain('Your bag is empty.');
   });

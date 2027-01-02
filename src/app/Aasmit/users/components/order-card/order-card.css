@@ -38,6 +38,19 @@ article:hover h3 a {
   text-decoration: underline;
 }
 
+.side {
+  display: grid;
+  align-content: space-between;
+  justify-items: end;
+  gap: 8px;
+}
+
+/* Stays above the link that covers the card. */
+.side a {
+  position: relative;
+  z-index: 1;
+}
+
 .muted {
   font-size: 0.9375em;
 }
