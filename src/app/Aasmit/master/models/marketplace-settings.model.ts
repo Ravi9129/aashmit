@@ -8,7 +8,7 @@ export interface MarketplaceSettings {
   productApprovalRequired: boolean;
   brandApprovalRequired: boolean;
   cashOnDelivery: boolean;
-  /** Test payments until a payment provider is connected. */
+  /** Razorpay, or test payments until its keys are set on the server. */
   onlinePayment: boolean;
   /** Smallest order for cash on delivery. */
   cashOnDeliveryMinimum: number;

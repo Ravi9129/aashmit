@@ -6,6 +6,13 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { paymentRoutes } from './server/payments/payment.routes';
+
+try {
+  process.loadEnvFile();
+} catch {
+  // There is no .env file, so only the real environment counts.
+}
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -23,6 +30,8 @@ const angularApp = new AngularNodeAppEngine();
  * });
  * ```
  */
+
+app.use('/api/payments', paymentRoutes());
 
 /**
  * Serve static files from /browser

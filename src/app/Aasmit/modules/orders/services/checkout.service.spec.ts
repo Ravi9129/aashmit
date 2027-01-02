@@ -40,6 +40,7 @@ describe('CheckoutService', () => {
     const checkoutId = checkout.placeOrders('me', address)!;
     const placed = orders.ordersByCheckout(checkoutId);
     expect(placed.map(({ sellerId }) => sellerId).sort()).toEqual(['aasmit', 'meera-crafts']);
+    expect(placed.map(({ id }) => id).sort()).toEqual(['AA-C-10000001', 'AA-J-10000002']);
     expect(placed.reduce((sum, order) => sum + orders.totals(order).total, 0)).toBe(total);
     expect(TestBed.inject(CartService).count()).toBe(0);
   });

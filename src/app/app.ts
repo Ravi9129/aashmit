@@ -1,6 +1,7 @@
 import { ViewportScroller } from '@angular/common';
 import { afterNextRender, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { AppearanceService } from '@modules/appearance/services/appearance.service';
 import { ArtworkFilters } from '@modules/products/product-cards/components/artwork-filters/artwork-filters';
 import { CartService } from '@modules/products/bag/services/cart.service';
 import { WishlistService } from '@modules/products/wishlist/services/wishlist.service';
@@ -17,6 +18,7 @@ export class App {
   constructor() {
     const scroller = inject(ViewportScroller);
     const collections = inject(LocalCollectionService);
+    const appearance = inject(AppearanceService);
     const session = inject(SessionService);
     const cart = inject(CartService);
     const wishlist = inject(WishlistService);
@@ -27,6 +29,7 @@ export class App {
         (document.querySelector<HTMLElement>('app-navbar')?.offsetHeight ?? 0) + 16,
       ]);
       collections.restoreAll();
+      appearance.apply();
       session.restore();
       cart.restore();
       wishlist.restore();

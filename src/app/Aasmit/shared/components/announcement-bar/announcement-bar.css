@@ -1,6 +1,11 @@
 :host {
   display: block;
-  background: linear-gradient(90deg, var(--color-brand-deep), #64102c 50%, var(--color-brand-deep));
+  background: linear-gradient(
+    90deg,
+    var(--color-brand-deep),
+    color-mix(in srgb, var(--color-brand), var(--color-brand-deep)) 50%,
+    var(--color-brand-deep)
+  );
   color: #fff;
   font-size: 0.8125rem;
 }
@@ -37,7 +42,7 @@ ul {
     display: flex;
     align-items: center;
     min-height: 38px;
-    color: #f8dfd9;
+    color: var(--color-on-dark-soft);
     text-decoration: none;
   }
 

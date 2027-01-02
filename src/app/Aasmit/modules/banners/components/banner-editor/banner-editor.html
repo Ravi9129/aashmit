@@ -11,9 +11,20 @@
       label="Opens"
       type="select"
       [options]="options()"
-      [control]="form.controls.categorySlug"
+      [control]="form.controls.path"
     />
     <app-form-field label="Background colour" type="color" [control]="form.controls.background" />
   </div>
-  <div><button type="submit" class="button">Add banner</button></div>
+  <app-picture-field
+    label="Photo (optional)"
+    hint="A wide photo, about 1400 x 500. The words stand on its left side."
+    emptyText="Without a photo, a drawing of the product is shown."
+    [url]="imageUrl()"
+    [longestSide]="1400"
+    (changed)="imageUrl.set($event)"
+  />
+  <div class="actions">
+    <button type="submit" class="button">{{ banner() ? 'Save banner' : 'Add banner' }}</button>
+    <ng-content />
+  </div>
 </form>

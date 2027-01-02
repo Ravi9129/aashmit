@@ -1,0 +1,78 @@
+<article>
+  <div class="top">
+    <app-brand-logo />
+    <div class="numbers">
+      <h2>Receipt</h2>
+      <p>
+        <strong>{{ receipt().number }}</strong>
+      </p>
+      <app-status-badge
+        [label]="receipt().isPaid ? 'Paid' : 'To pay on delivery'"
+        [tone]="receipt().isPaid ? 'good' : 'waiting'"
+      />
+    </div>
+  </div>
+  <div class="details">
+    <dl>
+      <div>
+        <dt>Order</dt>
+        <dd>{{ order().id }}</dd>
+      </div>
+      <div>
+        <dt>Date</dt>
+        <dd>{{ receipt().placedOn | date: 'd MMMM y' }}</dd>
+      </div>
+      <div>
+        <dt>Payment</dt>
+        <dd>{{ receipt().payment }}</dd>
+      </div>
+      @if (order().onlinePayment; as payment) {
+        <div>
+          <dt>Payment number</dt>
+          <dd>{{ payment.reference }}</dd>
+        </div>
+      }
+    </dl>
+    <div>
+      <p><strong>Sold by</strong></p>
+      <p>{{ receipt().sellerName }}</p>
+      <p>{{ site.legalName }}</p>
+      <p>{{ site.address }}</p>
+    </div>
+    <app-address-card [address]="order().address" />
+  </div>
+  <div class="table-scroll">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Product</th>
+          <th scope="col">Price</th>
+          <th scope="col">Quantity</th>
+          <th scope="col">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (line of order().lines; track line.productId + line.variantId) {
+          <tr>
+            <td>{{ line.name }}, {{ optionLabel(line) }}</td>
+            <td>₹{{ line.price | number }}</td>
+            <td>{{ line.quantity }}</td>
+            <td>₹{{ line.price * line.quantity | number }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <div class="sum">
+    <p>
+      <span class="muted">Order value in words</span>
+      {{ receipt().words }}
+    </p>
+    <app-price-summary [totals]="receipt().totals" [couponCode]="order().couponCode" />
+  </div>
+  <p class="muted">Made by computer, so it needs no signature. This is not a GST tax invoice.</p>
+</article>
+<p class="actions no-print">
+  <button type="button" class="button" (click)="print()">Print or save as PDF</button>
+  <ng-content />
+</p>

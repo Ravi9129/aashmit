@@ -7,7 +7,7 @@
         @if (!total()) {
           Your wallet paid the whole order.
         } @else if (isPaid()) {
-          ₹{{ total() | number }} is paid online. This was a test payment.
+          ₹{{ total() | number }} is paid online.{{ isTest() ? ' This was a test payment.' : '' }}
         } @else {
           Pay ₹{{ total() | number }} in cash or by UPI when it arrives.
         }
@@ -17,8 +17,9 @@
       </p>
       <ul>
         @for (order of orders(); track order.id) {
-          <li>
+          <li class="order">
             <a [routerLink]="['/orders', order.id]">{{ order.id }}</a>
+            <a [routerLink]="['/orders', order.id, 'receipt']">Receipt</a>
           </li>
         }
       </ul>

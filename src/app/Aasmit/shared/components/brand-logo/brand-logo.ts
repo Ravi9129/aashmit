@@ -1,8 +1,9 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SITE_CONFIG } from '@shared/data/site.config';
+import { StoreLogoService } from '@shared/services/store-logo.service';
 
-/** Emblem and name as a link to the home page. The name is a vector picture, so it is always sharp. */
+/** Emblem and name as a link to the home page, or the logo that the master team uploaded. */
 @Component({
   selector: 'app-brand-logo',
   imports: [RouterLink],
@@ -16,7 +17,13 @@ export class BrandLogo {
   readonly withTagline = input(false);
 
   protected readonly brandName = SITE_CONFIG.brandName;
-  protected readonly tagline = SITE_CONFIG.tagline;
+  protected readonly logo = inject(StoreLogoService).logo;
+  /** Uploaded picture, if there is one. */
+  protected readonly ownLogo = computed(() => {
+    const { url, lightUrl } = this.logo();
+    return (this.light() && lightUrl) || url;
+  });
+  protected readonly needsPlate = computed(() => this.light() && !this.logo().lightUrl);
   private readonly ending = computed(() => (this.light() ? '-light' : ''));
   protected readonly emblem = computed(() => `images/aasmit-mark${this.ending()}.webp`);
   protected readonly wordmark = computed(() => `images/aasmit-wordmark${this.ending()}.svg`);

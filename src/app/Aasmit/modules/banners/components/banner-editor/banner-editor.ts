@@ -1,44 +1,71 @@
-import { Component, computed, inject, input, output } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { categoryPath } from '@modules/products/categories/utils/category-path';
 import { FormField } from '@shared/components/form-field/form-field';
+import { PictureField } from '@shared/components/picture-field/picture-field';
 import { Category } from '@shared/models/product.model';
+import { Banner } from '../../models/banner.model';
 import { BannerDraft } from '../../services/banner.service';
 
-/** Words, colour and target of a new home page banner. */
+const EMPTY = { heading: '', text: '', actionLabel: 'Shop now', path: '', background: '#5a0a22' };
+
+/** Words, picture, colour and target of a home page banner, new or saved. */
 @Component({
   selector: 'app-banner-editor',
-  imports: [FormField, ReactiveFormsModule],
+  imports: [FormField, PictureField, ReactiveFormsModule],
   templateUrl: './banner-editor.html',
   styleUrl: './banner-editor.css',
 })
 export class BannerEditor {
   readonly categories = input.required<readonly Category[]>();
+  /** The banner to change. Without it a new one is made. */
+  readonly banner = input<Banner>();
   readonly saved = output<BannerDraft>();
 
-  private readonly fb = inject(NonNullableFormBuilder);
-  protected readonly form = this.fb.group({
+  protected readonly form = inject(NonNullableFormBuilder).group({
     heading: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(60)]],
     text: ['', [Validators.required, Validators.maxLength(140)]],
-    actionLabel: ['Shop now', [Validators.required, Validators.maxLength(24)]],
-    categorySlug: ['', Validators.required],
-    background: ['#5a0a22'],
+    actionLabel: ['', [Validators.required, Validators.maxLength(24)]],
+    path: ['', Validators.required],
+    background: [''],
   });
-  protected readonly options = computed(() => [
-    { value: '', label: 'Choose a category' },
-    ...this.categories().map(({ slug, label }) => ({ value: slug, label })),
-  ]);
+  protected readonly imageUrl = signal('');
+  protected readonly options = computed(() => {
+    const options = this.categories().map((category) => ({
+      value: categoryPath(category),
+      label: category.label,
+    }));
+    const path = this.banner()?.path;
+    // A banner can also open a department or another page.
+    const isOther = path && !options.some(({ value }) => value === path);
+    return [
+      isOther ? { value: path, label: 'Same page as now' } : { value: '', label: 'Choose one' },
+      ...options,
+    ];
+  });
+
+  constructor() {
+    effect(() => this.fill(this.banner()));
+  }
 
   protected save(): void {
     this.form.markAllAsTouched();
-    const { categorySlug, ...words } = this.form.getRawValue();
-    const category = this.categories().find(({ slug }) => slug === categorySlug);
-    if (this.form.invalid || !category) return;
+    if (this.form.invalid) return;
+    const words = this.form.getRawValue();
+    const banner = this.banner();
+    const category = this.categories().find((item) => categoryPath(item) === words.path);
+    const isSamePage = words.path === banner?.path;
     this.saved.emit({
       ...words,
-      path: categoryPath(category),
-      artworks: [category.artwork],
+      imageUrl: this.imageUrl() || undefined,
+      artworks: isSamePage ? banner.artworks : category ? [category.artwork] : [],
     });
-    this.form.reset();
+    if (!banner) this.fill();
+  }
+
+  private fill(banner?: Banner): void {
+    const { heading, text, actionLabel, path, background } = banner ?? EMPTY;
+    this.form.reset({ heading, text, actionLabel, path, background });
+    this.imageUrl.set(banner?.imageUrl ?? '');
   }
 }

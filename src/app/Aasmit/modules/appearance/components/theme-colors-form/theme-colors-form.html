@@ -1,0 +1,26 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="save()">
+  <div class="field-grid">
+    <app-form-field
+      label="Main colour"
+      type="color"
+      hint="Buttons, links and dark areas"
+      [control]="form.controls.main"
+    />
+    <app-form-field
+      label="Highlight colour"
+      type="color"
+      hint="Small highlights and banner buttons"
+      [control]="form.controls.accent"
+    />
+    <app-form-field
+      label="Page colour"
+      type="color"
+      hint="Behind the white blocks"
+      [control]="form.controls.background"
+    />
+  </div>
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
+  <div><button type="submit" class="button">Use these colours</button></div>
+</form>

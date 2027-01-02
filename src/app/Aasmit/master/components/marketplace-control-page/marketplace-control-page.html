@@ -36,8 +36,8 @@
     (changed)="change({ cashOnDelivery: $event })"
   />
   <app-toggle-field
-    label="Online payment (test)"
-    hint="No real money is taken. Switch it off before going live without a payment provider."
+    label="Online payment (Razorpay)"
+    hint="Without Razorpay keys on the server it only opens a test window. Switch it off before going live without keys."
     [checked]="settings().onlinePayment"
     (changed)="change({ onlinePayment: $event })"
   />

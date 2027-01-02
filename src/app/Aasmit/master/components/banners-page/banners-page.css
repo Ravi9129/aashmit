@@ -2,9 +2,26 @@
   display: block;
 }
 
+h2 {
+  margin: 28px 0 10px;
+  font-size: var(--text-section);
+}
+
+h2:first-of-type {
+  margin-top: 0;
+}
+
 .row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
+}
+
+.editor {
+  display: block;
+  margin: 4px 0 16px;
+  padding: 16px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
 }

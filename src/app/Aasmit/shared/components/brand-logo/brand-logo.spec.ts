@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { StoreLogoService } from '@shared/services/store-logo.service';
 import { BrandLogo } from './brand-logo';
 
 describe('BrandLogo', () => {
@@ -10,5 +11,11 @@ describe('BrandLogo', () => {
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
     expect(link.getAttribute('href')).toBe('/');
     expect(link.getAttribute('aria-label')).toBe('Aasmit home');
+    expect(fixture.nativeElement.querySelectorAll('img').length).toBe(2);
+
+    TestBed.inject(StoreLogoService).logo.set({ url: 'data:,own', lightUrl: '', tagline: '' });
+    fixture.componentRef.setInput('light', true);
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('img.plate').src).toBe('data:,own');
   });
 });

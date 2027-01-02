@@ -23,7 +23,9 @@
           }
           <a
             [routerLink]="link.path"
+            #item
             routerLinkActive="active"
+            (isActiveChange)="$event && show(item)"
             ariaCurrentWhenActive="page"
             [routerLinkActiveOptions]="{ exact: link.path === links()[0].path }"
           >

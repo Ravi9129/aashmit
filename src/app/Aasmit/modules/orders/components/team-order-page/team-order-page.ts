@@ -23,6 +23,7 @@ export class TeamOrderPage {
   readonly basePath = input.required<string>();
   readonly allowedSteps = input.required<readonly OrderStatusId[]>();
   readonly mayCancel = input(false);
+  readonly hasReceipt = input(false);
   protected readonly order = computed(() =>
     this.teamOrder.orders(this.scope()).find(({ id }) => id === this.orderId()),
   );

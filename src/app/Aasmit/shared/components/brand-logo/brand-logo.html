@@ -1,9 +1,18 @@
 <a routerLink="/" [attr.aria-label]="brandName + ' home'">
-  <img class="emblem" [src]="emblem()" alt="" width="339" height="243" />
-  <span class="name">
-    <img [src]="wordmark()" alt="" width="485" height="118" />
-    @if (withTagline()) {
-      <span class="tagline" aria-hidden="true">{{ tagline }}</span>
-    }
-  </span>
+  @if (ownLogo(); as url) {
+    <span class="name">
+      <img class="own" [class.plate]="needsPlate()" [src]="url" alt="" />
+      @if (withTagline()) {
+        <span class="tagline" aria-hidden="true">{{ logo().tagline }}</span>
+      }
+    </span>
+  } @else {
+    <img class="emblem" [src]="emblem()" alt="" width="339" height="243" />
+    <span class="name">
+      <img [src]="wordmark()" alt="" width="485" height="118" />
+      @if (withTagline()) {
+        <span class="tagline" aria-hidden="true">{{ logo().tagline }}</span>
+      }
+    </span>
+  }
 </a>

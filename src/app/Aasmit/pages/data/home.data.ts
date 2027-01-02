@@ -8,6 +8,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     actionLabel: 'Shop jackets',
     path: '/category/clothing/jackets',
     background: '#5a0a22',
+    followsTheme: true,
     textColor: '#fff6ee',
     artworks: [
       { kind: 'jacket', color: '#b98a4e', trim: '#f3e3d0', backdrop: '#7a1f38' },

@@ -1,0 +1,10 @@
+:host {
+  display: block;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: minmax(0, 760px);
+  justify-content: center;
+  padding-block: 28px 56px;
+}

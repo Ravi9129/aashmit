@@ -1,4 +1,5 @@
 <app-console-page heading="Banners" description="What shoppers see first on the home page.">
+  <a actions routerLink="/master/appearance">Logo, theme and fonts</a>
   <h2>Message above the navbar</h2>
   <form
     class="stack"
@@ -24,15 +25,36 @@
         [checked]="item.isActive"
         (changed)="setActive(item.id, $event)"
       />
-      <button
-        type="button"
-        class="text-button"
-        [attr.aria-label]="'Delete banner ' + item.heading"
-        (click)="remove(item.id)"
-      >
-        Delete
-      </button>
+      <div class="actions">
+        <button
+          type="button"
+          class="text-button"
+          [attr.aria-label]="'Change banner ' + item.heading"
+          [attr.aria-expanded]="editingId() === item.id"
+          (click)="editingId.set(editingId() === item.id ? null : item.id)"
+        >
+          Change
+        </button>
+        <button
+          type="button"
+          class="text-button"
+          [attr.aria-label]="'Delete banner ' + item.heading"
+          (click)="remove(item.id)"
+        >
+          Delete
+        </button>
+      </div>
     </div>
+    @if (editingId() === item.id) {
+      <app-banner-editor
+        class="editor"
+        [categories]="categories()"
+        [banner]="item"
+        (saved)="change(item.id, $event)"
+      >
+        <button type="button" class="text-button" (click)="editingId.set(null)">Cancel</button>
+      </app-banner-editor>
+    }
   }
   <h2>Add a banner</h2>
   <app-banner-editor [categories]="categories()" (saved)="add($event)" />

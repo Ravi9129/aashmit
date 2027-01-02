@@ -1,0 +1,18 @@
+<ul>
+  @for (theme of themes; track theme.id) {
+    <li>
+      <button
+        type="button"
+        [attr.aria-pressed]="isSameTheme(theme.colors, colors())"
+        (click)="chosen.emit(theme.colors)"
+      >
+        <span class="colors" aria-hidden="true">
+          <span [style.background-color]="theme.colors.main"></span>
+          <span [style.background-color]="theme.colors.accent"></span>
+          <span [style.background-color]="theme.colors.background"></span>
+        </span>
+        {{ theme.name }}
+      </button>
+    </li>
+  }
+</ul>

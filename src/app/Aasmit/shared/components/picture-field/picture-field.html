@@ -1,0 +1,23 @@
+<label>
+  {{ label() }}
+  <input #field type="file" accept="image/jpeg,image/png,image/webp" (change)="choose(field)" />
+</label>
+@if (hint()) {
+  <p class="muted">{{ hint() }}</p>
+}
+@if (problem(); as text) {
+  <p class="problem" role="alert">{{ text }}</p>
+}
+@if (url(); as picture) {
+  <img [src]="picture" [alt]="label() + ' now'" />
+  <button
+    type="button"
+    class="text-button"
+    [attr.aria-label]="'Remove: ' + label()"
+    (click)="changed.emit('')"
+  >
+    Remove
+  </button>
+} @else {
+  <p class="muted">{{ emptyText() }}</p>
+}

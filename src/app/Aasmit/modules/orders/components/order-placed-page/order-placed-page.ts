@@ -24,6 +24,7 @@ export class OrderPlacedPage {
       .filter(({ customerId }) => customerId === this.customerId()),
   );
   protected readonly isPaid = computed(() => !!this.orders()[0]?.onlinePayment);
+  protected readonly isTest = computed(() => !!this.orders()[0]?.onlinePayment?.isTest);
   protected readonly total = computed(() =>
     this.orders().reduce((sum, order) => sum + this.order.totals(order).total, 0),
   );

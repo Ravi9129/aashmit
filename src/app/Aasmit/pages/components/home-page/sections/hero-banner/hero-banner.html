@@ -5,17 +5,23 @@
         class="slide"
         [class.active]="index === activeIndex()"
         [attr.inert]="index === activeIndex() ? null : ''"
-        [style.background-color]="slide.background"
+        [style.background-color]="colorOf(slide)"
+        [style.--slide-color]="colorOf(slide)"
         [style.color]="slide.textColor"
       >
+        @if (slide.imageUrl) {
+          <img class="photo" [src]="slide.imageUrl" alt="" />
+        }
         <div class="copy">
           <h2>{{ slide.heading }}</h2>
           <p>{{ slide.text }}</p>
           <a [routerLink]="slide.path">{{ slide.actionLabel }}</a>
         </div>
         <div class="stage" aria-hidden="true">
-          @for (artwork of slide.artworks; track $index) {
-            <app-product-artwork [artwork]="artwork" />
+          @if (!slide.imageUrl) {
+            @for (artwork of slide.artworks; track $index) {
+              <app-product-artwork [artwork]="artwork" />
+            }
           }
         </div>
       </div>

@@ -9,6 +9,10 @@ export interface HeroSlide {
   background: string;
   textColor: string;
   artworks: ProductArtwork[];
+  /** The background is the main colour of the store, whatever the theme is. */
+  followsTheme?: boolean;
+  /** Photo behind the words, in place of the drawings. */
+  imageUrl?: string;
 }
 
 export interface Offer {

@@ -21,6 +21,18 @@ img {
   height: calc(var(--logo-height, 28px) * 1.6);
 }
 
+.own {
+  max-width: 260px;
+  height: calc(var(--logo-height, 28px) * 1.5);
+  object-fit: contain;
+}
+
+.plate {
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
+
 .name {
   display: grid;
   gap: calc(var(--logo-height, 28px) * 0.2);

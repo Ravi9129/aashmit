@@ -14,7 +14,9 @@ export const ORDER_ROUTES: Routes = [
     title: 'Receipt | Aasmit',
     canActivate: [roleGuard('customer')],
     loadComponent: () =>
-      import('./components/order-receipt-page/order-receipt-page').then((m) => m.OrderReceiptPage),
+      import('@modules/receipts/components/order-receipt-page/order-receipt-page').then(
+        (m) => m.OrderReceiptPage,
+      ),
   },
   {
     path: 'order-placed/:checkoutId',

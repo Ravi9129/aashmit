@@ -26,8 +26,11 @@ export interface PostalAddress {
 export type PaymentMethodId = 'cash-on-delivery' | 'online';
 
 export interface OnlinePayment {
-  kind: 'upi' | 'card' | 'net-banking' | 'wallet';
+  /** `wallet` is the wallet of our store, `payment-app` one of another company. */
+  kind: 'upi' | 'card' | 'net-banking' | 'payment-app' | 'wallet';
   reference: string;
+  /** No real money was taken. */
+  isTest?: boolean;
   paidOn: string;
 }
 

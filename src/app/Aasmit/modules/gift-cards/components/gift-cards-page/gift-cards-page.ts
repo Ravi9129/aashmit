@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
-import { TestPaymentDialog } from '@modules/orders/components/test-payment-dialog/test-payment-dialog';
 import { OnlinePayment } from '@modules/orders/models/order.model';
+import { OnlinePaymentWindow } from '@modules/payments/components/online-payment/online-payment';
 import { PageHeader } from '@shared/components/page-header/page-header';
 import { SessionService } from '@users/core/services/session.service';
 import { GiftCardDetails } from '../../models/gift-card.model';
@@ -13,7 +13,7 @@ import { GiftCardTile } from '../gift-card-tile/gift-card-tile';
 /** Buy a gift card and see the ones you bought. */
 @Component({
   selector: 'app-gift-cards-page',
-  imports: [GiftCardForm, GiftCardTile, PageHeader, RouterLink, TestPaymentDialog],
+  imports: [GiftCardForm, GiftCardTile, OnlinePaymentWindow, PageHeader, RouterLink],
   templateUrl: './gift-cards-page.html',
   styleUrl: './gift-cards-page.css',
 })
@@ -26,6 +26,10 @@ export class GiftCardsPage {
   protected readonly cards = computed(() => this.giftCard.boughtBy(this.customerId()));
   /** The card that is being paid. */
   protected readonly details = signal<GiftCardDetails | null>(null);
+  protected readonly paymentRequest = computed(() => {
+    const details = this.details();
+    return details && { amount: details.amount, description: 'Gift card' };
+  });
   protected readonly message = signal('');
 
   protected pay(details: GiftCardDetails): void {
@@ -41,8 +45,8 @@ export class GiftCardsPage {
     this.message.set('Your gift card is ready. Copy the code and send it.');
   }
 
-  protected fail(): void {
+  protected fail(reason: string): void {
     this.details.set(null);
-    this.message.set('The payment did not go through. Nothing was charged.');
+    this.message.set(reason);
   }
 }

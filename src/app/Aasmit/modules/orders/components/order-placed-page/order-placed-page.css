@@ -25,6 +25,11 @@ app-icon {
   color: #fff;
 }
 
+.order {
+  display: flex;
+  gap: 20px;
+}
+
 h1 {
   font-size: 1.75rem;
 }

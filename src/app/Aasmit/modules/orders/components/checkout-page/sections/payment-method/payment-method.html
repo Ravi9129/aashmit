@@ -27,9 +27,7 @@
     />
     <span>
       UPI, card or net banking
-      <span class="muted">{{
-        settings().onlinePayment ? 'Test mode, no real money is taken' : 'Not available now'
-      }}</span>
+      <span class="muted">{{ onlineNote() }}</span>
     </span>
   </label>
 </section>

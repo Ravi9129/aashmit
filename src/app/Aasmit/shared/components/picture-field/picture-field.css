@@ -1,0 +1,28 @@
+:host {
+  display: grid;
+  justify-items: start;
+  align-content: start;
+  gap: 6px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+  font-weight: 600;
+}
+
+input {
+  max-width: 100%;
+  font-weight: 400;
+}
+
+img {
+  max-width: min(320px, 100%);
+  max-height: 120px;
+  padding: 8px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--picture-background, var(--color-surface));
+  object-fit: contain;
+}

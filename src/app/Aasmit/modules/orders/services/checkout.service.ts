@@ -19,6 +19,7 @@ import {
   PostalAddress,
 } from '../models/order.model';
 import { CashOnDeliveryService } from './cash-on-delivery.service';
+import { OrderNumberService } from './order-number.service';
 import { OrderService } from './order.service';
 
 /** Points can pay up to half of the products. */
@@ -31,6 +32,7 @@ export class CheckoutService {
   private readonly coupon = inject(CouponService);
   private readonly cashOnDelivery = inject(CashOnDeliveryService);
   private readonly order = inject(OrderService);
+  private readonly orderNumber = inject(OrderNumberService);
   private readonly settings = inject(MarketplaceSettingsService);
   private readonly deliveryArea = inject(DeliveryAreaService);
   private readonly rewardPoint = inject(RewardPointService);
@@ -183,8 +185,12 @@ export class CheckoutService {
     const sellerIds = [...new Set(items.map(({ product }) => product.sellerId))];
     const coupon = discount ? this.couponCheck()?.coupon : undefined;
 
+    const firstNumber = this.orderNumber.next();
     const orders = sellerIds.map((sellerId, index): Order => ({
-      id: createId('AAS'),
+      id: this.orderNumber.orderId(
+        firstNumber + index,
+        items.filter(({ product }) => product.sellerId === sellerId),
+      ),
       checkoutId,
       customerId,
       sellerId,

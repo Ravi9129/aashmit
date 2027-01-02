@@ -11,6 +11,13 @@
     />
     <meta name="theme-color" content="#4a0719" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // The theme and fonts chosen on the "Store design" page, before the first paint.
+      try {
+        document.documentElement.style.cssText =
+          JSON.parse(localStorage.getItem('aasmit.appearance-style')) || '';
+      } catch {}
+    </script>
   </head>
   <body>
     <app-root></app-root>

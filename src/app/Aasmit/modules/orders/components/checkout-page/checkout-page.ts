@@ -4,6 +4,8 @@ import { Router, RouterLink } from '@angular/router';
 import { MarketplaceSettingsService } from '@master/services/marketplace-settings.service';
 import { DeliveryAreaService } from '@modules/delivery/services/delivery-area.service';
 import { CartService } from '@modules/products/bag/services/cart.service';
+import { OnlinePaymentWindow } from '@modules/payments/components/online-payment/online-payment';
+import { PaymentRequest } from '@modules/payments/models/payment.model';
 import { PointsOption } from '@modules/rewards/components/points-option/points-option';
 import { WalletOption } from '@modules/wallet/components/wallet-option/wallet-option';
 import { createId } from '@shared/utils/create-id';
@@ -22,7 +24,6 @@ import { CouponList } from './sections/coupon-list/coupon-list';
 import { DeliveryAddress } from './sections/delivery-address/delivery-address';
 import { GiftOption } from './sections/gift-option/gift-option';
 import { PaymentMethod } from './sections/payment-method/payment-method';
-import { TestPaymentDialog } from '../test-payment-dialog/test-payment-dialog';
 
 /** Address, payment and summary. The bag becomes orders here. */
 
@@ -37,12 +38,12 @@ import { TestPaymentDialog } from '../test-payment-dialog/test-payment-dialog';
     DeliveryNote,
     EmptyState,
     GiftOption,
+    OnlinePaymentWindow,
     PageHeader,
     PaymentMethod,
     PointsOption,
     PriceSummary,
     RouterLink,
-    TestPaymentDialog,
     WalletOption,
   ],
   templateUrl: './checkout-page.html',
@@ -74,8 +75,9 @@ export class CheckoutPage {
     const address = this.address();
     return address && this.deliveryArea.check(address.pinCode);
   });
-  protected readonly isPaying = signal(false);
-  protected readonly isPaymentFailed = signal(false);
+  /** Set while the shopper pays online. */
+  protected readonly paymentRequest = signal<PaymentRequest | null>(null);
+  protected readonly paymentProblem = signal('');
 
   constructor() {
     this.address.set(this.customer.addresses(this.customerId())[0] ?? null);
@@ -104,27 +106,33 @@ export class CheckoutPage {
 
   protected choosePayment(method: PaymentMethodId): void {
     this.checkout.choosePayment(method);
-    this.isPaymentFailed.set(false);
+    this.paymentProblem.set('');
   }
 
   protected placeOrder(): void {
-    this.isAddressMissing.set(!this.address());
-    this.isPaymentFailed.set(false);
-    if (!this.delivery()?.arrivesOn) return;
+    const address = this.address();
+    this.isAddressMissing.set(!address);
+    this.paymentProblem.set('');
+    if (!address || !this.delivery()?.arrivesOn) return;
     if (this.isPaidByWallet()) {
       const paidOn = new Date().toISOString();
       this.finish({ kind: 'wallet', reference: createId('WAL'), paidOn });
-    } else if (this.method() === 'online') this.isPaying.set(true);
-    else this.finish();
+    } else if (this.method() === 'online') {
+      this.paymentRequest.set({
+        amount: this.totals().total,
+        description: `Products in this order: ${this.cart.count()}`,
+        customer: { name: address.fullName, phone: address.phone },
+      });
+    } else this.finish();
   }
 
-  protected paymentFailed(): void {
-    this.isPaying.set(false);
-    this.isPaymentFailed.set(true);
+  protected paymentFailed(reason: string): void {
+    this.paymentRequest.set(null);
+    this.paymentProblem.set(reason);
   }
 
   protected finish(payment?: OnlinePayment): void {
-    this.isPaying.set(false);
+    this.paymentRequest.set(null);
     const saved = this.address();
     if (!saved) return;
     const { id: _id, customerId, ...address } = saved;

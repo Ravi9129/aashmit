@@ -9,7 +9,7 @@ const LIGHT_TEXT = '#fff6ee';
 
 export type BannerDraft = Pick<
   Banner,
-  'heading' | 'text' | 'actionLabel' | 'background' | 'path' | 'artworks'
+  'heading' | 'text' | 'actionLabel' | 'background' | 'path' | 'artworks' | 'imageUrl'
 >;
 
 /** Slides at the top of the home page. */
@@ -27,8 +27,18 @@ export class BannerService {
     this.records.save({
       ...draft,
       id: createId('BANNER'),
-      textColor: this.isDark(draft.background) ? LIGHT_TEXT : DARK_TEXT,
+      textColor: this.textColor(draft),
       isActive: true,
+    });
+  }
+
+  change(id: string, draft: BannerDraft): void {
+    const before = this.records.find(id);
+    this.records.update(id, {
+      ...draft,
+      textColor: this.textColor(draft),
+      // An own colour no longer follows the theme.
+      followsTheme: before?.followsTheme && before.background === draft.background,
     });
   }
 
@@ -41,10 +51,10 @@ export class BannerService {
   }
 
   /** Picks a text colour that can be read on the background. */
-  private isDark(hexColor: string): boolean {
+  private textColor({ background }: BannerDraft): string {
     const [red, green, blue] = [1, 3, 5].map((start) =>
-      Number.parseInt(hexColor.slice(start, start + 2), 16),
+      Number.parseInt(background.slice(start, start + 2), 16),
     );
-    return red * 0.299 + green * 0.587 + blue * 0.114 < 140;
+    return red * 0.299 + green * 0.587 + blue * 0.114 < 140 ? LIGHT_TEXT : DARK_TEXT;
   }
 }

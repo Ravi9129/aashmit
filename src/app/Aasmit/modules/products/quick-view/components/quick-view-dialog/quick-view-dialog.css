@@ -8,7 +8,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(40 5 15 / 0.6);
+  background: color-mix(in srgb, var(--color-ink) 60%, transparent);
 }
 
 .icon-button {

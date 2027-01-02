@@ -15,6 +15,13 @@ describe('BannersPage', () => {
       'Diwali sale is on',
     );
     const count = TestBed.inject(BannerService).banners().length;
+    clickText(element, 'Change');
+    await fixture.whenStable();
+    fill(element, '.editor input', 'Summer is here');
+    clickText(element, 'Save banner');
+    await fixture.whenStable();
+    expect(TestBed.inject(BannerService).banners()[0].heading).toBe('Summer is here');
+    expect(element.querySelector('.editor')).toBeNull();
     clickText(element, 'Delete');
     expect(TestBed.inject(BannerService).banners().length).toBe(count - 1);
   });

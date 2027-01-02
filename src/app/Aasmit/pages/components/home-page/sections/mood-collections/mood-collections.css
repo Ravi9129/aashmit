@@ -19,7 +19,7 @@ a {
   overflow: hidden;
   border-radius: var(--radius-md);
   background-image: radial-gradient(ellipse at 78% 50%, rgb(255 236 214 / 0.32), transparent 60%);
-  color: #fff6ee;
+  color: var(--color-on-dark);
   text-decoration: none;
 }
 

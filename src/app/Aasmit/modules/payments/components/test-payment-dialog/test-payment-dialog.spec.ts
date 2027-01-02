@@ -1,6 +1,6 @@
 import { clickText, render } from '@shared/testing/render';
 import { stubDialog } from '@shared/testing/stub-dialog';
-import { OnlinePayment } from '../../models/order.model';
+import { OnlinePayment } from '@modules/orders/models/order.model';
 import { TestPaymentDialog } from './test-payment-dialog';
 
 describe('TestPaymentDialog', () => {

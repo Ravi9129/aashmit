@@ -20,8 +20,9 @@ main {
   gap: 16px;
   padding: 28px var(--page-gutter);
   background:
-    radial-gradient(ellipse at 100% 0%, #7a0f2e 0%, transparent 60%), var(--color-brand-deep);
-  color: #fbeee9;
+    radial-gradient(ellipse at 100% 0%, var(--color-brand) 0%, transparent 60%),
+    var(--color-brand-deep);
+  color: var(--color-on-dark);
 }
 
 app-brand-logo {

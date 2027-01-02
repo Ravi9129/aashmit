@@ -94,10 +94,23 @@ export const SELLER_ROUTES: Routes = [
       },
       {
         path: 'orders/:orderId',
-        data: { ...orderPages, allowedSteps: ['confirmed', 'packed'], mayCancel: true },
+        data: {
+          ...orderPages,
+          allowedSteps: ['confirmed', 'packed'],
+          mayCancel: true,
+          hasReceipt: true,
+        },
         loadComponent: () =>
           import('@modules/orders/components/team-order-page/team-order-page').then(
             (m) => m.TeamOrderPage,
+          ),
+      },
+      {
+        path: 'orders/:orderId/receipt',
+        data: orderPages,
+        loadComponent: () =>
+          import('@modules/receipts/components/team-receipt-page/team-receipt-page').then(
+            (m) => m.TeamReceiptPage,
           ),
       },
       {

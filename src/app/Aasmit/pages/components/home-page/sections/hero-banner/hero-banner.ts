@@ -46,6 +46,10 @@ export class HeroBanner {
     });
   }
 
+  protected colorOf({ background, followsTheme }: HeroSlide): string {
+    return followsTheme ? 'var(--color-banner)' : background;
+  }
+
   /** Choosing a slide also stops the rotation so it does not move away while reading. */
   protected show(index: number): void {
     this.activeIndex.set(index);

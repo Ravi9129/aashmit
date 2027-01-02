@@ -149,10 +149,19 @@ export const MASTER_ROUTES: Routes = [
           ...orderPages,
           allowedSteps: ['confirmed', 'packed', 'shipped', 'out-for-delivery', 'delivered'],
           mayCancel: true,
+          hasReceipt: true,
         },
         loadComponent: () =>
           import('@modules/orders/components/team-order-page/team-order-page').then(
             (m) => m.TeamOrderPage,
+          ),
+      },
+      {
+        path: 'orders/:orderId/receipt',
+        data: orderPages,
+        loadComponent: () =>
+          import('@modules/receipts/components/team-receipt-page/team-receipt-page').then(
+            (m) => m.TeamReceiptPage,
           ),
       },
       {
@@ -231,6 +240,13 @@ export const MASTER_ROUTES: Routes = [
         loadComponent: () =>
           import('@logistic/components/delivery-areas-page/delivery-areas-page').then(
             (m) => m.DeliveryAreasPage,
+          ),
+      },
+      {
+        path: 'appearance',
+        loadComponent: () =>
+          import('@modules/appearance/components/appearance-page/appearance-page').then(
+            (m) => m.AppearancePage,
           ),
       },
       {

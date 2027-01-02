@@ -40,6 +40,7 @@ export const MASTER_LINKS: ConsoleLink[] = [
     path: '/master/promotions',
     group: 'Offers and pages',
   },
+  { icon: 'eye', label: 'Store design', path: '/master/appearance', group: 'Offers and pages' },
   { icon: 'star', label: 'Banners', path: '/master/banners', group: 'Offers and pages' },
   { icon: 'heart', label: 'Style guide', path: '/master/articles', group: 'Offers and pages' },
   { icon: 'bell', label: 'Newsletter', path: '/master/newsletter', group: 'Offers and pages' },

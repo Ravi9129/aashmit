@@ -45,5 +45,5 @@ app-product-picture {
 
 a:hover app-product-picture {
   border-color: var(--color-accent);
-  box-shadow: 0 6px 14px rgb(74 7 25 / 0.12);
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--color-brand-deep) 12%, transparent);
 }

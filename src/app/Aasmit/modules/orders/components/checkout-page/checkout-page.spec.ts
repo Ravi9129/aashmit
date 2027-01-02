@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { CartService } from '@modules/products/bag/services/cart.service';
+import { provideTestPayments } from '@modules/payments/testing/provide-test-payments';
 import { CatalogService } from '@modules/products/catalog/services/catalog.service';
 import { clickText } from '@shared/testing/render';
 import { TEST_USERS } from '@users/core/data/test-users.data';
@@ -11,6 +12,7 @@ import { CheckoutPage } from './checkout-page';
 describe('CheckoutPage', () => {
   it('needs an address, then places the order', async () => {
     localStorage.clear();
+    TestBed.configureTestingModule({ providers: [provideTestPayments()] });
     TestBed.inject(SessionService).signIn(TEST_USERS[0]);
     TestBed.inject(CartService).add(
       TestBed.inject(CatalogService).productById('blue-stone-ring')!,

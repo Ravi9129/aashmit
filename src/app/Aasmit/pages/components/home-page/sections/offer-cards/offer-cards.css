@@ -40,8 +40,12 @@ a:focus-visible {
 }
 
 li:first-child a {
-  background: linear-gradient(110deg, var(--color-brand-deep), #8f1b3d);
-  color: #fff6ee;
+  background: linear-gradient(
+    110deg,
+    var(--color-brand-deep),
+    color-mix(in srgb, var(--color-brand) 90%, #fff)
+  );
+  color: var(--color-on-dark);
 }
 
 strong {

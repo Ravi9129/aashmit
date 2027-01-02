@@ -1,6 +1,6 @@
 :host {
   display: block;
-  border-bottom: 1px solid rgb(255 246 238 / 0.16);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-on-dark) 16%, transparent);
 }
 
 .container {
@@ -18,7 +18,7 @@ h2 {
 }
 
 p {
-  color: #ecd3d0;
+  color: var(--color-on-dark-soft);
 }
 
 form {
@@ -33,14 +33,14 @@ input {
   min-width: 180px;
   min-height: 48px;
   padding-inline: 16px;
-  border: 1px solid rgb(255 246 238 / 0.4);
+  border: 1px solid color-mix(in srgb, var(--color-on-dark) 40%, transparent);
   border-radius: var(--radius-sm);
-  background: rgb(255 246 238 / 0.08);
+  background: color-mix(in srgb, var(--color-on-dark) 8%, transparent);
   color: #fff;
 }
 
 input::placeholder {
-  color: #ecd3d0;
+  color: var(--color-on-dark-soft);
 }
 
 .button {
@@ -51,7 +51,7 @@ input::placeholder {
 }
 
 .button:hover {
-  background: #fff6ee;
+  background: var(--color-on-dark);
 }
 
 form p {

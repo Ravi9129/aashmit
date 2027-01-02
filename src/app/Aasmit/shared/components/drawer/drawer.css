@@ -24,7 +24,7 @@ dialog.left[open] {
 }
 
 dialog::backdrop {
-  background: rgb(43 10 20 / 0.5);
+  background: color-mix(in srgb, var(--color-ink) 50%, transparent);
 }
 
 .panel {

@@ -1,0 +1,21 @@
+.logos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: 20px;
+}
+
+.dark {
+  --picture-background: var(--color-brand-deep);
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+app-form-field {
+  flex: 0 1 380px;
+}

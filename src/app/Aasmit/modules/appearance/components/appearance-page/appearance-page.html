@@ -1,0 +1,19 @@
+<app-console-page
+  heading="Store design"
+  description="Changes show at once on every page, also in the seller, vendor and logistic areas."
+>
+  <a actions routerLink="/master/banners">Home page banners</a>
+  <p class="saved" role="status">{{ message() }}</p>
+  <h2>Logo</h2>
+  <app-logo-editor [appearance]="appearance()" (changed)="change($event)" />
+  <h2>Theme</h2>
+  <app-theme-picker [colors]="appearance().colors" (chosen)="change({ colors: $event })" />
+  <h2>Own colours</h2>
+  <app-theme-colors-form [colors]="appearance().colors" (saved)="change({ colors: $event })" />
+  <h2>Fonts</h2>
+  <app-font-picker
+    [fontPairId]="appearance().fontPairId"
+    [textSize]="appearance().textSize"
+    (changed)="change($event)"
+  />
+</app-console-page>

@@ -1,4 +1,4 @@
-/** Short readable id until the backend creates them, for example AAS-M5X2K9-4F. */
+/** Short readable id until the backend creates them, for example CHK-M5X2K9-4F. */
 export function createId(prefix: string): string {
   const random = Math.floor(Math.random() * 1296)
     .toString(36)

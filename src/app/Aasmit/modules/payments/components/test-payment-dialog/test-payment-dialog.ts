@@ -9,13 +9,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { createId } from '@shared/utils/create-id';
-import { OnlinePayment } from '../../models/order.model';
+import { OnlinePayment } from '@modules/orders/models/order.model';
 
 /**
- * Stands in for the page of a payment provider. It never asks for card or bank details.
- * Replace it with the provider when the backend is ready.
+ * Stands in for Razorpay while no keys are set (see .env.example). It never asks for card or
+ * bank details.
  */
-
 @Component({
   selector: 'app-test-payment-dialog',
   imports: [DecimalPipe],
@@ -48,6 +47,7 @@ export class TestPaymentDialog {
     this.paid.emit({
       kind: this.kind(),
       reference: createId('TEST'),
+      isTest: true,
       paidOn: new Date().toISOString(),
     });
   }

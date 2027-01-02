@@ -1,0 +1,12 @@
+<div class="container">
+  @if (order(); as item) {
+    <h1 class="visually-hidden">Receipt of order {{ item.id }}</h1>
+    <app-receipt-document [order]="item">
+      <a [routerLink]="['/orders', item.id]">Back to the order</a>
+    </app-receipt-document>
+  } @else {
+    <app-empty-state class="panel" heading="No receipt for this order">
+      <a class="button" routerLink="/orders">See your orders</a>
+    </app-empty-state>
+  }
+</div>

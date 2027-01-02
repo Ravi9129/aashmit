@@ -6,8 +6,9 @@ footer {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(ellipse at 0% 0%, #7a0f2e 0%, transparent 55%), var(--color-brand-deep);
-  color: #fbeee9;
+    radial-gradient(ellipse at 0% 0%, var(--color-brand) 0%, transparent 55%),
+    var(--color-brand-deep);
+  color: var(--color-on-dark);
   font-size: 0.875rem;
 }
 
@@ -18,7 +19,7 @@ footer::after {
   bottom: 0;
   width: 260px;
   aspect-ratio: 0.93;
-  background: url('/images/silk-end.jpg') 100% 100% / cover;
+  background: var(--silk-end) 100% 100% / cover;
   content: '';
   mask-image: radial-gradient(
     ellipse farthest-side at 100% 100%,
@@ -58,7 +59,7 @@ app-brand-logo {
 
 .brand p {
   max-width: 36ch;
-  color: #ecd3d0;
+  color: var(--color-on-dark-soft);
 }
 
 .contact {
@@ -101,8 +102,8 @@ li a:hover {
 }
 
 .base {
-  border-top: 1px solid rgb(255 246 238 / 0.16);
-  color: #ecd3d0;
+  border-top: 1px solid color-mix(in srgb, var(--color-on-dark) 16%, transparent);
+  color: var(--color-on-dark-soft);
   font-size: 0.8125rem;
 }
 

@@ -1,0 +1,29 @@
+<div class="logos">
+  <app-picture-field
+    label="Logo"
+    hint="For the navbar and receipts. A wide PNG or WebP without background looks best."
+    emptyText="The Aasmit logo is used now."
+    [url]="appearance().logoUrl"
+    [longestSide]="600"
+    [keepsTransparency]="true"
+    (changed)="changed.emit({ logoUrl: $event })"
+  />
+  <app-picture-field
+    class="dark"
+    label="Logo for dark areas"
+    hint="For the footer. Without it, your logo stands on a white plate."
+    emptyText="No own picture yet."
+    [url]="appearance().lightLogoUrl"
+    [longestSide]="600"
+    [keepsTransparency]="true"
+    (changed)="changed.emit({ lightLogoUrl: $event })"
+  />
+</div>
+<form [formGroup]="form" (ngSubmit)="saveTagline()">
+  <app-form-field
+    label="Line under the logo"
+    hint="Shown in the footer, up to 60 letters"
+    [control]="form.controls.tagline"
+  />
+  <button type="submit" class="button">Save line</button>
+</form>

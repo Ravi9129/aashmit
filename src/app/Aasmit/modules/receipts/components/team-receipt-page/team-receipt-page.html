@@ -1,0 +1,9 @@
+<app-console-page [heading]="'Receipt of order ' + orderId()">
+  @if (order(); as item) {
+    <app-receipt-document [order]="item">
+      <a [routerLink]="[basePath(), item.id]">Back to the order</a>
+    </app-receipt-document>
+  } @else {
+    <app-empty-state heading="No receipt for this order" />
+  }
+</app-console-page>

@@ -8,7 +8,6 @@ import { Icon } from '../icon/icon';
 const LONG_MENU = 16;
 
 /** Side menu and content for the seller, vendor, logistic and master areas. */
-
 @Component({
   selector: 'app-console-layout',
   imports: [BrandLogo, Icon, RouterLink, RouterLinkActive],
@@ -33,4 +32,9 @@ export class ConsoleLayout {
         heading: link.group === links[index - 1]?.group ? undefined : link.group,
       }));
   });
+
+  /** The menu scrolls by itself, so the open page could be out of sight. */
+  protected show(item: HTMLElement): void {
+    item.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }
 }
