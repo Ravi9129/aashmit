@@ -45,6 +45,17 @@ describe('CheckoutService', () => {
     expect(TestBed.inject(CartService).count()).toBe(0);
   });
 
+  it('keeps a working coupon when the next code is wrong', () => {
+    add('zip-travel-hoodie', 'midnight-m');
+    checkout.applyCoupon('AASMIT10');
+    checkout.applyCoupon('nope');
+    expect(checkout.couponCheck()?.coupon?.id).toBe('AASMIT10');
+    expect(checkout.rejectedCoupon()).toContain('NOPE');
+    checkout.applyCoupon('');
+    expect(checkout.couponCheck()).toBeNull();
+    expect(checkout.rejectedCoupon()).toBe('');
+  });
+
   it('takes off the quantity offer, then the coupon, and saves both with the order', () => {
     add('zip-travel-hoodie', 'midnight-m');
     add('zip-travel-hoodie', 'midnight-m');

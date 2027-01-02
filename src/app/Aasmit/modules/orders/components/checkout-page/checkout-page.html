@@ -39,7 +39,11 @@
     <aside class="panel stack">
       <h2>Your order</h2>
       <app-checkout-items [items]="cart.items()" />
-      <app-coupon-form [check]="couponCheck()" (applied)="applyCoupon($event)" />
+      <app-coupon-form
+        [check]="couponCheck()"
+        [rejected]="rejectedCoupon()"
+        (applied)="applyCoupon($event)"
+      />
       <app-coupon-list
         [items]="cart.items()"
         [usedCodes]="usedCodes()"

@@ -1,5 +1,8 @@
+import { TestBed } from '@angular/core/testing';
+import { OrderService } from '@modules/orders/services/order.service';
 import { sampleOrder } from '@modules/orders/testing/sample-order';
 import { clickText, render } from '@shared/testing/render';
+import { RefundService } from '@users/services/refund.service';
 import { ReceiptDocument } from './receipt-document';
 
 describe('ReceiptDocument', () => {
@@ -15,6 +18,20 @@ describe('ReceiptDocument', () => {
     await fixture.whenStable();
     expect(element.querySelector('app-status-badge')?.textContent).toContain('Paid');
     expect(element.textContent).toContain('pay_1');
+  });
+
+  it('shows the money that was sent back', async () => {
+    localStorage.clear();
+    const order = sampleOrder({
+      onlinePayment: { kind: 'upi', reference: 'pay_1', paidOn: '2027-01-02' },
+    });
+    const orders = TestBed.inject(OrderService);
+    orders.place(order);
+    orders.cancel(order.id, 'Test');
+    TestBed.inject(RefundService).markPaid(order.id, 'REF-9');
+    const { element } = await render(ReceiptDocument, { order });
+    expect(element.textContent).toContain('Refunded ₹1,300');
+    expect(element.textContent).toContain('REF-9');
   });
 
   it('prints with the receipt number as the file name', async () => {

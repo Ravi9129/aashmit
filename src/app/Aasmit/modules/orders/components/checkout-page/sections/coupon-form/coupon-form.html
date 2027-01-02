@@ -5,6 +5,9 @@
     <button type="submit" class="button button--outline button--small">Apply</button>
   </div>
 </form>
+@if (rejected(); as reason) {
+  <p class="problem" role="alert">{{ reason }}</p>
+}
 <p role="status">
   @if (check(); as result) {
     @if (result.coupon) {

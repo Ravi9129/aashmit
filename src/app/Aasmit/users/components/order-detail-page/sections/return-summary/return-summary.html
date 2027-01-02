@@ -9,13 +9,24 @@
   @if (request().statusReason; as reason) {
     <p><strong>Reply from the store:</strong> {{ reason }}</p>
   }
-  @if (request().resolution === 'refund') {
+  @if (request().status === 'rejected') {
+    <p>You keep the product, so nothing is refunded or sent.</p>
+  } @else if (request().resolution === 'refund') {
     <p>Refund amount: ₹{{ request().refundAmount | number }}</p>
   } @else if (request().resolution === 'exchange') {
     @for (line of request().lines; track line.productId + line.variantId) {
-      <p>You will get {{ line.name }} in {{ line.exchange?.option }}.</p>
+      <p>
+        {{ request().status === 'completed' ? 'We sent you' : 'You will get' }} {{ line.name }} in
+        {{ line.exchange?.option }}.
+      </p>
     }
   } @else {
-    <p>You asked for a replacement.</p>
+    <p>
+      {{
+        request().status === 'completed'
+          ? 'We sent you the same product again.'
+          : 'You asked for a replacement.'
+      }}
+    </p>
   }
 </section>

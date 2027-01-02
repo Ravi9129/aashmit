@@ -10,6 +10,7 @@ import { BrandLogo } from '@shared/components/brand-logo/brand-logo';
 import { StatusBadge } from '@shared/components/status-badge/status-badge';
 import { SITE_CONFIG } from '@shared/data/site.config';
 import { optionLabel } from '@shared/utils/product-variants';
+import { RefundService } from '@users/services/refund.service';
 import { amountInWords } from '../../utils/amount-in-words';
 import { receiptNumber } from '../../utils/receipt-number';
 
@@ -23,6 +24,7 @@ import { receiptNumber } from '../../utils/receipt-number';
 export class ReceiptDocument {
   private readonly orderService = inject(OrderService);
   private readonly seller = inject(SellerAccountService);
+  private readonly refundService = inject(RefundService);
   private readonly document = inject(DOCUMENT);
 
   readonly order = input.required<Order>();
@@ -42,6 +44,11 @@ export class ReceiptDocument {
       isPaid: !totals.total || !!order.onlinePayment || order.status === 'delivered',
     };
   });
+
+  /** Money that was already sent back. */
+  protected readonly refund = computed(
+    () => this.refundService.refundByOrder(this.order().id)?.payment,
+  );
 
   protected print(): void {
     const page = this.document.defaultView;

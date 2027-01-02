@@ -63,6 +63,7 @@ export class CheckoutPage {
   protected readonly isAddressMissing = signal(false);
   protected readonly totals = this.checkout.totals;
   protected readonly couponCheck = this.checkout.couponCheck;
+  protected readonly rejectedCoupon = this.checkout.rejectedCoupon;
   protected readonly problem = this.checkout.problem;
   protected readonly method = this.checkout.paymentMethod;
   protected readonly onlineDiscount = this.checkout.onlineDiscount;

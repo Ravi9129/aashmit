@@ -56,6 +56,8 @@ export class CheckoutService {
         couponCode && status !== 'cancelled' ? [couponCode] : [],
       ),
   );
+  /** Why the last code was not taken while another coupon stays applied. */
+  readonly rejectedCoupon = signal('');
   /** Checked again whenever the bag changes. */
   readonly couponCheck = computed(() => {
     const code = this.couponCode();
@@ -168,7 +170,13 @@ export class CheckoutService {
   }
 
   applyCoupon(code: string): void {
-    this.couponCode.set(code.trim());
+    const next = code.trim();
+    const { coupon, problem } = next
+      ? this.coupon.check(next, this.cart.items(), this.usedCodes())
+      : {};
+    const keepsCurrent = !!next && !coupon && !!this.couponCheck()?.coupon;
+    this.rejectedCoupon.set(keepsCurrent ? `${next.toUpperCase()}: ${problem}` : '');
+    if (!keepsCurrent) this.couponCode.set(next);
   }
 
   /**

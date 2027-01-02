@@ -6,6 +6,7 @@ import { OrderService } from '@modules/orders/services/order.service';
 import { ReturnRequestService } from '@modules/orders/services/return-request.service';
 import { PriceAlertService } from '@modules/products/price-alerts/services/price-alert.service';
 import { StockAlertService } from '@modules/products/catalog/services/stock-alert.service';
+import { SupportTicketService } from '@modules/support/services/support-ticket.service';
 import { LocalCollectionService } from '@shared/services/local-collection.service';
 import { optionLabel } from '@shared/utils/product-variants';
 import { Refund } from '@users/models/refund.model';
@@ -18,6 +19,7 @@ export class NotificationService {
   private readonly order = inject(OrderService);
   private readonly returnRequest = inject(ReturnRequestService);
   private readonly refund = inject(RefundService);
+  private readonly support = inject(SupportTicketService);
   private readonly priceAlert = inject(PriceAlertService);
   private readonly stockAlert = inject(StockAlertService);
   private readonly readTimes = inject(LocalCollectionService).open<{ id: string; readOn: string }>(
@@ -32,6 +34,7 @@ export class NotificationService {
       ...this.orderNews(customerId),
       ...this.returnNews(customerId),
       ...this.refundNews(customerId),
+      ...this.supportNews(customerId),
     ].sort((a, b) => (b.on ?? '').localeCompare(a.on ?? ''));
     return [...this.stockNews(customerId), ...this.priceNews(customerId), ...news];
   }
@@ -95,6 +98,23 @@ export class NotificationService {
           ]
         : [],
     );
+  }
+
+  private supportNews(customerId: string): CustomerNotification[] {
+    return this.support
+      .tickets()
+      .filter(({ owner }) => owner.role === 'customer' && owner.accountId === customerId)
+      .flatMap(({ subject, messages }) =>
+        messages
+          .filter(({ from }) => from === 'team')
+          .map(({ on }) => ({
+            id: `support-${on}`,
+            title: 'Support answered you',
+            text: subject,
+            path: '/support',
+            on,
+          })),
+      );
   }
 
   private stockNews(customerId: string): CustomerNotification[] {

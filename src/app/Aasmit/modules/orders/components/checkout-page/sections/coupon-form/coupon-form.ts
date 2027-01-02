@@ -10,5 +10,7 @@ import { CouponCheck } from '@master/services/coupon.service';
 })
 export class CouponForm {
   readonly check = input.required<CouponCheck | null>();
+  /** Why another code was not taken. The applied coupon stays. */
+  readonly rejected = input('');
   readonly applied = output<string>();
 }

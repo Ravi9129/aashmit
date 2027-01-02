@@ -26,6 +26,10 @@ export class RefundService {
     return this.refunds().filter((refund) => refund.customerId === customerId);
   }
 
+  refundByOrder(orderId: string): Refund | undefined {
+    return this.refunds().find((refund) => refund.orderId === orderId);
+  }
+
   accountOf(customerId: string): RefundAccount | undefined {
     return this.accounts.find(customerId);
   }

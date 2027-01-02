@@ -9,11 +9,14 @@ describe('ReturnSummary', () => {
       reason: 'Damaged or faulty',
       resolution: 'refund',
       refundAmount: 650,
-      status: 'rejected',
-      statusReason: 'Photo needed',
+      status: 'requested',
     };
-    const { element } = await render(ReturnSummary, { request });
+    const { fixture, element } = await render(ReturnSummary, { request });
     expect(element.textContent).toContain('₹650');
+    const statusReason = 'Photo needed';
+    fixture.componentRef.setInput('request', { ...request, status: 'rejected', statusReason });
+    await fixture.whenStable();
     expect(element.textContent).toContain('Photo needed');
+    expect(element.textContent).not.toContain('₹650');
   });
 });
