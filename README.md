@@ -274,6 +274,8 @@ An exchange or replacement takes the new piece out of stock when the return is a
 | Ready-made themes and fonts to choose from     | `src/app/Aasmit/modules/appearance/data`                                                                        |
 | Form of the order number                       | `src/app/Aasmit/modules/orders/services/order-number.service.ts`                                                |
 | Text size after sign-in                        | `src/app/Aasmit/shared/components/console-layout/console-layout.css`                                            |
+| Built-in logo (A + asmit), light and dark      | `public/images/aasmit-logo.svg`, `aasmit-logo-light.svg`. Originals and PNG in `src/app/assets`                 |
+| Browser tab icon                               | `public/favicon.svg`, `public/favicon.ico`                                                                      |
 | Company name, address, email                   | `src/app/Aasmit/shared/data/site.config.ts`                                                                     |
 | First delivery charge, return days, commission | `src/app/Aasmit/master/data/marketplace-settings.data.ts` (then change them in `/master/control`)               |
 | First delivery areas and days                  | `src/app/Aasmit/modules/delivery/data`                                                                          |

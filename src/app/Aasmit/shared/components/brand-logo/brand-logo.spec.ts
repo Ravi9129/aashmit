@@ -11,7 +11,9 @@ describe('BrandLogo', () => {
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('a');
     expect(link.getAttribute('href')).toBe('/');
     expect(link.getAttribute('aria-label')).toBe('Aasmit home');
-    expect(fixture.nativeElement.querySelectorAll('img').length).toBe(2);
+    expect(fixture.nativeElement.querySelector('img').getAttribute('src')).toBe(
+      'images/aasmit-logo.svg',
+    );
 
     TestBed.inject(StoreLogoService).logo.set({ url: 'data:,own', lightUrl: '', tagline: '' });
     fixture.componentRef.setInput('light', true);

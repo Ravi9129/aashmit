@@ -6,7 +6,6 @@
 a {
   display: inline-flex;
   align-items: center;
-  gap: calc(var(--logo-height, 28px) * 0.3);
   min-height: 44px;
   text-decoration: none;
 }
@@ -14,11 +13,8 @@ a {
 img {
   display: block;
   width: auto;
-  height: var(--logo-height, 28px);
-}
-
-.emblem {
-  height: calc(var(--logo-height, 28px) * 1.6);
+  /* The emblem is much taller than the small letters. */
+  height: calc(var(--logo-height, 28px) * 1.5);
 }
 
 .own {
