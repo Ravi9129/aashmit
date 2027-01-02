@@ -3,7 +3,7 @@
 }
 
 .container {
-  padding-block: 24px 48px;
+  padding-block: 14px 32px;
 }
 
 .code {
@@ -21,4 +21,9 @@
 .code span {
   display: block;
   font-size: 0.875rem;
+}
+
+/* Its button joins the row of actions. */
+.actions app-order-actions {
+  display: contents;
 }

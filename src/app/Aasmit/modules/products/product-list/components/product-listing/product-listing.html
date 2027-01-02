@@ -1,16 +1,16 @@
-<app-page-header [heading]="title()" [description]="description()" [parents]="parents()">
+<app-page-header [heading]="title()" [description]="intro()" [parents]="parents()">
   <ng-content />
 </app-page-header>
 
 <div class="container layout">
   <div class="panel stack">
-    <app-product-filters
-      [categories]="categories()"
-      [count]="visibleProducts().length"
-      [sort]="activeSort()"
-    />
-
-    <app-product-facets [facets]="facets()" />
+    @if (categories().length) {
+      <app-category-links [categories]="categories()" />
+    }
+    <div class="toolbar">
+      <app-product-facets [facets]="facets()" />
+      <app-product-sort [count]="visibleProducts().length" [sort]="activeSort()" />
+    </div>
   </div>
 
   @if (visibleProducts().length) {

@@ -1,0 +1,14 @@
+@if (categories().length) {
+  <nav aria-label="Categories">
+    <ul class="categories">
+      @for (category of categories(); track category.slug) {
+        <li>
+          <a [routerLink]="path(category)" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <app-product-picture [artwork]="category.artwork" [imageUrl]="category.imageUrl" />
+            {{ category.label }}
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+}

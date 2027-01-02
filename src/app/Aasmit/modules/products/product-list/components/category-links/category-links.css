@@ -1,0 +1,50 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.categories {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin: -6px;
+  padding: 6px;
+  scrollbar-width: none;
+}
+
+a {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 76px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+app-product-picture {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  transition: box-shadow 0.2s;
+}
+
+a:hover app-product-picture {
+  box-shadow: 0 0 0 1px var(--color-accent);
+}
+
+.active {
+  color: var(--color-brand);
+  font-weight: 650;
+}
+
+.active app-product-picture {
+  box-shadow: 0 0 0 2px var(--color-brand);
+}
+
+@media (min-width: 768px) {
+  a {
+    width: 84px;
+  }
+}

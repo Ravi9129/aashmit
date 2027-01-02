@@ -7,8 +7,15 @@ header {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 20px;
-  margin-bottom: 14px;
+  gap: 8px 20px;
+  margin-bottom: 10px;
+}
+
+header > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
 }
 
 h1 {
@@ -16,7 +23,6 @@ h1 {
 }
 
 p {
-  max-width: 70ch;
-  margin-top: 4px;
+  max-width: 100ch;
   color: var(--color-text-muted);
 }

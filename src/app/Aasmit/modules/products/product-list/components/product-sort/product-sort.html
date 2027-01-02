@@ -1,0 +1,9 @@
+<p role="status">{{ count() }} {{ count() === 1 ? 'product' : 'products' }}</p>
+<label for="product-sort">Sort by</label>
+<select id="product-sort" #select (change)="changeSort(select.value)">
+  @for (option of sorts; track option.value) {
+    <option [value]="option.value" [selected]="option.value === sort()">
+      {{ option.label }}
+    </option>
+  }
+</select>

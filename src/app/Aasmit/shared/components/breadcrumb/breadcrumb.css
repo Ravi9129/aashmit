@@ -16,7 +16,7 @@ li + li::before {
 
 a {
   display: inline-block;
-  padding-block: 10px;
+  padding-block: 7px;
   text-decoration: none;
 }
 
@@ -25,6 +25,6 @@ a:hover {
 }
 
 li[aria-current] {
-  padding-block: 10px;
+  padding-block: 7px;
   overflow-wrap: anywhere;
 }

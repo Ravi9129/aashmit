@@ -18,8 +18,9 @@ import { PageSeoService } from '@shared/services/page-seo.service';
 import { PRODUCT_SORTS, ProductSort } from '../../models/product-filter.model';
 import { ProductFacetService } from '../../services/product-facet.service';
 import { ProductFilterService } from '../../services/product-filter.service';
+import { CategoryLinks } from '../category-links/category-links';
 import { ProductFacets } from '../product-facets/product-facets';
-import { ProductFilters } from '../product-filters/product-filters';
+import { ProductSortMenu } from '../product-sort/product-sort';
 import { ProductGrid } from '@modules/products/product-cards/components/product-grid/product-grid';
 
 const PAGE_SIZE = 24;
@@ -27,7 +28,7 @@ const PAGE_SIZE = 24;
 /** Heading, filters and product grid, used by the products, category and brand pages. */
 @Component({
   selector: 'app-product-listing',
-  imports: [PageHeader, ProductFacets, ProductFilters, ProductGrid, RouterLink],
+  imports: [CategoryLinks, PageHeader, ProductFacets, ProductGrid, ProductSortMenu, RouterLink],
   templateUrl: './product-listing.html',
   styleUrl: './product-listing.css',
 })
@@ -104,6 +105,11 @@ export class ProductListing {
     const category = this.categories().find((item) => item.slug === this.categorySlug());
     return category ? [{ label: this.heading(), path: departmentPath(category.department) }] : [];
   });
+
+  /** The words describe the whole list, so they are left out for one category or a search. */
+  protected readonly intro = computed(() =>
+    this.title() === this.heading() ? this.description() : '',
+  );
 
   protected readonly title = computed(() => {
     const query = this.query()?.trim();

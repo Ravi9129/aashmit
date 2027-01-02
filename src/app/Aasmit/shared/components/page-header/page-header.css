@@ -33,26 +33,26 @@ header::after {
   aspect-ratio: 0.93;
   background-image: var(--silk-end);
   background-position: 100% 100%;
-  mask-image: linear-gradient(285deg, #000 50%, transparent 95%);
+  mask-image: linear-gradient(to left, #000 35%, transparent 96%);
 }
 
 .container {
   position: relative;
   z-index: 1;
-  padding-block: 6px 14px;
+  padding-block: 2px 10px;
 }
 
 h1 {
   margin-top: 0;
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
-  line-height: 1.05;
+  font-size: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
 p {
-  max-width: 52ch;
-  margin-top: 6px;
-  font-size: 1rem;
+  max-width: 70ch;
+  margin-top: 2px;
+  font-size: 0.9375rem;
 }
 
 /* Keeps the words off the silk on a phone. */
@@ -65,11 +65,24 @@ p {
 
 @media (min-width: 768px) {
   .container {
-    padding-block: 8px 16px;
+    padding-block: 2px 12px;
+  }
+
+  /* Heading and words share one line, so the page itself starts sooner. */
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 16px;
+    padding-right: 160px;
+  }
+
+  p {
+    margin-top: 0;
   }
 
   header::after {
-    width: 220px;
+    width: 150px;
   }
 }
 

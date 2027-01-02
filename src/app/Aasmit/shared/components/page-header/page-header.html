@@ -1,10 +1,12 @@
 <header>
   <div class="container">
     <app-breadcrumb [parents]="parents()" [current]="heading()" />
-    <h1>{{ heading() }}</h1>
-    @if (description(); as text) {
-      <p>{{ text }}</p>
-    }
+    <div class="title">
+      <h1>{{ heading() }}</h1>
+      @if (description(); as text) {
+        <p>{{ text }}</p>
+      }
+    </div>
     <ng-content />
   </div>
 </header>

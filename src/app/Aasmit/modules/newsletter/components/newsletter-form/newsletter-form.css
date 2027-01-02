@@ -9,12 +9,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px 40px;
-  padding-block: 24px;
+  padding-block: 14px;
 }
 
 h2 {
   color: #fff;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
 }
 
 p {
@@ -31,7 +31,7 @@ form {
 input {
   flex: 1;
   min-width: 180px;
-  min-height: 48px;
+  min-height: 42px;
   padding-inline: 16px;
   border: 1px solid color-mix(in srgb, var(--color-on-dark) 40%, transparent);
   border-radius: var(--radius-sm);
@@ -44,7 +44,7 @@ input::placeholder {
 }
 
 .button {
-  min-height: 48px;
+  min-height: 42px;
   border-color: var(--color-accent);
   background: var(--color-accent);
   color: var(--color-ink);

@@ -8,21 +8,20 @@
           <span>Tell it to the courier only when you have the parcel.</span>
         </p>
       }
-      @if (canChange()) {
-        @if (isChanging()) {
-          <app-change-delivery-form [order]="item" (closed)="isChanging.set(false)" />
-        } @else {
+      @if (isChanging() && canChange()) {
+        <app-change-delivery-form [order]="item" (closed)="isChanging.set(false)" />
+      }
+      <div class="actions">
+        <app-buy-again-button [order]="item" />
+        @if (canChange() && !isChanging()) {
           <button type="button" class="text-button" (click)="isChanging.set(true)">
             Change address or note
           </button>
         }
-      }
-      <app-order-actions [order]="item" [allowedSteps]="noSteps" [mayCancel]="true" />
-      <div class="actions">
-        <app-buy-again-button [order]="item" />
         @if (item.status !== 'cancelled') {
           <a [routerLink]="['/orders', item.id, 'receipt']">Receipt</a>
         }
+        <app-order-actions [order]="item" [allowedSteps]="noSteps" [mayCancel]="true" />
       </div>
       @if (item.status === 'delivered') {
         <div class="actions">

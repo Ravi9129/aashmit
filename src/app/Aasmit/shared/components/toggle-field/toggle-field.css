@@ -5,7 +5,7 @@
 label {
   display: flex;
   gap: 16px;
-  padding-block: 14px;
+  padding-block: 10px;
   border-bottom: 1px solid var(--color-line);
   cursor: pointer;
 }

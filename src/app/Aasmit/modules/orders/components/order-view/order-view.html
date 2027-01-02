@@ -6,7 +6,7 @@
   }
 </p>
 <div class="layout">
-  <div class="stack panel">
+  <div class="stack panel items">
     <app-order-lines [lines]="order().lines" />
     @if (order().gift; as gift) {
       <section>
@@ -16,12 +16,12 @@
     }
     <ng-content />
   </div>
-  <div class="stack">
-    <section class="panel">
-      <h2>Tracking</h2>
-      <app-order-timeline [order]="order()" />
-      <app-failed-delivery-list [order]="order()" />
-    </section>
+  <section class="panel tracking">
+    <h2>Tracking</h2>
+    <app-order-timeline [order]="order()" />
+    <app-failed-delivery-list [order]="order()" />
+  </section>
+  <div class="details">
     <section class="panel">
       <h2>Deliver to</h2>
       <app-address-card [address]="order().address" />
